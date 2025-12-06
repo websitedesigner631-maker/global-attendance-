@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -61,8 +60,8 @@ export default function AuthPage() {
                     </div>
                     <Input id="password" type="password" required defaultValue="Raghab@2006" />
                   </div>
-                  <Button type="submit" className="w-full">
-                    Login
+                  <Button type="submit" className="w-full" asChild>
+                    <Link href="/dashboard">Login</Link>
                   </Button>
                   <Button variant="outline" className="w-full">
                     Login with Google

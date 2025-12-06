@@ -53,7 +53,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-8 border-t pt-6 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} AttendZen. All rights reserved.
+          © {new Date().getFullYear()} AttendEase. All rights reserved.
         </div>
       </div>
     </footer>

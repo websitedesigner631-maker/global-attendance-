@@ -6,7 +6,7 @@ export function Logo({ className }: { className?: string }) {
     <div className={cn("flex items-center gap-2", className)}>
       <CheckSquare className="h-8 w-8 text-primary" />
       <span className="text-2xl font-bold font-headline text-primary">
-        AttendZen
+        AttendEase
       </span>
     </div>
   );

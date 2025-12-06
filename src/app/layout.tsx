@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'AttendZen: Modern Attendance Management',
+  title: 'AttendEase: Modern Attendance Management',
   description: 'Mark, track, analyze, and export attendance with ease. Works on desktop and mobile.',
 };
 

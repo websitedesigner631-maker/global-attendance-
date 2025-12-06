@@ -6,7 +6,7 @@ const testimonials = [
   {
     name: "Sarah Johnson",
     title: "Principal, Northwood High",
-    feedback: "AttendZen has revolutionized how we handle attendance. It's intuitive for our teachers and gives us the data we need instantly. A real time-saver!",
+    feedback: "AttendEase has revolutionized how we handle attendance. It's intuitive for our teachers and gives us the data we need instantly. A real time-saver!",
     imageId: "testimonial-1",
   },
   {
@@ -18,7 +18,7 @@ const testimonials = [
   {
     name: "David Lee",
     title: "HR Manager, TechCorp",
-    feedback: "We use AttendZen for tracking our intern program attendance. It's simple, effective, and the export options make reporting a breeze.",
+    feedback: "We use AttendEase for tracking our intern program attendance. It's simple, effective, and the export options make reporting a breeze.",
     imageId: "testimonial-3",
   },
 ];
@@ -34,7 +34,7 @@ export default function Testimonials() {
             Loved by Educators and Admins
           </h2>
           <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-            Hear what our users are saying about AttendZen.
+            Hear what our users are saying about AttendEase.
           </p>
         </div>
         <div className="mx-auto grid items-start gap-8 sm:max-w-4xl sm:grid-cols-1 md:gap-12 lg:max-w-5xl lg:grid-cols-3">
