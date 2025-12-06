@@ -232,10 +232,54 @@ export default function Settings() {
         return (
           <Card>
             <CardHeader>
-              <CardTitle>Notifications</CardTitle>
+              <CardTitle>Notification Preferences</CardTitle>
             </CardHeader>
-            <CardContent>
-              <p>Notification settings will be displayed here.</p>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between rounded-lg border p-4">
+                <div>
+                  <p className="font-medium">Email Notifications</p>
+                  <p className="text-sm text-muted-foreground">
+                    Receive attendance updates via email
+                  </p>
+                </div>
+                <Switch defaultChecked />
+              </div>
+              <div className="flex items-center justify-between rounded-lg border p-4">
+                <div>
+                  <p className="font-medium">Low Attendance Alerts</p>
+                  <p className="text-sm text-muted-foreground">
+                    Get notified when student attendance falls below threshold
+                  </p>
+                </div>
+                <Switch defaultChecked />
+              </div>
+              <div className="flex items-center justify-between rounded-lg border p-4">
+                <div>
+                  <p className="font-medium">Daily Reports</p>
+                  <p className="text-sm text-muted-foreground">
+                    Receive daily attendance summary reports
+                  </p>
+                </div>
+                <Switch />
+              </div>
+              <div className="flex items-center justify-between rounded-lg border p-4">
+                <div>
+                  <p className="font-medium">System Updates</p>
+                  <p className="text-sm text-muted-foreground">
+                    Get notified about new features and updates
+                  </p>
+                </div>
+                <Switch defaultChecked />
+              </div>
+              <div className="flex items-center justify-between rounded-lg border p-4">
+                <div>
+                  <p className="font-medium">Weekly Summary</p>
+                  <p className="text-sm text-muted-foreground">
+                    Receive weekly attendance statistics
+                  </p>
+                </div>
+                <Switch defaultChecked />
+              </div>
             </CardContent>
           </Card>
         );
