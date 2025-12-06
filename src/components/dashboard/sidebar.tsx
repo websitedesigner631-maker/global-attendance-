@@ -45,7 +45,7 @@ const mainNav = [
 ];
 
 const attendanceNav = [
-  { href: '/dashboard/mark-student', label: 'Mark Attendance - St...', icon: UserCheck, pro: true },
+  { href: '/dashboard/mark-student', label: 'Mark Attendance - St...', icon: UserCheck },
   { href: '/dashboard/mark-employee', label: 'Mark Attenda...', icon: Briefcase, pro: true },
 ];
 
