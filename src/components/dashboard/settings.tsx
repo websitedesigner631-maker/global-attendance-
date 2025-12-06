@@ -19,6 +19,7 @@ import {
   CreditCard,
   Laptop,
   Smartphone,
+  FileText,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -60,6 +61,24 @@ const activeSessions = [
     icon: Smartphone,
   },
 ];
+
+const billingHistory = [
+    {
+        date: 'Dec 6, 2025',
+        status: 'Paid',
+        amount: '$79.00'
+    },
+    {
+        date: 'Nov 6, 2025',
+        status: 'Paid',
+        amount: '$79.00'
+    },
+    {
+        date: 'Oct 6, 2025',
+        status: 'Paid',
+        amount: '$29.00'
+    }
+]
 
 export default function Settings() {
   const [activeTab, setActiveTab] = useState('profile');
@@ -287,10 +306,51 @@ export default function Settings() {
         return (
           <Card>
             <CardHeader>
-              <CardTitle>Billing</CardTitle>
+              <CardTitle>Billing & Subscription</CardTitle>
             </CardHeader>
-            <CardContent>
-              <p>Billing information will be displayed here.</p>
+            <CardContent className="space-y-8">
+                <div className="rounded-lg border bg-primary/5 p-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <h3 className="font-semibold text-lg">Professional Plan</h3>
+                            <p className="text-muted-foreground">$79/month</p>
+                            <p className="text-sm text-muted-foreground mt-2">Next billing date: January 6, 2026</p>
+                        </div>
+                        <Button>Change Plan</Button>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 className="font-semibold mb-4">Payment Method</h3>
+                    <div className="flex items-center justify-between rounded-lg border p-4">
+                        <div className="flex items-center gap-4">
+                            <CreditCard className="h-6 w-6 text-muted-foreground" />
+                            <div>
+                                <p className="font-medium">**** **** **** 4242</p>
+                                <p className="text-sm text-muted-foreground">Expires 12/2026</p>
+                            </div>
+                        </div>
+                        <Button variant="link">Update</Button>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 className="font-semibold mb-4">Billing History</h3>
+                    <div className="space-y-4">
+                        {billingHistory.map((item, index) => (
+                            <div key={index} className="flex items-center justify-between rounded-lg border p-4">
+                                <div className="flex items-center gap-4">
+                                    <FileText className="h-6 w-6 text-muted-foreground" />
+                                    <div>
+                                        <p className="font-medium">{item.date}</p>
+                                        <p className="text-sm text-green-600">{item.status}</p>
+                                    </div>
+                                </div>
+                                <p className="font-semibold">{item.amount}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
             </CardContent>
           </Card>
         );
