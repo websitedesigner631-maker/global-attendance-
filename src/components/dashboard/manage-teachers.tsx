@@ -1,5 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import {
     Card,
     CardContent,
@@ -26,9 +29,12 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useToast } from '@/hooks/use-toast';
 
 const initialTeachersData = [
   {
+    id: '1',
     name: 'Dr. Robert Anderson',
     email: 'r.anderson@school.com',
     phone: '555-0101',
@@ -38,6 +44,7 @@ const initialTeachersData = [
     status: 'Active',
   },
   {
+    id: '2',
     name: 'Prof. Linda Taylor',
     email: 'l.taylor@school.com',
     phone: '555-0103',
@@ -47,6 +54,7 @@ const initialTeachersData = [
     status: 'Active',
   },
   {
+    id: '3',
     name: 'Mr. James White',
     email: 'j.white@school.com',
     phone: '555-0105',
@@ -56,6 +64,7 @@ const initialTeachersData = [
     status: 'Active',
   },
   {
+    id: '4',
     name: 'Raghab Barik',
     email: 'rraghababrik@gmail.com',
     phone: '07205376243',
@@ -68,6 +77,15 @@ const initialTeachersData = [
 
 type Teacher = typeof initialTeachersData[0];
 
+const teacherSchema = z.object({
+    name: z.string().min(1, 'Full Name is required'),
+    email: z.string().email('Invalid email address'),
+    phone: z.string().optional(),
+    role: z.enum(['Teacher', 'Admin', 'Viewer']),
+    subjects: z.string(),
+    classes: z.string(),
+});
+
 const stats = [
     { title: 'Total Teachers', value: '4', icon: Users },
     { title: 'Active', value: '4', icon: UserCheck },
@@ -76,14 +94,58 @@ const stats = [
 ]
 
 export default function ManageTeachers() {
+  const { toast } = useToast();
   const [teachersData, setTeachersData] = useState(initialTeachersData);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
 
+  const form = useForm<z.infer<typeof teacherSchema>>({
+    resolver: zodResolver(teacherSchema),
+    defaultValues: {
+        name: '',
+        email: '',
+        phone: '',
+        role: 'Teacher',
+        subjects: '',
+        classes: '',
+    },
+  });
+
   const handleEditClick = (teacher: Teacher) => {
     setSelectedTeacher(teacher);
+    form.reset({
+        name: teacher.name,
+        email: teacher.email,
+        phone: teacher.phone,
+        role: teacher.role as 'Teacher' | 'Admin' | 'Viewer',
+        subjects: teacher.subjects.join(', '),
+        classes: teacher.classes.join(', '),
+    });
     setIsEditDialogOpen(true);
   };
+
+  const onSubmit = (values: z.infer<typeof teacherSchema>) => {
+    if(!selectedTeacher) return;
+
+    setTeachersData(prev => prev.map(teacher => 
+        teacher.id === selectedTeacher.id 
+            ? {
+                ...teacher,
+                name: values.name,
+                email: values.email,
+                phone: values.phone || '',
+                role: values.role,
+                subjects: values.subjects.split(',').map(s => s.trim()).filter(Boolean),
+                classes: values.classes.split(',').map(c => c.trim()).filter(Boolean),
+            } 
+            : teacher
+    ));
+    setIsEditDialogOpen(false);
+    toast({
+        title: 'Teacher Updated',
+        description: `${values.name}'s information has been successfully updated.`,
+    });
+  }
 
   return (
     <div className="space-y-6">
@@ -138,7 +200,7 @@ export default function ManageTeachers() {
                 </TableHeader>
                 <TableBody>
                     {teachersData.map((teacher) => (
-                    <TableRow key={teacher.email}>
+                    <TableRow key={teacher.id}>
                         <TableCell>
                             <div className="font-medium">{teacher.name}</div>
                             <div className="text-xs text-muted-foreground">{teacher.email}</div>
@@ -178,64 +240,120 @@ export default function ManageTeachers() {
 
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="sm:max-w-[625px]">
-          <DialogHeader>
-            <DialogTitle>Edit Teacher</DialogTitle>
-            <DialogClose asChild>
-                <button className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-                    <X className="h-4 w-4" />
-                    <span className="sr-only">Close</span>
-                </button>
-            </DialogClose>
-          </DialogHeader>
-          {selectedTeacher && (
-            <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="full-name">Full Name *</Label>
-                  <Input id="full-name" defaultValue={selectedTeacher.name} />
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+              <DialogHeader>
+                <DialogTitle>Edit Teacher</DialogTitle>
+                <DialogClose asChild>
+                    <button className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                        <X className="h-4 w-4" />
+                        <span className="sr-only">Close</span>
+                    </button>
+                </DialogClose>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Full Name *</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email *</FormLabel>
+                        <FormControl>
+                          <Input type="email" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email *</Label>
-                  <Input id="email" type="email" defaultValue={selectedTeacher.email} />
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Phone</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="role"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Role *</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select a role" />
+                                </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="Teacher">Teacher</SelectItem>
+                                <SelectItem value="Admin">Admin</SelectItem>
+                                <SelectItem value="Viewer">Viewer</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
+                <FormField
+                    control={form.control}
+                    name="subjects"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Subjects (comma-separated)</FormLabel>
+                            <FormControl>
+                                <Input {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="classes"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Classes (comma-separated)</FormLabel>
+                            <FormControl>
+                                <Input {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="phone">Phone</Label>
-                  <Input id="phone" defaultValue={selectedTeacher.phone} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="role">Role *</Label>
-                  <Select defaultValue={selectedTeacher.role}>
-                    <SelectTrigger id="role">
-                      <SelectValue placeholder="Select a role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Teacher">Teacher</SelectItem>
-                      <SelectItem value="Admin">Admin</SelectItem>
-                      <SelectItem value="Viewer">Viewer</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="subjects">Subjects (comma-separated)</Label>
-                <Input id="subjects" defaultValue={selectedTeacher.subjects.join(', ')} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="classes">Classes (comma-separated)</Label>
-                <Input id="classes" defaultValue={selectedTeacher.classes.join(', ')} />
-              </div>
-            </div>
-          )}
-          <DialogFooter>
-            <DialogClose asChild>
-                <Button type="button" variant="outline">
-                    Cancel
-                </Button>
-            </DialogClose>
-            <Button type="submit">Update Teacher</Button>
-          </DialogFooter>
+              <DialogFooter>
+                <DialogClose asChild>
+                    <Button type="button" variant="outline">
+                        Cancel
+                    </Button>
+                </DialogClose>
+                <Button type="submit">Update Teacher</Button>
+              </DialogFooter>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
     </div>
