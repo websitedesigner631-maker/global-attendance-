@@ -1,15 +1,30 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { X } from 'lucide-react';
+import { useMemo } from 'react';
+
+const getTitle = (pathname: string) => {
+    if (pathname.startsWith('/dashboard/schedule')) {
+        return 'Schedule & Classes';
+    }
+    if (pathname.startsWith('/dashboard')) {
+        return 'Dashboard Overview';
+    }
+    return 'Dashboard';
+}
 
 export default function DashboardHeader() {
+    const pathname = usePathname();
+    const title = useMemo(() => getTitle(pathname), [pathname]);
+
   return (
     <header className="flex h-16 items-center justify-between border-b bg-background px-4 md:px-6">
       <div className="flex items-center gap-4">
         <SidebarTrigger className="md:hidden" />
-        <h1 className="text-xl font-semibold md:text-2xl">Dashboard Overview</h1>
+        <h1 className="text-xl font-semibold md:text-2xl">{title}</h1>
       </div>
        <Button variant="ghost" size="icon" className="rounded-full">
             <X className="h-5 w-5" />
