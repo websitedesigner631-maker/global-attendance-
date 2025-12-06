@@ -27,6 +27,7 @@ import {
   Bell,
   Settings,
   Badge,
+  LogOut,
 } from 'lucide-react';
 import { Logo } from '@/components/landing/logo';
 import { Button } from '../ui/button';
@@ -104,6 +105,16 @@ export default function DashboardSidebar() {
             <Separator className="my-2" />
             <SidebarGroupLabel>OTHER</SidebarGroupLabel>
             {renderNav(otherNav)}
+             <SidebarMenu>
+                <SidebarMenuItem>
+                     <Link href="/" passHref>
+                        <SidebarMenuButton className="justify-start">
+                            <LogOut className="h-4 w-4" />
+                            <span>Logout</span>
+                        </SidebarMenuButton>
+                    </Link>
+                </SidebarMenuItem>
+            </SidebarMenu>
         </SidebarGroup>
 
         <Separator className="my-2" />
