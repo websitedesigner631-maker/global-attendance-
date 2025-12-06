@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import {
   Calendar,
@@ -25,6 +25,27 @@ const formatOptions: { name: ExportFormat; description: string }[] = [
   { name: 'CSV', description: 'Comma-separated values' },
   { name: 'Excel', description: 'Microsoft Excel file' },
   { name: 'PDF', description: 'Portable document' },
+];
+
+const recentExports = [
+    {
+        filename: 'attendance_1day_students_2025-12-06.csv',
+        date: '2025-12-06',
+        records: 145,
+        size: '24 KB',
+    },
+    {
+        filename: 'attendance_3days_both_2025-12-05.csv',
+        date: '2025-12-05',
+        records: 435,
+        size: '72 KB',
+    },
+    {
+        filename: 'attendance_1day_students_2025-12-04.pdf',
+        date: '2025-12-04',
+        records: 142,
+        size: '156 KB',
+    },
 ];
 
 export default function ExportData() {
@@ -176,6 +197,34 @@ export default function ExportData() {
             <Download className="mr-2 h-4 w-4" />
             Export Data
           </Button>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Exports</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {recentExports.map((item, index) => (
+            <div
+              key={index}
+              className="flex items-center justify-between rounded-lg border p-4"
+            >
+              <div className="flex items-center gap-4">
+                <FileText className="h-8 w-8 text-primary" />
+                <div>
+                  <p className="font-semibold">{item.filename}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {item.date} • {item.records} records • {item.size}
+                  </p>
+                </div>
+              </div>
+              <Button variant="ghost" size="icon">
+                <Download className="h-5 w-5" />
+                <span className="sr-only">Download Export</span>
+              </Button>
+            </div>
+          ))}
         </CardContent>
       </Card>
     </div>
