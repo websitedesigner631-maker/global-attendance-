@@ -5,6 +5,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { X } from 'lucide-react';
 import { useMemo } from 'react';
+import Link from 'next/link';
 
 const getTitle = (pathname: string) => {
     if (pathname.startsWith('/dashboard/schedule')) {
@@ -15,6 +16,9 @@ const getTitle = (pathname: string) => {
     }
     if (pathname.startsWith('/dashboard/reports')) {
         return 'Reports';
+    }
+     if (pathname.startsWith('/dashboard/export')) {
+        return 'Export Data';
     }
     if (pathname.startsWith('/dashboard')) {
         return 'Dashboard Overview';
@@ -32,9 +36,11 @@ export default function DashboardHeader() {
         <SidebarTrigger className="md:hidden" />
         <h1 className="text-xl font-semibold md:text-2xl">{title}</h1>
       </div>
-       <Button variant="ghost" size="icon" className="rounded-full">
-            <X className="h-5 w-5" />
-            <span className="sr-only">Close</span>
+       <Button variant="ghost" size="icon" className="rounded-full" asChild>
+            <Link href="/dashboard">
+              <X className="h-5 w-5" />
+              <span className="sr-only">Close</span>
+            </Link>
         </Button>
     </header>
   );

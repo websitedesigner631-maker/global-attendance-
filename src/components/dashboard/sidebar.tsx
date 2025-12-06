@@ -28,6 +28,7 @@ import {
   Settings,
   Badge,
   LogOut,
+  Download,
 } from 'lucide-react';
 import { Logo } from '@/components/landing/logo';
 import { Button } from '../ui/button';
@@ -40,7 +41,7 @@ const mainNav = [
   { href: '/dashboard/schedule', label: 'Schedule & Classes', icon: Calendar },
   { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart2 },
   { href: '/dashboard/reports', label: 'Reports', icon: FileOutput },
-  { href: '/dashboard/export', label: 'Export Data', icon: FileOutput },
+  { href: '/dashboard/export', label: 'Export Data', icon: Download },
 ];
 
 const attendanceNav = [
