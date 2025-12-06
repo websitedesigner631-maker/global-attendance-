@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import {
     Card,
     CardContent,
@@ -14,12 +15,23 @@ import {
     TableCell,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Search, Plus, Edit, Trash2, Users, UserCheck, Shield, Sigma, Key } from 'lucide-react';
+import { Search, Plus, Edit, Trash2, Users, UserCheck, Shield, Sigma, Key, X } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-const teachersData = [
+const initialTeachersData = [
   {
     name: 'Dr. Robert Anderson',
     email: 'r.anderson@school.com',
+    phone: '555-0101',
     subjects: ['Mathematics', 'Statistics'],
     classes: ['10-A', '10-B', '11-A'],
     role: 'Admin',
@@ -28,6 +40,7 @@ const teachersData = [
   {
     name: 'Prof. Linda Taylor',
     email: 'l.taylor@school.com',
+    phone: '555-0103',
     subjects: ['English Literature'],
     classes: ['10-A', '10-C'],
     role: 'Teacher',
@@ -36,28 +49,49 @@ const teachersData = [
   {
     name: 'Mr. James White',
     email: 'j.white@school.com',
+    phone: '555-0105',
     subjects: ['Physics', 'Chemistry'],
     classes: ['11-B'],
     role: 'Teacher',
     status: 'Active',
   },
+  {
+    name: 'Raghab Barik',
+    email: 'rraghababrik@gmail.com',
+    phone: '07205376243',
+    subjects: ['math'],
+    classes: ['10-A'],
+    role: 'Admin',
+    status: 'Active',
+  },
 ];
 
+type Teacher = typeof initialTeachersData[0];
+
 const stats = [
-    { title: 'Total Teachers', value: '3', icon: Users },
-    { title: 'Active', value: '3', icon: UserCheck },
-    { title: 'Admins', value: '1', icon: Shield },
-    { title: 'Filtered Results', value: '3', icon: Sigma },
+    { title: 'Total Teachers', value: '4', icon: Users },
+    { title: 'Active', value: '4', icon: UserCheck },
+    { title: 'Admins', value: '2', icon: Shield },
+    { title: 'Filtered Results', value: '4', icon: Sigma },
 ]
 
 export default function ManageTeachers() {
+  const [teachersData, setTeachersData] = useState(initialTeachersData);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
+
+  const handleEditClick = (teacher: Teacher) => {
+    setSelectedTeacher(teacher);
+    setIsEditDialogOpen(true);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-semibold">Manage Teachers</h1>
           <p className="text-muted-foreground">
-            Manage teacher accounts and permissions (3/5 accounts)
+            Manage teacher accounts and permissions (4/5 accounts)
           </p>
         </div>
         <Button>
@@ -124,7 +158,7 @@ export default function ManageTeachers() {
                             </Badge>
                         </TableCell>
                         <TableCell className="text-right">
-                            <Button variant="ghost" size="icon">
+                            <Button variant="ghost" size="icon" onClick={() => handleEditClick(teacher)}>
                                 <Edit className="h-4 w-4" />
                             </Button>
                              <Button variant="ghost" size="icon">
@@ -141,6 +175,69 @@ export default function ManageTeachers() {
             </div>
         </CardContent>
       </Card>
+
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="sm:max-w-[625px]">
+          <DialogHeader>
+            <DialogTitle>Edit Teacher</DialogTitle>
+            <DialogClose asChild>
+                <button className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                    <X className="h-4 w-4" />
+                    <span className="sr-only">Close</span>
+                </button>
+            </DialogClose>
+          </DialogHeader>
+          {selectedTeacher && (
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="full-name">Full Name *</Label>
+                  <Input id="full-name" defaultValue={selectedTeacher.name} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email *</Label>
+                  <Input id="email" type="email" defaultValue={selectedTeacher.email} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Phone</Label>
+                  <Input id="phone" defaultValue={selectedTeacher.phone} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="role">Role *</Label>
+                  <Select defaultValue={selectedTeacher.role}>
+                    <SelectTrigger id="role">
+                      <SelectValue placeholder="Select a role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Teacher">Teacher</SelectItem>
+                      <SelectItem value="Admin">Admin</SelectItem>
+                      <SelectItem value="Viewer">Viewer</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="subjects">Subjects (comma-separated)</Label>
+                <Input id="subjects" defaultValue={selectedTeacher.subjects.join(', ')} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="classes">Classes (comma-separated)</Label>
+                <Input id="classes" defaultValue={selectedTeacher.classes.join(', ')} />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <DialogClose asChild>
+                <Button type="button" variant="outline">
+                    Cancel
+                </Button>
+            </DialogClose>
+            <Button type="submit">Update Teacher</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
