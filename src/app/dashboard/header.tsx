@@ -32,6 +32,9 @@ const getTitle = (pathname: string) => {
     if (pathname.startsWith('/dashboard/notifications')) {
         return 'Notifications';
     }
+    if (pathname.startsWith('/dashboard/settings')) {
+        return 'Settings';
+    }
     if (pathname.startsWith('/dashboard')) {
         return 'Dashboard Overview';
     }

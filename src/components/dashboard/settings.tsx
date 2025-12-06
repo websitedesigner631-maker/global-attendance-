@@ -1,0 +1,227 @@
+'use client';
+import { useState } from 'react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import {
+  User,
+  Building,
+  Bell,
+  Shield,
+  CreditCard,
+  Laptop,
+  Smartphone,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+type NavItem = {
+  id: string;
+  label: string;
+  icon: React.ElementType;
+};
+
+const navItems: NavItem[] = [
+  { id: 'profile', label: 'Profile', icon: User },
+  { id: 'organization', label: 'Organization', icon: Building },
+  { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'security', label: 'Security', icon: Shield },
+  { id: 'billing', label: 'Billing', icon: CreditCard },
+];
+
+const activeSessions = [
+  {
+    id: 1,
+    device: 'Windows PC - Chrome',
+    location: 'New York, US',
+    status: 'Active now',
+    icon: Laptop,
+  },
+  {
+    id: 2,
+    device: 'iPhone - Safari',
+    location: 'New York, US',
+    status: '2 hours ago',
+    icon: Smartphone,
+  },
+];
+
+export default function Settings() {
+  const [activeTab, setActiveTab] = useState('security');
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'security':
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle>Security Settings</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-8">
+              <div>
+                <h3 className="font-semibold mb-4">Change Password</h3>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="current-password">Current Password</Label>
+                    <Input
+                      id="current-password"
+                      type="password"
+                      placeholder="Enter your current password"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="new-password">New Password</Label>
+                    <Input
+                      id="new-password"
+                      type="password"
+                      placeholder="Enter a new password"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="confirm-password">
+                      Confirm New Password
+                    </Label>
+                    <Input
+                      id="confirm-password"
+                      type="password"
+                      placeholder="Confirm your new password"
+                    />
+                  </div>
+                  <Button>Update Password</Button>
+                </div>
+              </div>
+
+              <div className="border-t pt-8">
+                <h3 className="font-semibold">Two-Factor Authentication</h3>
+                <div className="flex items-center justify-between mt-4 p-4 border rounded-lg">
+                  <div>
+                    <p className="font-medium">
+                      Add an extra layer of security to your account
+                    </p>
+                  </div>
+                  <Switch />
+                </div>
+              </div>
+
+              <div className="border-t pt-8">
+                <h3 className="font-semibold mb-4">Active Sessions</h3>
+                <div className="space-y-4">
+                  {activeSessions.map((session) => {
+                    const Icon = session.icon;
+                    return (
+                      <div
+                        key={session.id}
+                        className="flex items-center justify-between p-4 border rounded-lg"
+                      >
+                        <div className="flex items-center gap-4">
+                          <Icon className="h-6 w-6 text-muted-foreground" />
+                          <div>
+                            <p className="font-medium">{session.device}</p>
+                            <p className="text-sm text-muted-foreground">
+                              {session.location} &bull; {session.status}
+                            </p>
+                          </div>
+                        </div>
+                        <Button variant="link" className="text-destructive">
+                          Revoke
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        );
+      case 'profile':
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle>Profile</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p>Profile settings will be displayed here.</p>
+            </CardContent>
+          </Card>
+        );
+      case 'organization':
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle>Organization</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p>Organization settings will be displayed here.</p>
+            </CardContent>
+          </Card>
+        );
+      case 'notifications':
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle>Notifications</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p>Notification settings will be displayed here.</p>
+            </CardContent>
+          </Card>
+        );
+      case 'billing':
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle>Billing</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p>Billing information will be displayed here.</p>
+            </CardContent>
+          </Card>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold">Settings</h1>
+        <p className="text-muted-foreground">
+          Manage your account and system preferences
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-8">
+        <nav className="flex flex-col space-y-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={cn(
+                  'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors',
+                  activeTab === item.id
+                    ? 'bg-primary/10 text-primary'
+                    : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                )}
+              >
+                <Icon className="h-5 w-5" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="md:col-span-1">{renderContent()}</div>
+      </div>
+    </div>
+  );
+}
