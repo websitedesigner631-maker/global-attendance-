@@ -54,10 +54,39 @@ const activeSessions = [
 ];
 
 export default function Settings() {
-  const [activeTab, setActiveTab] = useState('security');
+  const [activeTab, setActiveTab] = useState('profile');
 
   const renderContent = () => {
     switch (activeTab) {
+      case 'profile':
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle>Profile Settings</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="first-name">First Name</Label>
+                  <Input id="first-name" defaultValue="Admin" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="last-name">Last Name</Label>
+                  <Input id="last-name" defaultValue="User" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" type="email" defaultValue="admin@school.com" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="phone">Phone</Label>
+                <Input id="phone" type="tel" defaultValue="555-0100" />
+              </div>
+              <Button>Save Changes</Button>
+            </CardContent>
+          </Card>
+        );
       case 'security':
         return (
           <Card>
@@ -137,17 +166,6 @@ export default function Settings() {
                   })}
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        );
-      case 'profile':
-        return (
-          <Card>
-            <CardHeader>
-              <CardTitle>Profile</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p>Profile settings will be displayed here.</p>
             </CardContent>
           </Card>
         );
