@@ -22,13 +22,19 @@ import {
   FileText,
   Filter,
   Calendar as CalendarIcon,
+  BarChart3,
+  Calendar,
+  TrendingUp,
+  GraduationCap,
+  Scale,
+  TrendingDown,
 } from 'lucide-react';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
+import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { format } from 'date-fns';
@@ -57,6 +63,39 @@ const recentReports = [
     type: 'Attendance Summary',
     date: '2025-11-20',
     size: '412 KB',
+  },
+];
+
+const quickAnalysisItems = [
+  {
+    icon: BarChart3,
+    title: 'Daily Attendance',
+    description: "Quick snapshot of today's attendance",
+  },
+  {
+    icon: Calendar,
+    title: 'Weekly Summary',
+    description: 'Comprehensive 7-day attendance overview',
+  },
+  {
+    icon: TrendingUp,
+    title: 'Monthly Analysis',
+    description: 'Detailed monthly attendance insights',
+  },
+  {
+    icon: GraduationCap,
+    title: 'Student Performance',
+    description: 'Individual student attendance tracking',
+  },
+  {
+    icon: Scale,
+    title: 'Class Comparison',
+    description: 'Compare attendance across classes',
+  },
+  {
+    icon: TrendingDown,
+    title: 'Trend Analysis',
+    description: 'Long-term attendance patterns',
   },
 ];
 
@@ -136,7 +175,7 @@ export default function Reports() {
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
-                  <Calendar
+                  <CalendarComponent
                     mode="single"
                     selected={dateFrom}
                     onSelect={setDateFrom}
@@ -162,7 +201,7 @@ export default function Reports() {
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
-                  <Calendar
+                  <CalendarComponent
                     mode="single"
                     selected={dateTo}
                     onSelect={setDateTo}
@@ -204,6 +243,28 @@ export default function Reports() {
               </Button>
             </div>
           ))}
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardHeader>
+            <CardTitle>Quick Analysis</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {quickAnalysisItems.map((item, index) => {
+                const Icon = item.icon;
+                return (
+                    <Card key={index} className="p-4 flex items-start gap-4 hover:bg-muted/50 cursor-pointer">
+                        <div className="p-3 rounded-lg bg-primary/10">
+                            <Icon className="h-6 w-6 text-primary" />
+                        </div>
+                        <div>
+                            <h3 className="font-semibold">{item.title}</h3>
+                            <p className="text-sm text-muted-foreground">{item.description}</p>
+                        </div>
+                    </Card>
+                )
+            })}
         </CardContent>
       </Card>
     </div>
