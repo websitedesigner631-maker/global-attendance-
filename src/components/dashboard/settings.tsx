@@ -21,6 +21,14 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/select';
+import { Textarea } from '../ui/textarea';
 
 type NavItem = {
   id: string;
@@ -173,10 +181,50 @@ export default function Settings() {
         return (
           <Card>
             <CardHeader>
-              <CardTitle>Organization</CardTitle>
+              <CardTitle>Organization Settings</CardTitle>
             </CardHeader>
-            <CardContent>
-              <p>Organization settings will be displayed here.</p>
+            <CardContent className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="org-name">Organization Name</Label>
+                <Input
+                  id="org-name"
+                  defaultValue="Springfield High School"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="org-type">Organization Type</Label>
+                <Select defaultValue="school">
+                  <SelectTrigger id="org-type">
+                    <SelectValue placeholder="Select organization type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="school">School</SelectItem>
+                    <SelectItem value="college">College</SelectItem>
+                    <SelectItem value="company">Company</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="address">Address</Label>
+                <Textarea
+                  id="address"
+                  defaultValue="123 Education Street, Springfield, ST 12345"
+                  className="min-h-[80px]"
+                />
+              </div>
+              <div className="space-y-4 border-t pt-6">
+                <h3 className="font-medium">Current Plan</h3>
+                <div className="flex items-center justify-between rounded-lg border bg-muted/50 p-4">
+                  <div>
+                    <h4 className="font-semibold">Professional Plan</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Active subscription
+                    </p>
+                  </div>
+                  <Button variant="link">Upgrade Plan</Button>
+                </div>
+              </div>
+              <Button>Save Changes</Button>
             </CardContent>
           </Card>
         );
