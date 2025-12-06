@@ -38,72 +38,59 @@ import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { format } from 'date-fns';
+import Link from 'next/link';
 
-const recentReports = [
-  {
-    title: 'Monthly Attendance Report - November 2025',
-    type: 'Attendance Summary',
-    date: '2025-12-01',
-    size: '245 KB',
-  },
-  {
-    title: 'Class 10-A Performance Analysis',
-    type: 'Performance Analysis',
-    date: '2025-11-28',
-    size: '180 KB',
-  },
-  {
-    title: 'Weekly Absence Report',
-    type: 'Absence Report',
-    date: '2025-11-25',
-    size: '98 KB',
-  },
-  {
-    title: 'Department-wise Attendance',
-    type: 'Attendance Summary',
-    date: '2025-11-20',
-    size: '412 KB',
-  },
-];
+const recentReports: {
+    title: string;
+    type: string;
+    date: string;
+    size: string;
+}[] = [];
 
 const quickAnalysisItems = [
   {
     icon: BarChart3,
     title: 'Daily Attendance',
     description: "Quick snapshot of today's attendance",
+    href: "/dashboard/analytics",
   },
   {
     icon: Calendar,
     title: 'Weekly Summary',
     description: 'Comprehensive 7-day attendance overview',
+    href: "/dashboard/analytics",
   },
   {
     icon: TrendingUp,
     title: 'Monthly Analysis',
     description: 'Detailed monthly attendance insights',
+    href: "/dashboard/analytics",
   },
   {
     icon: GraduationCap,
     title: 'Student Performance',
     description: 'Individual student attendance tracking',
+    href: "/dashboard/manage-students",
   },
   {
     icon: Scale,
     title: 'Class Comparison',
     description: 'Compare attendance across classes',
+    href: "/dashboard/analytics",
   },
   {
     icon: TrendingDown,
     title: 'Trend Analysis',
     description: 'Long-term attendance patterns',
+    href: "/dashboard/analytics",
   },
 ];
 
 export default function Reports() {
   const [dateFrom, setDateFrom] = useState<Date | undefined>(
-    new Date('2025-12-01')
+    new Date()
   );
-  const [dateTo, setDateTo] = useState<Date | undefined>(new Date('2025-12-06'));
+  const [dateTo, setDateTo] = useState<Date | undefined>(new Date());
 
   return (
     <div className="space-y-6">
@@ -152,9 +139,6 @@ export default function Reports() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all-classes">All Classes</SelectItem>
-                  <SelectItem value="10-a">Class 10-A</SelectItem>
-                  <SelectItem value="10-b">Class 10-B</SelectItem>
-                  <SelectItem value="science-dept">Science Department</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -223,7 +207,7 @@ export default function Reports() {
           <CardTitle>Recent Reports</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          {recentReports.map((report, index) => (
+          {recentReports.length > 0 ? recentReports.map((report, index) => (
             <div
               key={index}
               className="flex items-center justify-between rounded-lg border p-4"
@@ -242,7 +226,7 @@ export default function Reports() {
                 <span className="sr-only">Download Report</span>
               </Button>
             </div>
-          ))}
+          )) : <p className="text-muted-foreground">No recent reports.</p>}
         </CardContent>
       </Card>
       
@@ -254,15 +238,17 @@ export default function Reports() {
             {quickAnalysisItems.map((item, index) => {
                 const Icon = item.icon;
                 return (
-                    <Card key={index} className="p-4 flex items-start gap-4 hover:bg-muted/50 cursor-pointer">
-                        <div className="p-3 rounded-lg bg-primary/10">
-                            <Icon className="h-6 w-6 text-primary" />
-                        </div>
-                        <div>
-                            <h3 className="font-semibold">{item.title}</h3>
-                            <p className="text-sm text-muted-foreground">{item.description}</p>
-                        </div>
-                    </Card>
+                    <Link href={item.href} key={index}>
+                        <Card className="p-4 flex items-start gap-4 hover:bg-muted/50 cursor-pointer h-full">
+                            <div className="p-3 rounded-lg bg-primary/10">
+                                <Icon className="h-6 w-6 text-primary" />
+                            </div>
+                            <div>
+                                <h3 className="font-semibold">{item.title}</h3>
+                                <p className="text-sm text-muted-foreground">{item.description}</p>
+                            </div>
+                        </Card>
+                    </Link>
                 )
             })}
         </CardContent>

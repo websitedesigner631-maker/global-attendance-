@@ -27,26 +27,12 @@ const formatOptions: { name: ExportFormat; description: string }[] = [
   { name: 'PDF', description: 'Portable document' },
 ];
 
-const recentExports = [
-    {
-        filename: 'attendance_1day_students_2025-12-06.csv',
-        date: '2025-12-06',
-        records: 145,
-        size: '24 KB',
-    },
-    {
-        filename: 'attendance_3days_both_2025-12-05.csv',
-        date: '2025-12-05',
-        records: 435,
-        size: '72 KB',
-    },
-    {
-        filename: 'attendance_1day_students_2025-12-04.pdf',
-        date: '2025-12-04',
-        records: 142,
-        size: '156 KB',
-    },
-];
+const recentExports: {
+    filename: string;
+    date: string;
+    records: number;
+    size: string;
+}[] = [];
 
 export default function ExportData() {
   const [dateRange, setDateRange] = useState<DateRange>('Last 1 Day');
@@ -55,24 +41,24 @@ export default function ExportData() {
 
   const estimatedRecords = {
     'Last 1 Day': {
-      'Students Only': 145,
-      'Employees Only': 22,
-      Both: 167,
+      'Students Only': 0,
+      'Employees Only': 0,
+      Both: 0,
     },
     'Last 2 Days': {
-      'Students Only': 290,
-      'Employees Only': 44,
-      Both: 334,
+      'Students Only': 0,
+      'Employees Only': 0,
+      Both: 0,
     },
     'Last 3 Days': {
-      'Students Only': 435,
-      'Employees Only': 66,
-      Both: 501,
+      'Students Only': 0,
+      'Employees Only': 0,
+      Both: 0,
     },
     'All History': {
-      'Students Only': 5432,
-      'Employees Only': 821,
-      Both: 6253,
+      'Students Only': 0,
+      'Employees Only': 0,
+      Both: 0,
     },
   };
   
@@ -80,7 +66,7 @@ export default function ExportData() {
     if(dateRange in estimatedRecords && dataType in estimatedRecords[dateRange]) {
         return estimatedRecords[dateRange][dataType];
     }
-    return 145;
+    return 0;
   }
 
   const getDays = () => {
@@ -205,7 +191,7 @@ export default function ExportData() {
           <CardTitle>Recent Exports</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          {recentExports.map((item, index) => (
+          {recentExports.length > 0 ? recentExports.map((item, index) => (
             <div
               key={index}
               className="flex items-center justify-between rounded-lg border p-4"
@@ -224,7 +210,7 @@ export default function ExportData() {
                 <span className="sr-only">Download Export</span>
               </Button>
             </div>
-          ))}
+          )) : <p className="text-muted-foreground">No recent exports.</p>}
         </CardContent>
       </Card>
     </div>

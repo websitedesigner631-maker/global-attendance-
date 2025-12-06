@@ -27,15 +27,7 @@ import { cn } from '@/lib/utils';
 
 type Status = 'Present' | 'Absent' | 'Late' | 'Unmarked';
 
-const studentsData = [
-  { rollNo: '001', name: 'John Smith', class: '10-A', status: 'Present' as Status },
-  { rollNo: '002', name: 'Sarah Johnson', class: '10-A', status: 'Absent' as Status },
-  { rollNo: '003', name: 'Emily Davis', class: '10-A', status: 'Present' as Status },
-  { rollNo: '004', name: 'Michael Brown', class: '10-B', status: 'Late' as Status },
-  { rollNo: '005', name: 'Jessica Wilson', class: '10-B', status: 'Present' as Status },
-  { rollNo: '006', name: 'David Martinez', class: '10-A', status: 'Unmarked' as Status },
-  { rollNo: '007', name: 'Ashley Garcia', class: '10-C', status: 'Unmarked' as Status },
-];
+const studentsData: { rollNo: string, name: string, class: string, status: Status }[] = [];
 
 export default function MarkStudentAttendance() {
     const [students, setStudents] = useState(studentsData);
@@ -115,7 +107,7 @@ export default function MarkStudentAttendance() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredStudents.map((student) => (
+                {filteredStudents.length > 0 ? filteredStudents.map((student) => (
                   <TableRow key={student.rollNo}>
                     <TableCell>{student.rollNo}</TableCell>
                     <TableCell className="font-medium">{student.name}</TableCell>
@@ -151,7 +143,13 @@ export default function MarkStudentAttendance() {
                         </div>
                     </TableCell>
                   </TableRow>
-                ))}
+                )) : (
+                    <TableRow>
+                        <TableCell colSpan={5} className="text-center text-muted-foreground">
+                            No students to mark.
+                        </TableCell>
+                    </TableRow>
+                )}
               </TableBody>
             </Table>
           </div>

@@ -32,50 +32,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 
-const initialTeachersData = [
-  {
-    id: '1',
-    name: 'Dr. Robert Anderson',
-    email: 'r.anderson@school.com',
-    phone: '555-0101',
-    subjects: ['Mathematics', 'Statistics'],
-    classes: ['10-A', '10-B', '11-A'],
-    role: 'Admin',
-    status: 'Active',
-  },
-  {
-    id: '2',
-    name: 'Prof. Linda Taylor',
-    email: 'l.taylor@school.com',
-    phone: '555-0103',
-    subjects: ['English Literature'],
-    classes: ['10-A', '10-C'],
-    role: 'Teacher',
-    status: 'Active',
-  },
-  {
-    id: '3',
-    name: 'Mr. James White',
-    email: 'j.white@school.com',
-    phone: '555-0105',
-    subjects: ['Physics', 'Chemistry'],
-    classes: ['11-B'],
-    role: 'Teacher',
-    status: 'Active',
-  },
-  {
-    id: '4',
-    name: 'Raghab Barik',
-    email: 'rraghababrik@gmail.com',
-    phone: '07205376243',
-    subjects: ['math'],
-    classes: ['10-A'],
-    role: 'Admin',
-    status: 'Active',
-  },
-];
+const initialTeachersData: any[] = [];
 
-type Teacher = typeof initialTeachersData[0];
+type Teacher = {
+    id: string;
+    name: string;
+    email: string;
+    phone: string;
+    subjects: string[];
+    classes: string[];
+    role: string;
+    status: string;
+};
 
 const teacherSchema = z.object({
     name: z.string().min(1, 'Full Name is required'),
@@ -87,10 +55,10 @@ const teacherSchema = z.object({
 });
 
 const stats = [
-    { title: 'Total Teachers', value: '4', icon: Users },
-    { title: 'Active', value: '4', icon: UserCheck },
-    { title: 'Admins', value: '2', icon: Shield },
-    { title: 'Filtered Results', value: '4', icon: Sigma },
+    { title: 'Total Teachers', value: '0', icon: Users },
+    { title: 'Active', value: '0', icon: UserCheck },
+    { title: 'Admins', value: '0', icon: Shield },
+    { title: 'Filtered Results', value: '0', icon: Sigma },
 ]
 
 export default function ManageTeachers() {
@@ -185,7 +153,7 @@ export default function ManageTeachers() {
         <div>
           <h1 className="text-2xl font-semibold">Manage Teachers</h1>
           <p className="text-muted-foreground">
-            Manage teacher accounts and permissions (4/5 accounts)
+            Manage teacher accounts and permissions (0/5 accounts)
           </p>
         </div>
         <Button onClick={handleAddClick}>
@@ -231,7 +199,7 @@ export default function ManageTeachers() {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {teachersData.map((teacher) => (
+                    {teachersData.length > 0 ? teachersData.map((teacher) => (
                     <TableRow key={teacher.id}>
                         <TableCell>
                             <div className="font-medium">{teacher.name}</div>
@@ -263,7 +231,13 @@ export default function ManageTeachers() {
                             </Button>
                         </TableCell>
                     </TableRow>
-                    ))}
+                    )) : (
+                        <TableRow>
+                            <TableCell colSpan={6} className="text-center text-muted-foreground">
+                                No teachers found.
+                            </TableCell>
+                        </TableRow>
+                    )}
                 </TableBody>
                 </Table>
             </div>

@@ -15,38 +15,13 @@ import {
 } from '@/components/ui/table';
 import { Search, Plus, Edit, Trash2, Users, BookOpen, Library, Sigma } from 'lucide-react';
 
-const studentsData = [
-  {
-    rollNo: '001',
-    name: 'John Smith',
-    class: '10-A',
-    email: 'john.smith@school.com',
-    guardian: 'Robert Smith',
-    guardianPhone: '555-0102',
-  },
-  {
-    rollNo: '002',
-    name: 'Sarah Johnson',
-    class: '10-A',
-    email: 'sarah.j@school.com',
-    guardian: 'Mary Johnson',
-    guardianPhone: '555-0104',
-  },
-  {
-    rollNo: '003',
-    name: 'Emily Davis',
-    class: '10-A',
-    email: 'emily.d@school.com',
-    guardian: 'James Davis',
-    guardianPhone: '555-0106',
-  },
-];
+const studentsData: any[] = [];
 
 const stats = [
-    { title: 'Total Students', value: '3', icon: Users },
-    { title: 'Classes', value: '1', icon: BookOpen },
-    { title: 'Sections', value: '1', icon: Library },
-    { title: 'Filtered Results', value: '3', icon: Sigma },
+    { title: 'Total Students', value: '0', icon: Users },
+    { title: 'Classes', value: '0', icon: BookOpen },
+    { title: 'Sections', value: '0', icon: Library },
+    { title: 'Filtered Results', value: '0', icon: Sigma },
 ]
 
 export default function ManageStudents() {
@@ -102,7 +77,7 @@ export default function ManageStudents() {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {studentsData.map((student) => (
+                    {studentsData.length > 0 ? studentsData.map((student) => (
                     <TableRow key={student.rollNo}>
                         <TableCell>{student.rollNo}</TableCell>
                         <TableCell className="font-medium">{student.name}</TableCell>
@@ -121,7 +96,13 @@ export default function ManageStudents() {
                         </Button>
                         </TableCell>
                     </TableRow>
-                    ))}
+                    )) : (
+                        <TableRow>
+                            <TableCell colSpan={6} className="text-center text-muted-foreground">
+                                No students found.
+                            </TableCell>
+                        </TableRow>
+                    )}
                 </TableBody>
                 </Table>
             </div>

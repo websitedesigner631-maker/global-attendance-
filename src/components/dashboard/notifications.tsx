@@ -23,60 +23,7 @@ type Notification = {
   isRead: boolean;
 };
 
-const initialNotifications: Notification[] = [
-  {
-    id: 1,
-    type: 'success',
-    title: 'Attendance Submitted',
-    description:
-      'Class 10-A attendance for December 6, 2025 has been successfully recorded.',
-    time: '5 mins ago',
-    isRead: false,
-  },
-  {
-    id: 2,
-    type: 'warning',
-    title: 'Low Attendance Alert',
-    description:
-      'Student John Smith has attendance below 75%. Immediate action required.',
-    time: '1 hour ago',
-    isRead: false,
-  },
-  {
-    id: 3,
-    type: 'info',
-    title: 'Report Generated',
-    description:
-      'Monthly attendance report for November 2025 is ready to download.',
-    time: '2 hours ago',
-    isRead: true,
-  },
-  {
-    id: 4,
-    type: 'success',
-    title: 'New Student Added',
-    description: 'Ashley Garcia has been successfully added to Class 10-C.',
-    time: '3 hours ago',
-    isRead: true,
-  },
-  {
-    id: 5,
-    type: 'info',
-    title: 'System Update',
-    description:
-      'AttendEase will undergo scheduled maintenance on December 10, 2025 from 2:00 AM to 4:00 AM.',
-    time: '1 day ago',
-    isRead: true,
-  },
-  {
-    id: 6,
-    type: 'info',
-    title: 'Subscription Renewal',
-    description: 'Your Professional Plan will renew on December 15, 2025.',
-    time: '2 days ago',
-    isRead: true,
-  },
-];
+const initialNotifications: Notification[] = [];
 
 const notificationIcons: Record<NotificationType, React.ElementType> = {
   success: CheckCircle2,
@@ -182,10 +129,18 @@ export default function Notifications() {
           <TabsTrigger value="unread">Unread ({unreadCount})</TabsTrigger>
         </TabsList>
         <TabsContent value="all" className="mt-6 space-y-4">
-          {notifications.map(renderNotification)}
+          {notifications.length > 0 ? (
+            notifications.map(renderNotification)
+          ) : (
+            <p className="text-muted-foreground">No notifications.</p>
+          )}
         </TabsContent>
         <TabsContent value="unread" className="mt-6 space-y-4">
-          {notifications.filter((n) => !n.isRead).map(renderNotification)}
+          {notifications.filter((n) => !n.isRead).length > 0 ? (
+            notifications.filter((n) => !n.isRead).map(renderNotification)
+          ) : (
+            <p className="text-muted-foreground">No unread notifications.</p>
+          )}
         </TabsContent>
       </Tabs>
     </div>

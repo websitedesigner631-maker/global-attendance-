@@ -46,66 +46,41 @@ import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 const stats = [
   {
     title: 'Average Attendance',
-    value: '91.2%',
-    change: '+2.5%',
-    changeColor: 'text-green-500',
+    value: '0%',
+    change: '+0%',
+    changeColor: 'text-muted-foreground',
     icon: TrendingUp,
   },
   {
     title: 'Total Present',
-    value: '142',
-    change: '+5',
-    changeColor: 'text-green-500',
+    value: '0',
+    change: '+0',
+    changeColor: 'text-muted-foreground',
     icon: Users,
   },
   {
     title: 'Attendance Streak',
-    value: '15 days',
-    change: 'Record!',
+    value: '0 days',
+    change: '',
     changeColor: 'text-primary',
     icon: CalendarClock,
   },
   {
     title: 'Late Arrivals',
-    value: '5',
-    change: '-2',
-    changeColor: 'text-red-500',
+    value: '0',
+    change: '-0',
+    changeColor: 'text-muted-foreground',
     icon: Clock,
   },
 ];
 
-const weeklyAttendanceData = [
-  { day: 'Mon', students: 130, employees: 22 },
-  { day: 'Tue', students: 125, employees: 20 },
-  { day: 'Wed', students: 140, employees: 24 },
-  { day: 'Thu', students: 135, employees: 23 },
-  { day: 'Fri', students: 142, employees: 24 },
-  { day: 'Sat', students: 80, employees: 15 },
-  { day: 'Sun', students: 0, employees: 0 },
-];
+const weeklyAttendanceData: any[] = [];
 
-const statusDistributionData = [
-  { name: 'Present', value: 92, color: 'hsl(var(--chart-2))' },
-  { name: 'Late', value: 3, color: 'hsl(var(--chart-4))' },
-  { name: 'Absent', value: 5, color: 'hsl(var(--destructive))' },
-];
+const statusDistributionData: any[] = [];
 
-const monthlyAttendanceData = [
-    { month: 'Jan', rate: 94 },
-    { month: 'Feb', rate: 92 },
-    { month: 'Mar', rate: 95 },
-    { month: 'Apr', rate: 91 },
-    { month: 'May', rate: 96 },
-    { month: 'Jun', rate: 93 },
-];
+const monthlyAttendanceData: any[] = [];
 
-const classPerformanceData = [
-    { name: 'Mathematics', attendance: 98 },
-    { name: 'Science', attendance: 95 },
-    { name: 'English', attendance: 92 },
-    { name: 'History', attendance: 88 },
-    { name: 'Art', attendance: 99 },
-];
+const classPerformanceData: any[] = [];
 
 export default function Analytics() {
   return (
