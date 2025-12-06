@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, X } from 'lucide-react';
 import { Logo } from './logo';
-import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 const navLinks = [
   { href: '#home', label: 'Home' },
@@ -38,8 +38,12 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-4">
-          <Button variant="outline" className="hidden md:flex">Login</Button>
-          <Button className="hidden md:flex">Get Started</Button>
+          <Button variant="outline" className="hidden md:flex" asChild>
+            <Link href="/auth">Login</Link>
+          </Button>
+          <Button className="hidden md:flex" asChild>
+            <Link href="/auth">Get Started</Link>
+          </Button>
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger asChild className="md:hidden">
               <Button variant="ghost" size="icon">
@@ -69,8 +73,12 @@ export default function Header() {
                   ))}
                 </nav>
                 <div className="mt-auto flex flex-col gap-2 border-t pt-4">
-                  <Button variant="outline">Login</Button>
-                  <Button>Get Started</Button>
+                  <Button variant="outline" asChild>
+                    <Link href="/auth">Login</Link>
+                  </Button>
+                  <Button asChild>
+                    <Link href="/auth">Get Started</Link>
+                  </Button>
                 </div>
               </div>
             </SheetContent>
