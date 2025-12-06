@@ -76,7 +76,7 @@ export default function AuthPage() {
                   <CardTitle>Sign Up</CardTitle>
                   <CardDescription>
                     Enter your information to create an account.
-                  </-carddescription>
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid gap-2">
