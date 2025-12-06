@@ -1,3 +1,25 @@
+import AnalyticsPreview from '@/components/landing/analytics-preview';
+import Features from '@/components/landing/features';
+import Footer from '@/components/landing/footer';
+import Header from '@/components/landing/header';
+import Hero from '@/components/landing/hero';
+import HowItWorks from '@/components/landing/how-it-works';
+import Pricing from '@/components/landing/pricing';
+import Testimonials from '@/components/landing/testimonials';
+
 export default function Home() {
-  return <></>;
+  return (
+    <div className="flex min-h-screen w-full flex-col bg-background">
+      <Header />
+      <main className="flex-1">
+        <Hero />
+        <Features />
+        <HowItWorks />
+        <AnalyticsPreview />
+        <Pricing />
+        <Testimonials />
+      </main>
+      <Footer />
+    </div>
+  );
 }
