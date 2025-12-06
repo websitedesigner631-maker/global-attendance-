@@ -13,6 +13,9 @@ const getTitle = (pathname: string) => {
     if (pathname.startsWith('/dashboard/analytics')) {
         return 'Analytics Dashboard';
     }
+    if (pathname.startsWith('/dashboard/reports')) {
+        return 'Reports';
+    }
     if (pathname.startsWith('/dashboard')) {
         return 'Dashboard Overview';
     }
