@@ -97,6 +97,7 @@ export default function ManageTeachers() {
   const { toast } = useToast();
   const [teachersData, setTeachersData] = useState(initialTeachersData);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
 
   const form = useForm<z.infer<typeof teacherSchema>>({
@@ -111,6 +112,18 @@ export default function ManageTeachers() {
     },
   });
 
+  const handleAddClick = () => {
+    form.reset({
+        name: '',
+        email: '',
+        phone: '',
+        role: 'Teacher',
+        subjects: '',
+        classes: '',
+    });
+    setIsAddDialogOpen(true);
+  };
+
   const handleEditClick = (teacher: Teacher) => {
     setSelectedTeacher(teacher);
     form.reset({
@@ -124,7 +137,7 @@ export default function ManageTeachers() {
     setIsEditDialogOpen(true);
   };
 
-  const onSubmit = (values: z.infer<typeof teacherSchema>) => {
+  const onEditSubmit = (values: z.infer<typeof teacherSchema>) => {
     if(!selectedTeacher) return;
 
     setTeachersData(prev => prev.map(teacher => 
@@ -147,6 +160,25 @@ export default function ManageTeachers() {
     });
   }
 
+  const onAddSubmit = (values: z.infer<typeof teacherSchema>) => {
+    const newTeacher: Teacher = {
+        id: (teachersData.length + 1).toString(),
+        name: values.name,
+        email: values.email,
+        phone: values.phone || '',
+        role: values.role,
+        subjects: values.subjects.split(',').map(s => s.trim()).filter(Boolean),
+        classes: values.classes.split(',').map(c => c.trim()).filter(Boolean),
+        status: 'Active',
+    };
+    setTeachersData(prev => [...prev, newTeacher]);
+    setIsAddDialogOpen(false);
+    toast({
+        title: 'Teacher Added',
+        description: `${values.name} has been successfully added.`,
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -156,7 +188,7 @@ export default function ManageTeachers() {
             Manage teacher accounts and permissions (4/5 accounts)
           </p>
         </div>
-        <Button>
+        <Button onClick={handleAddClick}>
           <Plus className="mr-2 h-4 w-4" /> Add Teacher
         </Button>
       </div>
@@ -238,10 +270,11 @@ export default function ManageTeachers() {
         </CardContent>
       </Card>
 
+      {/* Edit Teacher Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="sm:max-w-[625px]">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)}>
+            <form onSubmit={form.handleSubmit(onEditSubmit)}>
               <DialogHeader>
                 <DialogTitle>Edit Teacher</DialogTitle>
                 <DialogClose asChild>
@@ -351,6 +384,126 @@ export default function ManageTeachers() {
                     </Button>
                 </DialogClose>
                 <Button type="submit">Update Teacher</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Add Teacher Dialog */}
+      <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+        <DialogContent className="sm:max-w-[625px]">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onAddSubmit)}>
+              <DialogHeader>
+                <DialogTitle>Add Teacher</DialogTitle>
+                <DialogClose asChild>
+                    <button className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                        <X className="h-4 w-4" />
+                        <span className="sr-only">Close</span>
+                    </button>
+                </DialogClose>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Full Name *</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="John Doe" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email *</FormLabel>
+                        <FormControl>
+                          <Input type="email" {...field} placeholder="john.doe@example.com"/>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Phone</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="role"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Role *</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select a role" />
+                                </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="Teacher">Teacher</SelectItem>
+                                <SelectItem value="Admin">Admin</SelectItem>
+                                <SelectItem value="Viewer">Viewer</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <FormField
+                    control={form.control}
+                    name="subjects"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Subjects (comma-separated)</FormLabel>
+                            <FormControl>
+                                <Input {...field} placeholder="e.g. Math, Science" />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="classes"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Classes (comma-separated)</FormLabel>
+                            <FormControl>
+                                <Input {...field} placeholder="e.g. 10-A, 11-B" />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+              </div>
+              <DialogFooter>
+                <DialogClose asChild>
+                    <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
+                        Cancel
+                    </Button>
+                </DialogClose>
+                <Button type="submit">Add Teacher</Button>
               </DialogFooter>
             </form>
           </Form>
