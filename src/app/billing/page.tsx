@@ -60,8 +60,8 @@ function BillingForm() {
         </CardFooter>
       </Card>
        <div className="mt-8 text-center text-sm">
-        <Link href="/" className="underline">
-          Back to Home
+        <Link href="/pricing" className="underline">
+          Back to Pricing
         </Link>
       </div>
     </div>

@@ -2,8 +2,9 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/landing/logo';
-import { ArrowRight, Ticket, Users } from 'lucide-react';
+import { ArrowRight, Ticket, Users, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 const systems = [
   {
@@ -21,8 +22,15 @@ const systems = [
 ];
 
 export default function SelectSystemPage() {
+  const router = useRouter();
   return (
     <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
+       <div className="absolute top-4 left-4">
+        <Button variant="outline" onClick={() => router.back()}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back
+        </Button>
+      </div>
        <div className="mb-8 text-center">
         <Logo />
         <h1 className="text-3xl font-bold mt-4">Setup Your Organization</h1>
