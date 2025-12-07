@@ -29,6 +29,9 @@ const getTitle = (pathname: string) => {
     if (pathname.startsWith('/dashboard/manage-teachers')) {
         return 'Manage Teachers';
     }
+    if (pathname.startsWith('/dashboard/manage-departments')) {
+        return 'Manage Departments';
+    }
     if (pathname.startsWith('/dashboard')) {
         return 'Dashboard Overview';
     }
