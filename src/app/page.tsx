@@ -17,6 +17,7 @@ export default function Home() {
         <HowItWorks />
         <AnalyticsPreview />
         <Testimonials />
+        <Pricing />
       </main>
       <Footer />
     </div>
