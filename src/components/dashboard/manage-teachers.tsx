@@ -32,7 +32,38 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 
-const initialTeachersData: any[] = [];
+const initialTeachersData: Teacher[] = [
+    {
+        id: '1',
+        name: 'Dr. Evelyn Reed',
+        email: 'e.reed@university.edu',
+        phone: '555-0101',
+        subjects: ['Quantum Physics', 'Thermodynamics'],
+        classes: ['PHY-301', 'PHY-401'],
+        role: 'Admin',
+        status: 'Active',
+    },
+    {
+        id: '2',
+        name: 'Mr. Samuel Greene',
+        email: 's.greene@university.edu',
+        phone: '555-0102',
+        subjects: ['Organic Chemistry', 'Biochemistry'],
+        classes: ['CHE-201', 'CHE-305'],
+        role: 'Teacher',
+        status: 'Active',
+    },
+    {
+        id: '3',
+        name: 'Ms. Clara Oswald',
+        email: 'c.oswald@university.edu',
+        phone: '555-0103',
+        subjects: ['Victorian Literature', 'Modern Poetry'],
+        classes: ['ENG-210', 'ENG-420'],
+        role: 'Teacher',
+        status: 'On Leave',
+    },
+];
 
 type Teacher = {
     id: string;
@@ -54,19 +85,26 @@ const teacherSchema = z.object({
     classes: z.string(),
 });
 
-const stats = [
-    { title: 'Total Teachers', value: '0', icon: Users },
-    { title: 'Active', value: '0', icon: UserCheck },
-    { title: 'Admins', value: '0', icon: Shield },
-    { title: 'Filtered Results', value: '0', icon: Sigma },
-]
-
 export default function ManageTeachers() {
   const { toast } = useToast();
   const [teachersData, setTeachersData] = useState(initialTeachersData);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
+
+  const stats = {
+      total: teachersData.length,
+      active: teachersData.filter(t => t.status === 'Active').length,
+      admins: teachersData.filter(t => t.role === 'Admin').length,
+      filtered: teachersData.length, // Will change with search
+  }
+
+  const statCards = [
+    { title: 'Total Teachers', value: stats.total.toString(), icon: Users },
+    { title: 'Active', value: stats.active.toString(), icon: UserCheck },
+    { title: 'Admins', value: stats.admins.toString(), icon: Shield },
+    { title: 'Filtered Results', value: stats.filtered.toString(), icon: Sigma },
+]
 
   const form = useForm<z.infer<typeof teacherSchema>>({
     resolver: zodResolver(teacherSchema),
@@ -153,7 +191,7 @@ export default function ManageTeachers() {
         <div>
           <h1 className="text-2xl font-semibold">Manage Teachers</h1>
           <p className="text-muted-foreground">
-            Manage teacher accounts and permissions (0/5 accounts)
+            Manage teacher accounts and permissions ({teachersData.length}/5 accounts)
           </p>
         </div>
         <Button onClick={handleAddClick}>
@@ -162,7 +200,7 @@ export default function ManageTeachers() {
       </div>
 
        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => {
+        {statCards.map((stat) => {
             const Icon = stat.icon;
             return (
               <Card key={stat.title}>
@@ -215,7 +253,7 @@ export default function ManageTeachers() {
                             <Badge variant={teacher.role === 'Admin' ? 'default' : 'outline'} className={teacher.role === 'Admin' ? 'bg-primary/20 text-primary border-primary/20' : ''}>{teacher.role}</Badge>
                         </TableCell>
                         <TableCell>
-                            <Badge variant={teacher.status === 'Active' ? 'default' : 'destructive'} className="bg-green-500/20 text-green-700 border-green-500/20 dark:bg-green-500/20 dark:text-green-300">
+                            <Badge variant={teacher.status === 'Active' ? 'default' : 'destructive'} className={teacher.status === 'Active' ? 'bg-green-500/20 text-green-700 border-green-500/20 dark:bg-green-500/20 dark:text-green-300' : 'bg-yellow-500/20 text-yellow-700 border-yellow-500/20 dark:bg-yellow-500/20 dark:text-yellow-300'}>
                                 {teacher.status}
                             </Badge>
                         </TableCell>

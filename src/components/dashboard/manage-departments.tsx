@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -11,14 +11,6 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import {
-  Table,
-  TableHeader,
-  TableRow,
-  TableHead,
-  TableBody,
-  TableCell,
-} from '@/components/ui/table';
 import {
   Dialog,
   DialogContent,
@@ -36,13 +28,23 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Edit, Trash2, Building, ChevronRight, X } from 'lucide-react';
+import { Plus, Edit, Trash2, Building, ChevronRight, X, User } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+
+// Assuming teachers might be fetched or defined elsewhere
+// For now, let's use a sample. In a real app, this would come from a data source.
+const teachers = [
+    { id: '1', name: 'Dr. Evelyn Reed' },
+    { id: '2', name: 'Mr. Samuel Greene' },
+    { id: '3', name: 'Ms. Clara Oswald' },
+];
 
 type Department = {
   id: string;
   name: string;
+  hod: string; // Head of Department (Teacher's Name)
   years: {
     id: string;
     name: string;
@@ -52,6 +54,7 @@ type Department = {
 
 const departmentSchema = z.object({
   name: z.string().min(1, 'Department name is required'),
+  hodId: z.string().min(1, 'Head of Department is required'),
 });
 
 const initialDepartments: Department[] = [];
@@ -65,20 +68,32 @@ export default function ManageDepartments() {
     resolver: zodResolver(departmentSchema),
     defaultValues: {
       name: '',
+      hodId: '',
     },
   });
 
   const onAddSubmit = (values: z.infer<typeof departmentSchema>) => {
+    const teacher = teachers.find(t => t.id === values.hodId);
+    if (!teacher) {
+        toast({
+            variant: "destructive",
+            title: "Invalid Teacher",
+            description: "Please select a valid teacher.",
+        });
+        return;
+    }
+
     const newDepartment: Department = {
       id: (departments.length + 1).toString(),
       name: values.name,
+      hod: teacher.name,
       years: [],
     };
     setDepartments((prev) => [...prev, newDepartment]);
     setIsAddDialogOpen(false);
     toast({
       title: 'Department Added',
-      description: `${values.name} has been successfully added.`,
+      description: `${values.name} has been successfully added with ${teacher.name} as HOD.`,
     });
     form.reset();
   };
@@ -104,9 +119,15 @@ export default function ManageDepartments() {
               {departments.map((dept) => (
                 <AccordionItem value={dept.id} key={dept.id}>
                   <AccordionTrigger className="hover:no-underline">
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-4 w-full">
                         <Building className="h-5 w-5 text-muted-foreground" />
-                        <span className="font-semibold text-lg">{dept.name}</span>
+                        <div className='flex justify-between w-full items-center'>
+                           <span className="font-semibold text-lg">{dept.name}</span>
+                           <div className="flex items-center gap-2 text-sm text-muted-foreground pr-4">
+                                <User className="h-4 w-4" />
+                                <span>HOD: {dept.hod}</span>
+                           </div>
+                        </div>
                     </div>
                   </AccordionTrigger>
                   <AccordionContent>
@@ -195,10 +216,34 @@ export default function ManageDepartments() {
                     </FormItem>
                   )}
                 />
+                <FormField
+                  control={form.control}
+                  name="hodId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Head of Department (HOD)</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a teacher" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {teachers.map(teacher => (
+                            <SelectItem key={teacher.id} value={teacher.id}>
+                              {teacher.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
               <DialogFooter>
                 <DialogClose asChild>
-                  <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
+                  <Button type="button" variant="outline" onClick={() => form.reset()}>
                     Cancel
                   </Button>
                 </DialogClose>
