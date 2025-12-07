@@ -33,23 +33,23 @@ import { useToast } from '@/hooks/use-toast';
 import { Plus, Edit, Trash2, Building, ChevronRight, X, User } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
-// Assuming teachers might be fetched or defined elsewhere
-// For now, let's use a sample. In a real app, this would come from a data source.
 const teachers = [
     { id: '1', name: 'Dr. Evelyn Reed' },
     { id: '2', name: 'Mr. Samuel Greene' },
     { id: '3', name: 'Ms. Clara Oswald' },
 ];
 
+type Year = {
+  id: string;
+  name: string;
+  classes: { id: string; name: string }[];
+};
+
 type Department = {
   id: string;
   name: string;
-  hod: string; // Head of Department (Teacher's Name)
-  years: {
-    id: string;
-    name: string;
-    classes: { id: string; name: string }[];
-  }[];
+  hod: string; 
+  years: Year[];
 };
 
 const departmentSchema = z.object({
@@ -57,45 +57,76 @@ const departmentSchema = z.object({
   hodId: z.string().min(1, 'Head of Department is required'),
 });
 
+const yearSchema = z.object({
+  name: z.string().min(1, 'Year name is required'),
+});
+
 const initialDepartments: Department[] = [];
 
 export default function ManageDepartments() {
   const { toast } = useToast();
   const [departments, setDepartments] = useState(initialDepartments);
-  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isAddDeptDialogOpen, setIsAddDeptDialogOpen] = useState(false);
+  const [isAddYearDialogOpen, setIsAddYearDialogOpen] = useState(false);
+  const [selectedDeptId, setSelectedDeptId] = useState<string | null>(null);
 
-  const form = useForm<z.infer<typeof departmentSchema>>({
+  const deptForm = useForm<z.infer<typeof departmentSchema>>({
     resolver: zodResolver(departmentSchema),
-    defaultValues: {
-      name: '',
-      hodId: '',
-    },
+    defaultValues: { name: '', hodId: '' },
   });
 
-  const onAddSubmit = (values: z.infer<typeof departmentSchema>) => {
+  const yearForm = useForm<z.infer<typeof yearSchema>>({
+    resolver: zodResolver(yearSchema),
+    defaultValues: { name: '' },
+  });
+
+  const onAddDeptSubmit = (values: z.infer<typeof departmentSchema>) => {
     const teacher = teachers.find(t => t.id === values.hodId);
     if (!teacher) {
-        toast({
-            variant: "destructive",
-            title: "Invalid Teacher",
-            description: "Please select a valid teacher.",
-        });
+        toast({ variant: "destructive", title: "Invalid Teacher" });
         return;
     }
-
     const newDepartment: Department = {
-      id: (departments.length + 1).toString(),
+      id: `dept-${Date.now()}`,
       name: values.name,
       hod: teacher.name,
       years: [],
     };
     setDepartments((prev) => [...prev, newDepartment]);
-    setIsAddDialogOpen(false);
+    setIsAddDeptDialogOpen(false);
+    toast({ title: 'Department Added', description: `${values.name} has been added.` });
+    deptForm.reset();
+  };
+
+  const onAddYearSubmit = (values: z.infer<typeof yearSchema>) => {
+    if (!selectedDeptId) return;
+    const newYear: Year = {
+        id: `year-${Date.now()}`,
+        name: values.name,
+        classes: []
+    };
+    setDepartments(prev => prev.map(dept => 
+        dept.id === selectedDeptId 
+            ? { ...dept, years: [...dept.years, newYear] }
+            : dept
+    ));
+    setIsAddYearDialogOpen(false);
+    toast({ title: 'Year Added', description: `${values.name} has been added to the department.` });
+    yearForm.reset();
+  };
+  
+  const handleAddYearClick = (departmentId: string) => {
+    setSelectedDeptId(departmentId);
+    setIsAddYearDialogOpen(true);
+  };
+  
+  const handleDeleteDepartment = (deptId: string) => {
+    setDepartments(prev => prev.filter(dept => dept.id !== deptId));
     toast({
-      title: 'Department Added',
-      description: `${values.name} has been successfully added with ${teacher.name} as HOD.`,
+        title: 'Department Removed',
+        description: 'The department has been successfully removed.',
+        variant: 'destructive'
     });
-    form.reset();
   };
 
   return (
@@ -107,7 +138,7 @@ export default function ManageDepartments() {
             Organize your institution by departments, years, and classes.
           </p>
         </div>
-        <Button onClick={() => setIsAddDialogOpen(true)}>
+        <Button onClick={() => setIsAddDeptDialogOpen(true)}>
           <Plus className="mr-2 h-4 w-4" /> Add Department
         </Button>
       </div>
@@ -135,10 +166,10 @@ export default function ManageDepartments() {
                         <div className="flex justify-between items-center mb-4">
                             <p className="text-muted-foreground">This department has {dept.years.length} year(s).</p>
                             <div>
-                                <Button variant="outline" size="sm" className="mr-2">
+                                <Button variant="outline" size="sm" className="mr-2" onClick={() => handleAddYearClick(dept.id)}>
                                     <Plus className="mr-2 h-4 w-4" /> Add Year
                                 </Button>
-                                <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteDepartment(dept.id)}>
                                     <Trash2 className="h-4 w-4" />
                                 </Button>
                             </div>
@@ -162,7 +193,7 @@ export default function ManageDepartments() {
                         ) : (
                             <div className="text-center text-muted-foreground py-8 border-2 border-dashed rounded-lg">
                                 <p>No years added yet.</p>
-                                <Button variant="link">Add a Year</Button>
+                                <Button variant="link" onClick={() => handleAddYearClick(dept.id)}>Add a Year</Button>
                             </div>
                         )}
                     </div>
@@ -177,7 +208,7 @@ export default function ManageDepartments() {
               <p className="mt-1 text-sm text-muted-foreground">
                 Get started by adding your first department.
               </p>
-              <Button className="mt-6" onClick={() => setIsAddDialogOpen(true)}>
+              <Button className="mt-6" onClick={() => setIsAddDeptDialogOpen(true)}>
                 <Plus className="mr-2 h-4 w-4" /> Add Department
               </Button>
             </div>
@@ -186,10 +217,10 @@ export default function ManageDepartments() {
       </Card>
 
       {/* Add Department Dialog */}
-      <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+      <Dialog open={isAddDeptDialogOpen} onOpenChange={setIsAddDeptDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onAddSubmit)}>
+          <Form {...deptForm}>
+            <form onSubmit={deptForm.handleSubmit(onAddDeptSubmit)}>
               <DialogHeader>
                 <DialogTitle>Add New Department</DialogTitle>
                 <DialogClose asChild>
@@ -201,23 +232,20 @@ export default function ManageDepartments() {
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <FormField
-                  control={form.control}
+                  control={deptForm.control}
                   name="name"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Department Name</FormLabel>
                       <FormControl>
-                        <Input
-                          {...field}
-                          placeholder="e.g. Science, Commerce, Arts"
-                        />
+                        <Input {...field} placeholder="e.g. Science, Commerce, Arts"/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
                 <FormField
-                  control={form.control}
+                  control={deptForm.control}
                   name="hodId"
                   render={({ field }) => (
                     <FormItem>
@@ -230,9 +258,7 @@ export default function ManageDepartments() {
                         </FormControl>
                         <SelectContent>
                           {teachers.map(teacher => (
-                            <SelectItem key={teacher.id} value={teacher.id}>
-                              {teacher.name}
-                            </SelectItem>
+                            <SelectItem key={teacher.id} value={teacher.id}>{teacher.name}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -243,11 +269,48 @@ export default function ManageDepartments() {
               </div>
               <DialogFooter>
                 <DialogClose asChild>
-                  <Button type="button" variant="outline" onClick={() => form.reset()}>
-                    Cancel
-                  </Button>
+                  <Button type="button" variant="outline" onClick={() => deptForm.reset()}>Cancel</Button>
                 </DialogClose>
                 <Button type="submit">Add Department</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Add Year Dialog */}
+      <Dialog open={isAddYearDialogOpen} onOpenChange={setIsAddYearDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <Form {...yearForm}>
+            <form onSubmit={yearForm.handleSubmit(onAddYearSubmit)}>
+              <DialogHeader>
+                <DialogTitle>Add New Year</DialogTitle>
+                <DialogClose asChild>
+                    <button className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                        <X className="h-4 w-4" /><span className="sr-only">Close</span>
+                    </button>
+                </DialogClose>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <FormField
+                  control={yearForm.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Year Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="e.g. First Year, Second Year" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button type="button" variant="outline" onClick={() => yearForm.reset()}>Cancel</Button>
+                </DialogClose>
+                <Button type="submit">Add Year</Button>
               </DialogFooter>
             </form>
           </Form>
