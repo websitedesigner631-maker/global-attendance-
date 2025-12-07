@@ -32,6 +32,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Edit, Trash2, Building, ChevronRight, X, User } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import Link from 'next/link';
+
 
 const teachers = [
     { id: '1', name: 'Dr. Evelyn Reed' },
@@ -39,10 +41,15 @@ const teachers = [
     { id: '3', name: 'Ms. Clara Oswald' },
 ];
 
+type Class = { 
+  id: string; 
+  name: string;
+};
+
 type Year = {
   id: string;
   name: string;
-  classes: { id: string; name: string }[];
+  classes: Class[];
 };
 
 type Department = {
@@ -177,7 +184,8 @@ export default function ManageDepartments() {
                         {dept.years.length > 0 ? (
                            <div className="space-y-2">
                                 {dept.years.map(year => (
-                                    <Card key={year.id}>
+                                    <Card key={year.id} className="hover:bg-muted/50">
+                                      <Link href={`/dashboard/manage-departments/${dept.id}/${year.id}`} className="block">
                                         <CardHeader className="p-4 flex flex-row items-center justify-between">
                                             <div>
                                                 <CardTitle className="text-base">{year.name}</CardTitle>
@@ -187,6 +195,7 @@ export default function ManageDepartments() {
                                                 <ChevronRight className="h-4 w-4" />
                                             </Button>
                                         </CardHeader>
+                                      </Link>
                                     </Card>
                                 ))}
                            </div>

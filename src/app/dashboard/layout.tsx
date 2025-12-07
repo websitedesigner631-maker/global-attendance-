@@ -10,9 +10,9 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isManageDepartmentsPage = pathname === '/dashboard/manage-departments';
+  const isSetupPage = pathname.startsWith('/dashboard/manage-departments');
 
-  if (isManageDepartmentsPage) {
+  if (isSetupPage) {
     return <>{children}</>;
   }
   
