@@ -1,7 +1,7 @@
 'use client';
 import ManageDepartments from '@/components/dashboard/manage-departments';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import Link from 'next/link';
 
 export default function ManageDepartmentsPage() {
@@ -22,13 +22,6 @@ export default function ManageDepartmentsPage() {
         <div className="w-full max-w-4xl flex-1 flex flex-col">
           <div className="flex-1">
             <ManageDepartments />
-          </div>
-          <div className="mt-8 flex justify-end">
-            <Button asChild>
-              <Link href="/dashboard">
-                Continue to Dashboard <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
           </div>
         </div>
       </div>
