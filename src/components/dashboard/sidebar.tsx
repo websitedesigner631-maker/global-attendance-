@@ -51,7 +51,6 @@ const attendanceNav = [
 ];
 
 const managementNav = [
-    { href: '/dashboard/manage-departments', label: 'Manage Departments', icon: Building },
     { href: '/dashboard/manage-students', label: 'Manage Students', icon: UserCog },
     { href: '/dashboard/manage-employees', label: 'Manage Empl...', icon: Users, pro: true },
     { href: '/dashboard/manage-teachers', label: 'Manage Teachers', icon: UserCog },
