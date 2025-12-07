@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import placeholderData from '@/lib/placeholder-images.json';
+import Link from 'next/link';
 
 const heroImage = placeholderData.placeholderImages.find(p => p.id === 'hero-dashboard');
 
@@ -19,8 +20,12 @@ export default function Hero() {
               </p>
             </div>
             <div className="flex flex-col gap-2 min-[400px]:flex-row">
-              <Button size="lg">Get Started</Button>
-              <Button variant="outline" size="lg">View Plans</Button>
+              <Button size="lg" asChild>
+                <Link href="#pricing">Get Started</Link>
+              </Button>
+              <Button variant="outline" size="lg" asChild>
+                <Link href="#pricing">View Plans</Link>
+              </Button>
             </div>
           </div>
           {heroImage && (

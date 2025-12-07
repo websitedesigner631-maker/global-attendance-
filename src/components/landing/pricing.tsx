@@ -7,6 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 const plans = [
   {
@@ -76,7 +77,9 @@ export default function Pricing() {
                 </ul>
               </CardContent>
               <CardFooter>
-                <Button className="w-full" variant={plan.isPopular ? 'default' : 'outline'}>Choose Plan</Button>
+                <Button className="w-full" variant={plan.isPopular ? 'default' : 'outline'} asChild>
+                    <Link href={`/billing?plan=${plan.name}`}>Choose Plan</Link>
+                </Button>
               </CardFooter>
             </Card>
           ))}

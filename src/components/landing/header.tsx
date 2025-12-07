@@ -42,7 +42,7 @@ export default function Header() {
             <Link href="/auth">Login</Link>
           </Button>
           <Button className="hidden md:flex" asChild>
-            <Link href="/auth">Get Started</Link>
+            <Link href="#pricing">Get Started</Link>
           </Button>
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger asChild className="md:hidden">
@@ -77,7 +77,7 @@ export default function Header() {
                     <Link href="/auth">Login</Link>
                   </Button>
                   <Button asChild>
-                    <Link href="/auth">Get Started</Link>
+                    <Link href="#pricing">Get Started</Link>
                   </Button>
                 </div>
               </div>
