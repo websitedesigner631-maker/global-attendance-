@@ -61,7 +61,7 @@ export default function AuthPage() {
               />
             </div>
             <Button type="submit" className="w-full" asChild>
-              <Link href="/dashboard/manage-departments">Login</Link>
+              <Link href="/select-system">Login</Link>
             </Button>
             <Button variant="outline" className="w-full">
               Login with Google
