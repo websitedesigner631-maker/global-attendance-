@@ -29,16 +29,21 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Edit, Trash2, Users, ArrowRight, X } from 'lucide-react';
+import { Plus, Edit, Trash2, Users, ArrowRight, X, User } from 'lucide-react';
 import Link from 'next/link';
 
 type Class = {
   id: string;
   name: string;
+  teacherName: string;
+  teacherEmail: string;
 };
 
 const classSchema = z.object({
-  name: z.string().min(1, 'Class name is required'),
+  name: z.string().min(1, 'Section name is required'),
+  teacherName: z.string().min(1, "Teacher's name is required"),
+  teacherEmail: z.string().email("Invalid email for teacher"),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
 const initialClasses: Class[] = [];
@@ -56,13 +61,20 @@ export default function ManageClasses({
 
   const classForm = useForm<z.infer<typeof classSchema>>({
     resolver: zodResolver(classSchema),
-    defaultValues: { name: '' },
+    defaultValues: {
+      name: '',
+      teacherName: '',
+      teacherEmail: '',
+      password: '',
+    },
   });
 
   const onAddClassSubmit = (values: z.infer<typeof classSchema>) => {
     const newClass: Class = {
       id: `class-${Date.now()}`,
       name: values.name,
+      teacherName: values.teacherName,
+      teacherEmail: values.teacherEmail,
     };
     setClasses((prev) => [...prev, newClass]);
     setIsAddClassDialogOpen(false);
@@ -104,6 +116,10 @@ export default function ManageClasses({
                 <Card key={cls.id}>
                     <CardHeader>
                         <CardTitle className="text-lg">{cls.name}</CardTitle>
+                         <CardDescription className="flex items-center text-sm">
+                            <User className="mr-2 h-4 w-4" />
+                            {cls.teacherName}
+                        </CardDescription>
                     </CardHeader>
                   <CardContent className="flex items-center justify-between">
                     <div className='flex items-center text-muted-foreground text-sm'>
@@ -165,9 +181,48 @@ export default function ManageClasses({
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Class/Section Name</FormLabel>
+                      <FormLabel>Section Name</FormLabel>
                       <FormControl>
                         <Input {...field} placeholder="e.g. Section A, 10-A" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={classForm.control}
+                  name="teacherName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Teacher Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="e.g. John Doe" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={classForm.control}
+                  name="teacherEmail"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Teacher Email</FormLabel>
+                      <FormControl>
+                        <Input type="email" {...field} placeholder="e.g. john.doe@example.com" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={classForm.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Password</FormLabel>
+                      <FormControl>
+                        <Input type="password" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
