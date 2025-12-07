@@ -21,10 +21,10 @@ export default function Hero() {
             </div>
             <div className="flex flex-col gap-2 min-[400px]:flex-row">
               <Button size="lg" asChild>
-                <Link href="#pricing">Get Started</Link>
+                <Link href="/pricing">Get Started</Link>
               </Button>
               <Button variant="outline" size="lg" asChild>
-                <Link href="#pricing">View Plans</Link>
+                <Link href="/pricing">View Plans</Link>
               </Button>
             </div>
           </div>

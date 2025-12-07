@@ -8,11 +8,11 @@ import { Logo } from './logo';
 import Link from 'next/link';
 
 const navLinks = [
-  { href: '#home', label: 'Home' },
-  { href: '#features', label: 'Features' },
-  { href: '#pricing', label: 'Pricing' },
-  { href: '#dashboard', label: 'Dashboard' },
-  { href: '#contact', label: 'Contact' },
+  { href: '/', label: 'Home' },
+  { href: '/#features', label: 'Features' },
+  { href: '/pricing', label: 'Pricing' },
+  { href: '/#dashboard', label: 'Dashboard' },
+  { href: '/#contact', label: 'Contact' },
 ];
 
 export default function Header() {
@@ -21,19 +21,19 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 max-w-7xl items-center justify-between">
-        <a href="#home" className="mr-6 flex items-center space-x-2">
+        <Link href="/" className="mr-6 flex items-center space-x-2">
           <Logo />
-        </a>
+        </Link>
 
         <nav className="hidden md:flex md:items-center md:gap-6 text-sm">
           {navLinks.map((link) => (
-            <a
+            <Link
               key={link.href}
               href={link.href}
               className="font-medium text-foreground/60 transition-colors hover:text-foreground/80"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -42,7 +42,7 @@ export default function Header() {
             <Link href="/auth">Login</Link>
           </Button>
           <Button className="hidden md:flex" asChild>
-            <Link href="#pricing">Get Started</Link>
+            <Link href="/pricing">Get Started</Link>
           </Button>
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger asChild className="md:hidden">
@@ -62,14 +62,14 @@ export default function Header() {
                 </div>
                 <nav className="mt-6 flex flex-col gap-4">
                   {navLinks.map((link) => (
-                    <a
+                    <Link
                       key={link.href}
                       href={link.href}
                       onClick={() => setIsMenuOpen(false)}
                       className="text-lg font-medium text-foreground/80 transition-colors hover:text-foreground"
                     >
                       {link.label}
-                    </a>
+                    </Link>
                   ))}
                 </nav>
                 <div className="mt-auto flex flex-col gap-2 border-t pt-4">
@@ -77,7 +77,7 @@ export default function Header() {
                     <Link href="/auth">Login</Link>
                   </Button>
                   <Button asChild>
-                    <Link href="#pricing">Get Started</Link>
+                    <Link href="/pricing">Get Started</Link>
                   </Button>
                 </div>
               </div>

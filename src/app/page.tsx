@@ -16,7 +16,6 @@ export default function Home() {
         <Features />
         <HowItWorks />
         <AnalyticsPreview />
-        <Pricing />
         <Testimonials />
       </main>
       <Footer />
