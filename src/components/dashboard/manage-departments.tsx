@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -30,10 +30,9 @@ import {
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Edit, Trash2, Building, ChevronRight, X, User } from 'lucide-react';
+import { Plus, Trash2, Building, ChevronRight, X, User } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import Link from 'next/link';
-
 
 const teachers = [
     { id: '1', name: 'Dr. Evelyn Reed' },
@@ -68,15 +67,23 @@ const yearSchema = z.object({
   name: z.string().min(1, 'Year name is required'),
 });
 
-const initialDepartments: Department[] = [];
+const getInitialDepartments = (): Department[] => {
+    if (typeof window === 'undefined') return [];
+    const storedDepartments = localStorage.getItem('departments');
+    return storedDepartments ? JSON.parse(storedDepartments) : [];
+};
 
 export default function ManageDepartments() {
   const { toast } = useToast();
-  const [departments, setDepartments] = useState(initialDepartments);
+  const [departments, setDepartments] = useState<Department[]>(getInitialDepartments);
   const [isAddDeptDialogOpen, setIsAddDeptDialogOpen] = useState(false);
   const [isAddYearDialogOpen, setIsAddYearDialogOpen] = useState(false);
   const [selectedDeptId, setSelectedDeptId] = useState<string | null>(null);
 
+  useEffect(() => {
+    localStorage.setItem('departments', JSON.stringify(departments));
+  }, [departments]);
+  
   const deptForm = useForm<z.infer<typeof departmentSchema>>({
     resolver: zodResolver(departmentSchema),
     defaultValues: { name: '', hodId: '' },

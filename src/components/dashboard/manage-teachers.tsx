@@ -27,43 +27,47 @@ import {
   DialogFooter,
   DialogClose,
 } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 
-const initialTeachersData: Teacher[] = [
-    {
-        id: '1',
-        name: 'Dr. Evelyn Reed',
-        email: 'e.reed@university.edu',
-        phone: '555-0101',
-        subjects: ['Quantum Physics', 'Thermodynamics'],
-        classes: ['PHY-301', 'PHY-401'],
-        role: 'Admin',
-        status: 'Active',
-    },
-    {
-        id: '2',
-        name: 'Mr. Samuel Greene',
-        email: 's.greene@university.edu',
-        phone: '555-0102',
-        subjects: ['Organic Chemistry', 'Biochemistry'],
-        classes: ['CHE-201', 'CHE-305'],
-        role: 'Teacher',
-        status: 'Active',
-    },
-    {
-        id: '3',
-        name: 'Ms. Clara Oswald',
-        email: 'c.oswald@university.edu',
-        phone: '555-0103',
-        subjects: ['Victorian Literature', 'Modern Poetry'],
-        classes: ['ENG-210', 'ENG-420'],
-        role: 'Teacher',
-        status: 'On Leave',
-    },
-];
+const getInitialTeachersData = (): Teacher[] => {
+    if (typeof window === 'undefined') return [];
+    const storedData = localStorage.getItem('teachers');
+    const defaultData: Teacher[] = [
+        {
+            id: '1',
+            name: 'Dr. Evelyn Reed',
+            email: 'e.reed@university.edu',
+            phone: '555-0101',
+            subjects: ['Quantum Physics', 'Thermodynamics'],
+            classes: ['PHY-301', 'PHY-401'],
+            role: 'Admin',
+            status: 'Active',
+        },
+        {
+            id: '2',
+            name: 'Mr. Samuel Greene',
+            email: 's.greene@university.edu',
+            phone: '555-0102',
+            subjects: ['Organic Chemistry', 'Biochemistry'],
+            classes: ['CHE-201', 'CHE-305'],
+            role: 'Teacher',
+            status: 'Active',
+        },
+        {
+            id: '3',
+            name: 'Ms. Clara Oswald',
+            email: 'c.oswald@university.edu',
+            phone: '555-0103',
+            subjects: ['Victorian Literature', 'Modern Poetry'],
+            classes: ['ENG-210', 'ENG-420'],
+            role: 'Teacher',
+            status: 'On Leave',
+        },
+    ];
+    return storedData ? JSON.parse(storedData) : defaultData;
+};
 
 type Teacher = {
     id: string;
@@ -87,10 +91,14 @@ const teacherSchema = z.object({
 
 export default function ManageTeachers() {
   const { toast } = useToast();
-  const [teachersData, setTeachersData] = useState(initialTeachersData);
+  const [teachersData, setTeachersData] = useState<Teacher[]>(getInitialTeachersData);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
+
+  useEffect(() => {
+    localStorage.setItem('teachers', JSON.stringify(teachersData));
+  }, [teachersData]);
 
   const stats = {
       total: teachersData.length,
@@ -168,7 +176,7 @@ export default function ManageTeachers() {
 
   const onAddSubmit = (values: z.infer<typeof teacherSchema>) => {
     const newTeacher: Teacher = {
-        id: (teachersData.length + 1).toString(),
+        id: `teacher-${Date.now()}`,
         name: values.name,
         email: values.email,
         phone: values.phone || '',

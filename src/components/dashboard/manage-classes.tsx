@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Edit, Trash2, Users, ArrowRight, X, User } from 'lucide-react';
+import { Plus, Trash2, Users, ArrowRight, X, User } from 'lucide-react';
 import Link from 'next/link';
 
 type Class = {
@@ -46,7 +46,11 @@ const classSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
-const initialClasses: Class[] = [];
+const getInitialClasses = (departmentId: string, yearId: string): Class[] => {
+    if (typeof window === 'undefined') return [];
+    const storedClasses = localStorage.getItem(`classes_${departmentId}_${yearId}`);
+    return storedClasses ? JSON.parse(storedClasses) : [];
+};
 
 export default function ManageClasses({
   departmentId,
@@ -56,8 +60,12 @@ export default function ManageClasses({
   yearId: string;
 }) {
   const { toast } = useToast();
-  const [classes, setClasses] = useState(initialClasses);
+  const [classes, setClasses] = useState<Class[]>(() => getInitialClasses(departmentId, yearId));
   const [isAddClassDialogOpen, setIsAddClassDialogOpen] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem(`classes_${departmentId}_${yearId}`, JSON.stringify(classes));
+  }, [classes, departmentId, yearId]);
 
   const classForm = useForm<z.infer<typeof classSchema>>({
     resolver: zodResolver(classSchema),

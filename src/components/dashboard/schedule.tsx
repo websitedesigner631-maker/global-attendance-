@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -59,7 +59,11 @@ const scheduleSchema = z.object({
   room: z.string().min(1, 'Room is required'),
 });
 
-const initialScheduleData: ScheduleItem[] = [];
+const getInitialScheduleData = (day: string): ScheduleItem[] => {
+    if (typeof window === 'undefined') return [];
+    const storedData = localStorage.getItem(`schedule_${day}`);
+    return storedData ? JSON.parse(storedData) : [];
+};
 
 const days = [
   'Monday',
@@ -72,10 +76,18 @@ const days = [
 
 export default function Schedule() {
   const { toast } = useToast();
-  const [scheduleData, setScheduleData] = useState<ScheduleItem[]>(initialScheduleData);
   const [selectedDay, setSelectedDay] = useState('Monday');
+  const [scheduleData, setScheduleData] = useState<ScheduleItem[]>(() => getInitialScheduleData(selectedDay));
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   
+  useEffect(() => {
+    setScheduleData(getInitialScheduleData(selectedDay));
+  }, [selectedDay]);
+
+  useEffect(() => {
+    localStorage.setItem(`schedule_${selectedDay}`, JSON.stringify(scheduleData));
+  }, [scheduleData, selectedDay]);
+
   const form = useForm<z.infer<typeof scheduleSchema>>({
     resolver: zodResolver(scheduleSchema),
     defaultValues: {
@@ -89,14 +101,14 @@ export default function Schedule() {
 
   const onAddSubmit = (values: z.infer<typeof scheduleSchema>) => {
     const newClass: ScheduleItem = {
-      id: (scheduleData.length + 1).toString(),
+      id: `class-${Date.now()}`,
       ...values,
     };
     setScheduleData(prev => [...prev, newClass]);
     setIsAddDialogOpen(false);
     toast({
       title: 'Class Added',
-      description: `The class has been successfully added to the schedule.`,
+      description: `The class has been successfully added to the schedule for ${selectedDay}.`,
     });
     form.reset();
   };
@@ -136,7 +148,7 @@ export default function Schedule() {
           <CardContent className="p-6 flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-muted-foreground">
-                Classes Today
+                Classes on {selectedDay}
               </p>
               <p className="text-2xl font-bold">{scheduleData.length}</p>
             </div>

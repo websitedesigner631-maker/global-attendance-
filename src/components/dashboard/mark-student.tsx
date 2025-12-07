@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -27,11 +27,19 @@ import { cn } from '@/lib/utils';
 
 type Status = 'Present' | 'Absent' | 'Late' | 'Unmarked';
 
-const studentsData: { rollNo: string, name: string, class: string, status: Status }[] = [];
+const getInitialStudentsData = (): { rollNo: string, name: string, class: string, status: Status }[] => {
+    if (typeof window === 'undefined') return [];
+    const storedData = localStorage.getItem('students_attendance');
+    return storedData ? JSON.parse(storedData) : [];
+};
 
 export default function MarkStudentAttendance() {
-    const [students, setStudents] = useState(studentsData);
+    const [students, setStudents] = useState(getInitialStudentsData);
     const [filter, setFilter] = useState('All');
+
+    useEffect(() => {
+        localStorage.setItem('students_attendance', JSON.stringify(students));
+    }, [students]);
 
     const handleStatusChange = (rollNo: string, newStatus: Status) => {
         setStudents(students.map(s => s.rollNo === rollNo ? {...s, status: newStatus} : s));
