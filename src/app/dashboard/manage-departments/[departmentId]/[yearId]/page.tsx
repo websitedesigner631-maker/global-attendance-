@@ -3,12 +3,11 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import ManageClasses from '@/components/dashboard/manage-classes';
+import { useParams } from 'next/navigation';
 
-export default function ManageClassesPage({
-  params,
-}: {
-  params: { departmentId: string; yearId: string };
-}) {
+export default function ManageClassesPage() {
+  const params = useParams<{ departmentId: string; yearId: string }>();
+
   return (
     <div className="w-full min-h-screen flex flex-col bg-muted/40">
       <header className="flex h-16 items-center justify-between border-b bg-background px-4 md:px-6">
