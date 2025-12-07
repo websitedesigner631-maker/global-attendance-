@@ -11,7 +11,7 @@ const systems = [
     name: 'Attendance System',
     description: 'Track and manage attendance for students and staff.',
     icon: Users,
-    href: '/dashboard/manage-departments',
+    href: '/role-selection',
   },
   {
     name: 'Gate Pass System',
