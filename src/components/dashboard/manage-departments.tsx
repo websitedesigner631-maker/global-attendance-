@@ -202,7 +202,7 @@ export default function ManageDepartments() {
               ))}
             </Accordion>
           ) : (
-            <div className="text-center py-16">
+             <div className="text-center py-16 bg-background rounded-lg">
               <Building className="mx-auto h-12 w-12 text-muted-foreground" />
               <h3 className="mt-4 text-lg font-semibold">No Departments Found</h3>
               <p className="mt-1 text-sm text-muted-foreground">

@@ -1,4 +1,5 @@
 'use client';
+import { usePathname } from 'next/navigation';
 import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
 import DashboardSidebar from '@/components/dashboard/sidebar';
 import DashboardHeader from '@/components/dashboard/header';
@@ -8,6 +9,13 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const isManageDepartmentsPage = pathname === '/dashboard/manage-departments';
+
+  if (isManageDepartmentsPage) {
+    return <>{children}</>;
+  }
+  
   return (
     <SidebarProvider>
       <Sidebar>
