@@ -29,24 +29,24 @@ function BillingForm() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="card-name">Name on Card</Label>
-            <Input id="card-name" placeholder="John Doe" />
+            <Input id="card-name" placeholder="John Doe" defaultValue="John Doe" />
           </div>
           <div className="space-y-2">
             <Label htmlFor="card-number">Card Number</Label>
-            <Input id="card-number" placeholder="•••• •••• •••• ••••" />
+            <Input id="card-number" placeholder="•••• •••• •••• ••••" defaultValue="1234 5678 9101 1121" />
           </div>
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label htmlFor="expiry-date">Expiry</Label>
-              <Input id="expiry-date" placeholder="MM/YY" />
+              <Input id="expiry-date" placeholder="MM/YY" defaultValue="12/26" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="cvc">CVC</Label>
-              <Input id="cvc" placeholder="123" />
+              <Input id="cvc" placeholder="123" defaultValue="123" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="zip">ZIP</Label>
-              <Input id="zip" placeholder="12345" />
+              <Input id="zip" placeholder="12345" defaultValue="12345" />
             </div>
           </div>
         </CardContent>
