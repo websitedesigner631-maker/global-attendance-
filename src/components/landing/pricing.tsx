@@ -78,7 +78,7 @@ export default function Pricing() {
               </CardContent>
               <CardFooter>
                 <Button className="w-full" variant={plan.isPopular ? 'default' : 'outline'} asChild>
-                    <Link href={`/billing?plan=${plan.name}`}>Choose Plan</Link>
+                    <Link href="/auth">Choose Plan</Link>
                 </Button>
               </CardFooter>
             </Card>
