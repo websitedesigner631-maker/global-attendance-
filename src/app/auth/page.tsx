@@ -43,8 +43,8 @@ export default function AuthPage() {
       return; // Wait until everything is loaded
     }
 
-    if (user) {
-      if (organization?.isSetupComplete) {
+    if (user && organization) { // Only redirect if user is logged in AND org data is available
+      if (organization.isSetupComplete) {
         router.push('/select-system');
       } else {
         router.push('/pricing');
@@ -75,16 +75,18 @@ export default function AuthPage() {
       });
       return;
     }
+    // After signup, the useEffect will handle the redirect.
     initiateEmailSignUp(auth, signupEmail, signupPassword, toast);
   };
-
-  if (isUserLoading || user) {
+  
+  if (isUserLoading || (user && isOrgLoading)) {
     return (
       <div className="w-full h-screen flex items-center justify-center">
         <p>Loading...</p>
       </div>
     );
   }
+
 
   return (
     <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
