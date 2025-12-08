@@ -12,6 +12,7 @@
  *
  * Data Structure:
  * - /organizations/{organizationId}: The root document for a tenant.
+ * - /organizations/{organizationId}/departments/{departmentId}: Departments within an organization.
  * - /organizations/{organizationId}/users/{userId}: User profiles scoped to an organization.
  * - /organizations/{organizationId}/users/{userId}/attendance_records/{recordId}: Private data for a user.
  * - /plans/{planId}: Publicly readable pricing information.
@@ -126,11 +127,24 @@ service cloud.firestore {
      * @principle Restricts top-level data access to members of the tenant or global admins.
      */
     match /organizations/{organizationId} {
-      allow get: if isMemberOfOrg(organizationId) || isAdmin();
+      allow get: if isOwner(organizationId) || isAdmin();
       allow list: if false;
-      allow create: if isAdmin();
-      allow update: if isAdmin() && isExistingDoc();
-      allow delete: if isAdmin() && isExistingDoc();
+      allow create: if isOwner(organizationId);
+      allow update: if isOwner(organizationId) || isAdmin();
+      allow delete: if isOwner(organizationId) || isAdmin();
+
+      /**
+       * @description Controls access to departments within an organization.
+       * Only the organization owner (the user who created it) or an admin can manage departments.
+       * @path /organizations/{organizationId}/departments/{departmentId}
+       */
+      match /departments/{departmentId} {
+        allow read, write: if isOwner(organizationId) || isAdmin();
+        
+        match /years/{yearId}/classes/{classId} {
+          allow read, write: if isOwner(organizationId) || isAdmin();
+        }
+      }
     }
 
     /**
@@ -158,11 +172,23 @@ service cloud.firestore {
      * @principle Restricts access to a user's own private data tree.
      */
     match /organizations/{organizationId}/users/{userId}/attendance_records/{attendanceRecordId} {
-      allow get: if isOwner(userId) || isAdmin();
-      allow list: if isOwner(userId) || isAdmin();
-      allow create: if isOwner(userId) && incomingAttendanceDataIsValid(userId);
-      allow update: if (isOwner(userId) || isAdmin()) && isExistingDoc() && updatedAttendanceDataIsConsistent();
-      allow delete: if (isOwner(userId) || isAdmin()) && isExistingDoc();
+      allow read, write: if isOwner(userId) || isAdmin();
+    }
+    
+    match /organizations/{organizationId}/studentAttendance/{studentId} {
+        allow read, write: if isOwner(organizationId) || isAdmin();
+    }
+    
+    match /organizations/{organizationId}/schedules/{day}/items/{itemId} {
+        allow read, write: if isOwner(organizationId) || isAdmin();
+    }
+    
+    match /organizations/{organizationId}/students/{studentId} {
+        allow read, write: if isOwner(organizationId) || isAdmin();
+    }
+    
+    match /organizations/{organizationId}/teachers/{teacherId} {
+        allow read, write: if isOwner(organizationId) || isAdmin();
     }
 
     /**
@@ -214,3 +240,4 @@ service cloud.firestore {
     }
   }
 }
+    
