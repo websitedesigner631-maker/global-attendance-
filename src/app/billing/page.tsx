@@ -63,6 +63,8 @@ function BillingForm() {
       const orgRef = doc(firestore, 'organizations', user.uid);
       setDocumentNonBlocking(orgRef, { isSetupComplete: true }, { merge: true });
     }
+    // Set a flag in localStorage to indicate setup is complete
+    localStorage.setItem('setupComplete', 'true');
     router.push('/select-system');
   };
 
