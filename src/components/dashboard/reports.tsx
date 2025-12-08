@@ -94,7 +94,7 @@ export default function Reports() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
         <h1 className="text-2xl font-semibold">Reports</h1>
         <p className="text-muted-foreground">
           Generate detailed attendance and performance reports

@@ -134,7 +134,7 @@ export default function ManageTeachers() {
     });
   }
 
-  const onEditSubmit = (values: z.infer<typeof teacherSchema>) => {
+  const onEditSubmit = (values: z.infer<typeof teacherSchema>>) => {
     if(!selectedTeacher || !user) return;
 
     const docRef = doc(firestore, 'organizations', user.uid, 'teachers', selectedTeacher.id);
@@ -155,7 +155,7 @@ export default function ManageTeachers() {
     });
   }
 
-  const onAddSubmit = (values: z.infer<typeof teacherSchema>) => {
+  const onAddSubmit = (values: z.infer<typeof teacherSchema>>) => {
     if (!teachersCollectionRef) return;
 
     const newTeacher = {
@@ -177,7 +177,7 @@ export default function ManageTeachers() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Manage Teachers</h1>
           <p className="text-muted-foreground">
@@ -275,7 +275,7 @@ export default function ManageTeachers() {
 
       {/* Edit Teacher Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="sm:max-w-[625px]">
+        <DialogContent className="sm:max-w-[425px] md:max-w-lg">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onEditSubmit)}>
               <DialogHeader>
@@ -288,7 +288,7 @@ export default function ManageTeachers() {
                 </DialogClose>
               </DialogHeader>
               <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
                     name="name"
@@ -316,7 +316,7 @@ export default function ManageTeachers() {
                     )}
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
                     name="phone"
@@ -395,7 +395,7 @@ export default function ManageTeachers() {
       
       {/* Add Teacher Dialog */}
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-        <DialogContent className="sm:max-w-[625px]">
+        <DialogContent className="sm:max-w-[425px] md:max-w-lg">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onAddSubmit)}>
               <DialogHeader>
@@ -408,7 +408,7 @@ export default function ManageTeachers() {
                 </DialogClose>
               </DialogHeader>
               <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
                     name="name"
@@ -436,7 +436,7 @@ export default function ManageTeachers() {
                     )}
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
                     name="phone"

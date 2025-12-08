@@ -1,9 +1,9 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { X } from 'lucide-react';
+import { X, ArrowLeft } from 'lucide-react';
 import { useMemo } from 'react';
 import Link from 'next/link';
 
@@ -40,12 +40,20 @@ const getTitle = (pathname: string) => {
 
 export default function DashboardHeader() {
     const pathname = usePathname();
+    const router = useRouter();
     const title = useMemo(() => getTitle(pathname), [pathname]);
+    const isDashboardHome = pathname === '/dashboard';
 
   return (
     <header className="flex h-16 items-center justify-between border-b bg-background px-4 md:px-6">
       <div className="flex items-center gap-4">
         <SidebarTrigger className="md:hidden" />
+        {!isDashboardHome && (
+          <Button variant="outline" size="icon" onClick={() => router.back()} className='hidden md:flex'>
+            <ArrowLeft className="h-4 w-4" />
+            <span className="sr-only">Back</span>
+          </Button>
+        )}
         <h1 className="text-xl font-semibold md:text-2xl">{title}</h1>
       </div>
        <Button variant="ghost" size="icon" className="rounded-full" asChild>

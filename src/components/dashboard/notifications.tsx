@@ -108,7 +108,7 @@ export default function Notifications() {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Notifications</h1>
           <p className="text-muted-foreground">
@@ -132,14 +132,14 @@ export default function Notifications() {
           {notifications.length > 0 ? (
             notifications.map(renderNotification)
           ) : (
-            <p className="text-muted-foreground">No notifications.</p>
+            <p className="text-muted-foreground text-center py-8">No notifications.</p>
           )}
         </TabsContent>
         <TabsContent value="unread" className="mt-6 space-y-4">
           {notifications.filter((n) => !n.isRead).length > 0 ? (
             notifications.filter((n) => !n.isRead).map(renderNotification)
           ) : (
-            <p className="text-muted-foreground">No unread notifications.</p>
+            <p className="text-muted-foreground text-center py-8">No unread notifications.</p>
           )}
         </TabsContent>
       </Tabs>

@@ -123,7 +123,7 @@ export default function Schedule() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Schedule & Classes</h1>
           <p className="text-muted-foreground">
@@ -184,49 +184,51 @@ export default function Schedule() {
       </div>
 
       <Card>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>TIME</TableHead>
-              <TableHead>CLASS</TableHead>
-              <TableHead>SUBJECT</TableHead>
-              <TableHead>TEACHER</TableHead>
-              <TableHead>ROOM</TableHead>
-              <TableHead className="text-right">ACTIONS</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading && <TableRow><TableCell colSpan={6} className="text-center">Loading schedule...</TableCell></TableRow>}
-            {!isLoading && scheduleData && scheduleData.length > 0 ? scheduleData.map((item) => (
-              <TableRow key={item.id}>
-                <TableCell className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-muted-foreground" />
-                  {item.time}
-                </TableCell>
-                <TableCell>
-                  <Badge variant="outline">{item.class}</Badge>
-                </TableCell>
-                <TableCell className="font-medium">{item.subject}</TableCell>
-                <TableCell>{item.teacher}</TableCell>
-                <TableCell>{item.room}</TableCell>
-                <TableCell className="text-right">
-                  <Button variant="ghost" size="icon">
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDelete(item.id)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </TableCell>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>TIME</TableHead>
+                <TableHead>CLASS</TableHead>
+                <TableHead>SUBJECT</TableHead>
+                <TableHead>TEACHER</TableHead>
+                <TableHead>ROOM</TableHead>
+                <TableHead className="text-right">ACTIONS</TableHead>
               </TableRow>
-            )) : (
-                <TableRow>
-                    <TableCell colSpan={6} className="text-center text-muted-foreground">
-                        No classes scheduled for {selectedDay}.
-                    </TableCell>
+            </TableHeader>
+            <TableBody>
+              {isLoading && <TableRow><TableCell colSpan={6} className="text-center">Loading schedule...</TableCell></TableRow>}
+              {!isLoading && scheduleData && scheduleData.length > 0 ? scheduleData.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell className="flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-muted-foreground" />
+                    {item.time}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline">{item.class}</Badge>
+                  </TableCell>
+                  <TableCell className="font-medium">{item.subject}</TableCell>
+                  <TableCell>{item.teacher}</TableCell>
+                  <TableCell>{item.room}</TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="icon">
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDelete(item.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
                 </TableRow>
-            )}
-          </TableBody>
-        </Table>
+              )) : (
+                  <TableRow>
+                      <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                          No classes scheduled for {selectedDay}.
+                      </TableCell>
+                  </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </Card>
 
       {/* Add Class Dialog */}

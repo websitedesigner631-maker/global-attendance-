@@ -88,7 +88,7 @@ export default function ExportData() {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      <div className="flex justify-between items-start">
+      <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Export Data</h1>
           <p className="text-muted-foreground">

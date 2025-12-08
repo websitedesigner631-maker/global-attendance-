@@ -361,15 +361,15 @@ export default function Settings() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className='flex flex-col md:flex-row justify-between md:items-center gap-2'>
         <h1 className="text-2xl font-semibold">Settings</h1>
         <p className="text-muted-foreground">
           Manage your account and system preferences
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-8">
-        <nav className="flex flex-col space-y-1">
+      <div className="grid grid-cols-1 lg:grid-cols-[200px_1fr] gap-8">
+        <nav className="flex flex-row lg:flex-col lg:space-y-1 overflow-x-auto lg:overflow-x-visible -mx-4 px-4 lg:mx-0 lg:px-0">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -377,7 +377,7 @@ export default function Settings() {
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
                 className={cn(
-                  'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors',
+                  'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors shrink-0',
                   activeTab === item.id
                     ? 'bg-primary/10 text-primary'
                     : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
@@ -390,7 +390,7 @@ export default function Settings() {
           })}
         </nav>
 
-        <div className="md:col-span-1">{renderContent()}</div>
+        <div className="lg:col-span-1">{renderContent()}</div>
       </div>
     </div>
   );
