@@ -171,7 +171,7 @@ export default function ManageDepartments() {
     }
   };
 
-  const onAuthSubmit = (values: z.infer<typeof authSchema>>) => {
+  const onAuthSubmit = (values: z.infer<typeof authSchema>) => {
     if (selectedDept && values.email === selectedDept.email && values.password === selectedDept.password) {
       setAuthedDepts(prev => [...prev, selectedDept.id]);
       setIsAuthDialogOpen(false);
