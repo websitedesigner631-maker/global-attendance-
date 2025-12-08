@@ -45,7 +45,7 @@ export default function AuthPage() {
 
     if (user) {
       if (organization?.isSetupComplete) {
-        router.push('/role-selection');
+        router.push('/select-system');
       } else {
         router.push('/pricing');
       }
