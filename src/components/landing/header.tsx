@@ -38,9 +38,6 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-4">
-          <Button variant="outline" className="hidden md:flex" asChild>
-            <Link href="/auth">Login</Link>
-          </Button>
           <Button className="hidden md:flex" asChild>
             <Link href="/pricing">Get Started</Link>
           </Button>
@@ -73,9 +70,6 @@ export default function Header() {
                   ))}
                 </nav>
                 <div className="mt-auto flex flex-col gap-2 border-t pt-4">
-                  <Button variant="outline" asChild>
-                    <Link href="/auth">Login</Link>
-                  </Button>
                   <Button asChild>
                     <Link href="/pricing">Get Started</Link>
                   </Button>
