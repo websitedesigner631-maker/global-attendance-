@@ -16,6 +16,7 @@ const plans = [
     description: 'For individuals and small teams just getting started.',
     features: ['Manual Attendance', 'Export 1 Day'],
     isPopular: false,
+    planId: 'basic'
   },
   {
     name: 'Pro',
@@ -23,6 +24,7 @@ const plans = [
     description: 'For growing teams that need more power and features.',
     features: ['Digital + Manual Attendance', '1-3 Day Export', 'Basic Graphs'],
     isPopular: true,
+    planId: 'pro'
   },
   {
     name: 'Enterprise',
@@ -30,6 +32,7 @@ const plans = [
     description: 'For large organizations with advanced needs.',
     features: ['Unlimited Exports', 'Advanced Graphs', 'Admin Controls', 'Priority Support'],
     isPopular: false,
+    planId: 'enterprise'
   },
 ];
 
@@ -78,7 +81,7 @@ export default function Pricing() {
               </CardContent>
               <CardFooter>
                 <Button className="w-full" variant={plan.isPopular ? 'default' : 'outline'} asChild>
-                    <Link href="/auth">Choose Plan</Link>
+                    <Link href={`/billing?plan=${plan.name}`}>Choose Plan</Link>
                 </Button>
               </CardFooter>
             </Card>
