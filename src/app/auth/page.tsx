@@ -15,7 +15,7 @@ import { Logo } from '@/components/landing/logo';
 import { useAuth, useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { initiateEmailSignIn, initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { doc } from 'firebase/firestore';
 
@@ -52,17 +52,7 @@ export default function AuthPage() {
     setIsSubmitting(true);
     initiateEmailSignIn(auth, loginEmail, loginPassword, 
       (userCredential) => { // onSuccess
-        // Now we have a confirmed user, let's check their org status
-        // We use a temporary doc read here because the hook `useDoc` might not have updated yet.
         const userOrgRef = doc(firestore, 'organizations', userCredential.user.uid);
-        
-        // This is a one-time read to decide the redirect path quickly.
-        // The useDoc hook will still manage the reactive state elsewhere.
-        // This avoids waiting for the hook to re-render.
-        // We assume firestore is available.
-        
-        // A non-blocking read isn't ideal here, we need to know where to go.
-        // A quick getDoc is better for this specific navigation logic.
         import('firebase/firestore').then(({ getDoc }) => {
           getDoc(userOrgRef).then(orgDoc => {
              if (orgDoc.exists() && orgDoc.data().isSetupComplete) {
@@ -71,16 +61,16 @@ export default function AuthPage() {
                 router.push('/pricing');
             }
           }).catch(() => {
-            // If the read fails, default to pricing
             router.push('/pricing');
             setIsSubmitting(false);
           });
         });
       }, 
       () => { // onFailure
-        // Error toast is handled inside initiateEmailSignIn, just update UI state.
         setIsSubmitting(false);
-      });
+      },
+      toast
+    );
   };
 
   const handleSignup = (e: React.FormEvent) => {
@@ -94,18 +84,16 @@ export default function AuthPage() {
       return;
     }
     setIsSubmitting(true);
-    initiateEmailSignUp(auth, signupEmail, signupPassword, 
+    initiateEmailSignUp(auth, firestore, signupEmail, signupPassword, signupName,
         () => { // onSuccess
-            // After signup, they always need to choose a plan.
             router.push('/pricing');
         }, 
         () => { // onFailure
-            // Error toast is handled inside, just update UI state.
             setIsSubmitting(false);
-        });
+        },
+        toast);
   };
   
-  // This can be simplified or removed if all redirection is handled in the callbacks.
   if (isUserLoading) {
     return (
       <div className="w-full h-screen flex items-center justify-center">

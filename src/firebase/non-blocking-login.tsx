@@ -7,6 +7,8 @@ import {
   FirebaseError,
   UserCredential,
 } from 'firebase/auth';
+import { setDocumentNonBlocking } from './non-blocking-updates';
+import { doc, Firestore } from 'firebase/firestore';
 
 /** Initiate anonymous sign-in (non-blocking). */
 export function initiateAnonymousSignIn(authInstance: Auth): void {
@@ -15,15 +17,32 @@ export function initiateAnonymousSignIn(authInstance: Auth): void {
 
 /** Initiate email/password sign-up (non-blocking). */
 export function initiateEmailSignUp(
-    authInstance: Auth, 
+    authInstance: Auth,
+    firestore: Firestore,
     email: string, 
-    password: string, 
+    password: string,
+    name: string,
     onSuccess: (creds: UserCredential) => void,
     onFailure: () => void,
     toast?: (options: any) => void,
 ): void {
   createUserWithEmailAndPassword(authInstance, email, password)
     .then((userCredential) => {
+        const user = userCredential.user;
+        const [firstName, ...lastName] = name.split(' ');
+        
+        // Create user document in Firestore
+        const userDocRef = doc(firestore, 'organizations', user.uid, 'users', user.uid);
+        const userData = {
+            id: user.uid,
+            email: user.email,
+            firstName: firstName,
+            lastName: lastName.join(' '),
+            role: 'Admin', // User who signs up is the admin of their org
+            organizationId: user.uid
+        };
+        setDocumentNonBlocking(userDocRef, userData, { merge: false });
+
         onSuccess(userCredential);
     })
     .catch((error: FirebaseError) => {
