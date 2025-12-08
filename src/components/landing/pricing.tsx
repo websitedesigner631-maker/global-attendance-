@@ -81,7 +81,7 @@ export default function Pricing() {
               </CardContent>
               <CardFooter>
                 <Button className="w-full" variant={plan.isPopular ? 'default' : 'outline'} asChild>
-                    <Link href={`/billing?plan=${plan.name}`}>Choose Plan</Link>
+                    <Link href={`/billing?plan=${plan.name}&price=${isYearly ? plan.price.yearly : plan.price.monthly}&cycle=${isYearly ? 'yearly' : 'monthly'}`}>Choose Plan</Link>
                 </Button>
               </CardFooter>
             </Card>

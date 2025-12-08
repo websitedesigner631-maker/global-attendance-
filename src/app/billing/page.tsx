@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CreditCard, QrCode } from 'lucide-react';
 import placeholderData from '@/lib/placeholder-images.json';
 import { doc } from 'firebase/firestore';
+import { Badge } from '@/components/ui/badge';
 
 function UpiIcon() {
   return (
@@ -46,6 +47,8 @@ function BillingForm() {
   const firestore = useFirestore();
   const searchParams = useSearchParams();
   const plan = searchParams.get('plan') || 'Pro';
+  const price = searchParams.get('price');
+  const cycle = searchParams.get('cycle');
   
   const qrCodeImage = placeholderData.placeholderImages.find(p => p.id === 'qr-code');
 
@@ -77,15 +80,32 @@ function BillingForm() {
         <Logo />
         <h1 className="text-3xl font-bold mt-4">Complete Your Purchase</h1>
         <p className="text-balance text-muted-foreground">
-          You're just one step away from unlocking the <span className="font-semibold text-primary">{plan}</span> plan.
+          You're just one step away from unlocking your chosen plan.
         </p>
       </div>
       <Card className="w-full max-w-lg">
         <CardHeader>
-          <CardTitle>Payment Details</CardTitle>
-          <CardDescription>Choose your preferred payment method to complete the subscription.</CardDescription>
+          <div className="flex justify-between items-start">
+            <div>
+              <CardTitle>Payment Details</CardTitle>
+              <CardDescription>Choose your preferred payment method to complete the subscription.</CardDescription>
+            </div>
+            <Badge variant="outline" className="text-lg py-2 px-4 whitespace-nowrap">
+              {plan} Plan
+            </Badge>
+          </div>
         </CardHeader>
         <CardContent>
+          {price && cycle && (
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 mb-6">
+                <div className="flex justify-between items-center">
+                    <p className="font-semibold text-lg">Total Amount</p>
+                    <p className="text-2xl font-bold">${price}</p>
+                </div>
+                <p className="text-sm text-muted-foreground text-right">Billed {cycle}</p>
+            </div>
+          )}
+
           <Tabs defaultValue="card" className="w-full">
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="card"><CreditCard className="mr-2 h-4 w-4"/>Card</TabsTrigger>
@@ -143,10 +163,10 @@ function BillingForm() {
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
           <Button className="w-full" onClick={handleCompletePurchase}>
-            Complete Purchase
+            Pay ${price || '0.00'}
           </Button>
           <p className="text-xs text-muted-foreground text-center">
-            By clicking "Complete Purchase", you agree to our Terms of Service.
+            By clicking "Pay", you agree to our Terms of Service.
           </p>
         </CardFooter>
       </Card>
