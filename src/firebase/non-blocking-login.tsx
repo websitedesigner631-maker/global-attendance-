@@ -16,7 +16,7 @@ export function initiateAnonymousSignIn(authInstance: Auth): void {
 }
 
 /** Initiate email/password sign-up (non-blocking). */
-export function initiateEmailSignUp(authInstance: Auth, email: string, password: string, toast: (options: any) => void): void {
+export function initiateEmailSignUp(authInstance: Auth, email: string, password: string, toast: (options: any) => void, onFinally?: () => void): void {
   // CRITICAL: Call createUserWithEmailAndPassword directly. Do NOT use 'await createUserWithEmailAndPassword(...)'.
   createUserWithEmailAndPassword(authInstance, email, password)
     .catch((error: FirebaseError) => {
@@ -31,12 +31,14 @@ export function initiateEmailSignUp(authInstance: Auth, email: string, password:
             title: title,
             description: description,
         });
+    }).finally(() => {
+        onFinally?.();
     });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
 
 /** Initiate email/password sign-in (non-blocking). */
-export function initiateEmailSignIn(authInstance: Auth, email: string, password: string, toast: (options: any) => void): void {
+export function initiateEmailSignIn(authInstance: Auth, email: string, password: string, toast: (options: any) => void, onFinally?: () => void): void {
   // CRITICAL: Call signInWithEmailAndPassword directly. Do NOT use 'await signInWithEmailAndPassword(...)'.
   signInWithEmailAndPassword(authInstance, email, password)
     .catch((error: FirebaseError) => {
@@ -53,6 +55,8 @@ export function initiateEmailSignIn(authInstance: Auth, email: string, password:
                 description: 'An unexpected error occurred.',
             });
         }
+    }).finally(() => {
+        onFinally?.();
     });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }

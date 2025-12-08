@@ -40,22 +40,24 @@ export default function AuthPage() {
   const { data: organization, isLoading: isOrgLoading } = useDoc(orgRef);
 
   useEffect(() => {
-    // This effect now only runs when the user object or loading states change *after* a submission.
+    // This effect only runs when the user object or loading states change *after* a submission.
     if (!isSubmitting || isUserLoading || (user && isOrgLoading)) {
       return;
     }
 
+    // A submission attempt was made. Now check the result.
     if (user) {
+      // Login/Signup was successful. Now redirect.
       if (organization?.isSetupComplete) {
         router.push('/select-system');
       } else {
         router.push('/pricing');
       }
     } else {
-      // If there's no user after submission, reset the state.
+      // If there's no user after submission (e.g., login failed), reset the submitting state.
+      // The non-blocking-login file handles showing the error toast.
       setIsSubmitting(false);
     }
-    // We've removed router from dependencies to prevent re-running on navigation changes.
   }, [user, isUserLoading, organization, isOrgLoading, isSubmitting, router]);
 
 
@@ -70,7 +72,7 @@ export default function AuthPage() {
       return;
     }
     setIsSubmitting(true);
-    initiateEmailSignIn(auth, loginEmail, loginPassword, toast);
+    initiateEmailSignIn(auth, loginEmail, loginPassword, toast, () => setIsSubmitting(false));
   };
 
   const handleSignup = (e: React.FormEvent) => {
@@ -84,11 +86,10 @@ export default function AuthPage() {
       return;
     }
     setIsSubmitting(true);
-    initiateEmailSignUp(auth, signupEmail, signupPassword, toast);
+    initiateEmailSignUp(auth, signupEmail, signupPassword, toast, () => setIsSubmitting(false));
   };
   
-  // Display a loading state while checking the initial auth status, but don't redirect yet.
-  if (isUserLoading) {
+  if (isUserLoading && !user) {
     return (
       <div className="w-full h-screen flex items-center justify-center">
         <p>Loading...</p>
