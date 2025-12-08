@@ -39,8 +39,8 @@ export default function CongratulationsPage() {
             You're all set to start managing attendance like a pro. Click the button below to begin setting up your organization.
           </p>
           <Button asChild size="lg">
-            <Link href="/select-system">
-              Continue to Setup <ArrowRight className="ml-2 h-5 w-5" />
+            <Link href="/role-selection">
+              Continue to Dashboard <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
           </Button>
         </CardContent>
