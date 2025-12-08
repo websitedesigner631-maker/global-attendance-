@@ -32,6 +32,7 @@ export default function AuthPage() {
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loginAttempt, setLoginAttempt] = useState(false);
 
   const orgRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -40,25 +41,22 @@ export default function AuthPage() {
   const { data: organization, isLoading: isOrgLoading } = useDoc(orgRef);
 
   useEffect(() => {
-    // This effect only runs when the user object or loading states change *after* a submission.
-    if (!isSubmitting || isUserLoading || (user && isOrgLoading)) {
+    // This effect handles redirection *after* a successful login.
+    // It triggers when the user object becomes available and we have the org data.
+    if (!loginAttempt || !user || isUserLoading || isOrgLoading) {
       return;
     }
 
-    // A submission attempt was made. Now check the result.
-    if (user) {
-      // Login/Signup was successful. Now redirect.
-      if (organization?.isSetupComplete) {
-        router.push('/select-system');
-      } else {
-        router.push('/pricing');
-      }
+    if (organization?.isSetupComplete) {
+      router.push('/select-system');
     } else {
-      // If there's no user after submission (e.g., login failed), reset the submitting state.
-      // The non-blocking-login file handles showing the error toast.
-      setIsSubmitting(false);
+      router.push('/pricing');
     }
-  }, [user, isUserLoading, organization, isOrgLoading, isSubmitting, router]);
+    
+    // Reset login attempt after redirection.
+    setLoginAttempt(false);
+
+  }, [user, isUserLoading, organization, isOrgLoading, loginAttempt, router]);
 
 
   const handleLogin = (e: React.FormEvent) => {
@@ -72,9 +70,11 @@ export default function AuthPage() {
       return;
     }
     setIsSubmitting(true);
+    setLoginAttempt(true); // Signal that we are attempting a login
     initiateEmailSignIn(auth, loginEmail, loginPassword, toast, (success) => {
+        setIsSubmitting(false);
         if (!success) {
-            setIsSubmitting(false);
+            setLoginAttempt(false); // Reset on failure
         }
     });
   };
@@ -90,14 +90,16 @@ export default function AuthPage() {
       return;
     }
     setIsSubmitting(true);
+    setLoginAttempt(true); // Signal that we are attempting a signup
     initiateEmailSignUp(auth, signupEmail, signupPassword, toast, (success) => {
+        setIsSubmitting(false);
         if (!success) {
-            setIsSubmitting(false);
+            setLoginAttempt(false); // Reset on failure
         }
     });
   };
   
-  if (isUserLoading && !user) {
+  if (isUserLoading && loginAttempt) {
     return (
       <div className="w-full h-screen flex items-center justify-center">
         <p>Loading...</p>
@@ -135,6 +137,7 @@ export default function AuthPage() {
                   required
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
+                  disabled={isSubmitting}
                 />
               </div>
               <div className="grid gap-2">
@@ -153,6 +156,7 @@ export default function AuthPage() {
                   required
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
+                  disabled={isSubmitting}
                 />
               </div>
               <Button type="submit" className="w-full" disabled={isSubmitting}>
@@ -183,6 +187,7 @@ export default function AuthPage() {
                   required
                   value={signupName}
                   onChange={(e) => setSignupName(e.target.value)}
+                  disabled={isSubmitting}
                 />
               </div>
               <div className="grid gap-2">
@@ -194,6 +199,7 @@ export default function AuthPage() {
                   required
                   value={signupEmail}
                   onChange={(e) => setSignupEmail(e.target.value)}
+                  disabled={isSubmitting}
                 />
               </div>
               <div className="grid gap-2">
@@ -204,6 +210,7 @@ export default function AuthPage() {
                   required
                   value={signupPassword}
                   onChange={(e) => setSignupPassword(e.target.value)}
+                  disabled={isSubmitting}
                 />
               </div>
               <Button type="submit" className="w-full" disabled={isSubmitting}>
