@@ -62,7 +62,7 @@ export default function AuthPage() {
       });
       return;
     }
-    initiateEmailSignIn(auth, loginEmail, loginPassword);
+    initiateEmailSignIn(auth, loginEmail, loginPassword, toast);
   };
 
   const handleSignup = (e: React.FormEvent) => {
@@ -75,7 +75,7 @@ export default function AuthPage() {
       });
       return;
     }
-    initiateEmailSignUp(auth, signupEmail, signupPassword);
+    initiateEmailSignUp(auth, signupEmail, signupPassword, toast);
   };
 
   if (isUserLoading || user) {
