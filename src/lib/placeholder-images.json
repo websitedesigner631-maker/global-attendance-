@@ -35,6 +35,12 @@
       "description": "A placeholder QR code for payment.",
       "imageUrl": "https://images.unsplash.com/photo-1600147131759-880e94a6185f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxxciUyMGNvZGV8ZW58MHx8fHwxNzY1MDk0MTQ1fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "qr code"
+    },
+    {
+      "id": "congratulations",
+      "description": "An image for the congratulations page, perhaps showing a trophy or celebration graphic.",
+      "imageUrl": "https://images.unsplash.com/photo-1763226931148-c2b591bde5ef?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2VsZWJyYXRpb24lMjB0cm9waHl8ZW58MHx8fHwxNzY1MTk3NzQ2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "celebration trophy"
     }
   ]
 }

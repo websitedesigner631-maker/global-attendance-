@@ -65,7 +65,7 @@ function BillingForm() {
     }
     // Set a flag in localStorage to indicate setup is complete
     localStorage.setItem('setupComplete', 'true');
-    router.push('/select-system');
+    router.push('/congratulations');
   };
 
   if (isUserLoading || !user) {
