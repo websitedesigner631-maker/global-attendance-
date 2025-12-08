@@ -14,17 +14,28 @@ import {
     TableCell,
 } from '@/components/ui/table';
 import { Search, Plus, Edit, Trash2, Users, BookOpen, Library, Sigma } from 'lucide-react';
+import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 const studentsData: any[] = [];
 
-const stats = [
-    { title: 'Total Students', value: '0', icon: Users },
+export default function ManageStudents() {
+  const firestore = useFirestore();
+  const { user } = useUser();
+  const studentsCollection = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, 'organizations', user.uid, 'students');
+  }, [firestore, user]);
+  const { data: students, isLoading } = useCollection(studentsCollection);
+
+  const stats = [
+    { title: 'Total Students', value: students?.length || '0', icon: Users },
     { title: 'Classes', value: '0', icon: BookOpen },
     { title: 'Sections', value: '0', icon: Library },
-    { title: 'Filtered Results', value: '0', icon: Sigma },
-]
+    { title: 'Filtered Results', value: students?.length || '0', icon: Sigma },
+  ]
 
-export default function ManageStudents() {
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -77,7 +88,8 @@ export default function ManageStudents() {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {studentsData.length > 0 ? studentsData.map((student) => (
+                    {isLoading && <TableRow><TableCell colSpan={6} className="text-center">Loading...</TableCell></TableRow>}
+                    {!isLoading && students && students.length > 0 ? students.map((student) => (
                     <TableRow key={student.rollNo}>
                         <TableCell>{student.rollNo}</TableCell>
                         <TableCell className="font-medium">{student.name}</TableCell>

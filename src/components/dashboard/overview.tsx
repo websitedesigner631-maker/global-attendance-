@@ -3,16 +3,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, Briefcase, TrendingUp, CalendarDays, UserCheck, UserX } from 'lucide-react';
 import Link from 'next/link';
-
-const stats = [
-  { title: 'Total Students', value: '0', icon: Users, change: '0 present today', changeColor: 'text-muted-foreground' },
-  { title: 'Student Attendance', value: '0%', icon: TrendingUp, change: "Today's rate", changeColor: 'text-muted-foreground' },
-  { title: 'Total Employees', value: '0', icon: Briefcase, change: '0 present today', changeColor: 'text-muted-foreground' },
-  { title: 'Employee Attendance', value: '0%', icon: CalendarDays, change: "Today's rate", changeColor: 'text-muted-foreground' },
-];
-
-const recentActivity: { name: string; action: string; time: string; icon: React.ElementType; color: string }[] = [
-]
+import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 const quickActions = [
     { title: 'Mark Student Attendance', description: 'Record today\'s student attendance.', icon: Users, href: '/dashboard/mark-student' },
@@ -21,6 +13,31 @@ const quickActions = [
 ]
 
 export default function Overview() {
+    const firestore = useFirestore();
+    const { user } = useUser();
+    
+    const studentsCollection = useMemoFirebase(() => {
+        if (!user) return null;
+        return collection(firestore, 'organizations', user.uid, 'students');
+    }, [firestore, user]);
+    const { data: students } = useCollection(studentsCollection);
+
+    const employeesCollection = useMemoFirebase(() => {
+        if (!user) return null;
+        return collection(firestore, 'organizations', user.uid, 'employees');
+    }, [firestore, user]);
+    const { data: employees } = useCollection(employeesCollection);
+
+    const stats = [
+        { title: 'Total Students', value: students?.length || '0', icon: Users, change: '0 present today', changeColor: 'text-muted-foreground' },
+        { title: 'Student Attendance', value: '0%', icon: TrendingUp, change: "Today's rate", changeColor: 'text-muted-foreground' },
+        { title: 'Total Employees', value: employees?.length || '0', icon: Briefcase, change: '0 present today', changeColor: 'text-muted-foreground' },
+        { title: 'Employee Attendance', value: '0%', icon: CalendarDays, change: "Today's rate", changeColor: 'text-muted-foreground' },
+    ];
+    
+    const recentActivity: { name: string; action: string; time: string; icon: React.ElementType; color: string }[] = [
+    ]
+
   return (
     <>
       <p className="text-muted-foreground text-sm mb-4">

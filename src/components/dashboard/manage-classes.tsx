@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -31,6 +31,10 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Trash2, Users, ArrowRight, X, User } from 'lucide-react';
 import Link from 'next/link';
+import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
+import { addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+
 
 type Class = {
   id: string;
@@ -46,11 +50,6 @@ const classSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
-const getInitialClasses = (departmentId: string, yearId: string): Class[] => {
-    if (typeof window === 'undefined') return [];
-    const storedClasses = localStorage.getItem(`classes_${departmentId}_${yearId}`);
-    return storedClasses ? JSON.parse(storedClasses) : [];
-};
 
 export default function ManageClasses({
   departmentId,
@@ -60,12 +59,16 @@ export default function ManageClasses({
   yearId: string;
 }) {
   const { toast } = useToast();
-  const [classes, setClasses] = useState<Class[]>(() => getInitialClasses(departmentId, yearId));
+  const firestore = useFirestore();
+  const { user } = useUser();
   const [isAddClassDialogOpen, setIsAddClassDialogOpen] = useState(false);
 
-  useEffect(() => {
-    localStorage.setItem(`classes_${departmentId}_${yearId}`, JSON.stringify(classes));
-  }, [classes, departmentId, yearId]);
+  const classesCollectionRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, 'organizations', user.uid, 'departments', departmentId, 'years', yearId, 'classes');
+  }, [firestore, user, departmentId, yearId]);
+
+  const { data: classes, isLoading } = useCollection<Class>(classesCollectionRef);
 
   const classForm = useForm<z.infer<typeof classSchema>>({
     resolver: zodResolver(classSchema),
@@ -78,13 +81,13 @@ export default function ManageClasses({
   });
 
   const onAddClassSubmit = (values: z.infer<typeof classSchema>) => {
-    const newClass: Class = {
-      id: `class-${Date.now()}`,
+    if (!classesCollectionRef) return;
+    const newClass = {
       name: values.name,
       teacherName: values.teacherName,
       teacherEmail: values.teacherEmail,
     };
-    setClasses((prev) => [...prev, newClass]);
+    addDocumentNonBlocking(classesCollectionRef, newClass);
     setIsAddClassDialogOpen(false);
     toast({
       title: 'Class Added',
@@ -94,7 +97,9 @@ export default function ManageClasses({
   };
   
   const handleDeleteClass = (classId: string) => {
-    setClasses(prev => prev.filter(c => c.id !== classId));
+    if (!user) return;
+    const docRef = doc(firestore, 'organizations', user.uid, 'departments', departmentId, 'years', yearId, 'classes', classId);
+    deleteDocumentNonBlocking(docRef);
     toast({
         title: 'Class Removed',
         description: 'The class has been successfully removed.',
@@ -118,7 +123,8 @@ export default function ManageClasses({
 
       <Card>
         <CardContent className="p-4">
-          {classes.length > 0 ? (
+          {isLoading && <p>Loading classes...</p>}
+          {!isLoading && classes && classes.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {classes.map((cls) => (
                 <Card key={cls.id}>

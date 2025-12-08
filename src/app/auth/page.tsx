@@ -12,8 +12,64 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/landing/logo';
+import { useAuth, useUser } from '@/firebase';
+import { initiateEmailSignIn, initiateEmailSignUp } from '@/firebase/non-blocking-login';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AuthPage() {
+  const { toast } = useToast();
+  const router = useRouter();
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [signupName, setSignupName] = useState('');
+  const [signupEmail, setSignupEmail] = useState('');
+  const [signupPassword, setSignupPassword] = useState('');
+
+  useEffect(() => {
+    if (!isUserLoading && user) {
+      router.push('/select-system');
+    }
+  }, [user, isUserLoading, router]);
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!loginEmail || !loginPassword) {
+      toast({
+        variant: 'destructive',
+        title: 'Login Failed',
+        description: 'Please enter both email and password.',
+      });
+      return;
+    }
+    initiateEmailSignIn(auth, loginEmail, loginPassword);
+  };
+
+  const handleSignup = (e: React.FormEvent) => {
+    e.preventDefault();
+     if (!signupEmail || !signupPassword || !signupName) {
+      toast({
+        variant: 'destructive',
+        title: 'Signup Failed',
+        description: 'Please fill out all fields.',
+      });
+      return;
+    }
+    initiateEmailSignUp(auth, signupEmail, signupPassword);
+  };
+
+  if (isUserLoading || user) {
+    return (
+      <div className="w-full h-screen flex items-center justify-center">
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
       <div className="mb-8 text-center">
@@ -32,40 +88,44 @@ export default function AuthPage() {
               Enter your email below to login to your account.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="m@example.com"
-                required
-                defaultValue="rraghabbarik@gmail.com"
-              />
-            </div>
-            <div className="grid gap-2">
-              <div className="flex items-center">
-                <Label htmlFor="password">Password</Label>
-                <Link
-                  href="#"
-                  className="ml-auto inline-block text-sm underline"
-                >
-                  Forgot your password?
-                </Link>
+          <CardContent>
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div className="grid gap-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="m@example.com"
+                  required
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                />
               </div>
-              <Input
-                id="password"
-                type="password"
-                required
-                defaultValue="Raghab@2006"
-              />
-            </div>
-            <Button type="submit" className="w-full" asChild>
-              <Link href="/select-system">Login</Link>
-            </Button>
-            <Button variant="outline" className="w-full">
-              Login with Google
-            </Button>
+              <div className="grid gap-2">
+                <div className="flex items-center">
+                  <Label htmlFor="password">Password</Label>
+                  <Link
+                    href="#"
+                    className="ml-auto inline-block text-sm underline"
+                  >
+                    Forgot your password?
+                  </Link>
+                </div>
+                <Input
+                  id="password"
+                  type="password"
+                  required
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                />
+              </div>
+              <Button type="submit" className="w-full">
+                Login
+              </Button>
+              <Button variant="outline" className="w-full" disabled>
+                Login with Google
+              </Button>
+            </form>
           </CardContent>
         </Card>
 
@@ -77,33 +137,49 @@ export default function AuthPage() {
               Enter your information to create an account.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid gap-2">
-              <Label htmlFor="full-name">Full Name</Label>
-              <Input id="full-name" placeholder="John Doe" required />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="email-signup">Email</Label>
-              <Input
-                id="email-signup"
-                type="email"
-                placeholder="m@example.com"
-                required
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="password-signup">Password</Label>
-              <Input id="password-signup" type="password" required />
-            </div>
-            <Button type="submit" className="w-full">
-              Create an account
-            </Button>
-            <div className="mt-4 text-center text-sm">
-              By signing up, you agree to our{' '}
-              <Link href="#" className="underline">
-                Terms of Service
-              </Link>
-            </div>
+          <CardContent>
+            <form onSubmit={handleSignup} className="space-y-4">
+              <div className="grid gap-2">
+                <Label htmlFor="full-name">Full Name</Label>
+                <Input
+                  id="full-name"
+                  placeholder="John Doe"
+                  required
+                  value={signupName}
+                  onChange={(e) => setSignupName(e.target.value)}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="email-signup">Email</Label>
+                <Input
+                  id="email-signup"
+                  type="email"
+                  placeholder="m@example.com"
+                  required
+                  value={signupEmail}
+                  onChange={(e) => setSignupEmail(e.target.value)}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="password-signup">Password</Label>
+                <Input
+                  id="password-signup"
+                  type="password"
+                  required
+                  value={signupPassword}
+                  onChange={(e) => setSignupPassword(e.target.value)}
+                />
+              </div>
+              <Button type="submit" className="w-full">
+                Create an account
+              </Button>
+              <div className="mt-4 text-center text-sm">
+                By signing up, you agree to our{' '}
+                <Link href="#" className="underline">
+                  Terms of Service
+                </Link>
+              </div>
+            </form>
           </CardContent>
         </Card>
       </div>

@@ -30,44 +30,10 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
+import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { collection, doc } from 'firebase/firestore';
 
-const getInitialTeachersData = (): Teacher[] => {
-    if (typeof window === 'undefined') return [];
-    const storedData = localStorage.getItem('teachers');
-    const defaultData: Teacher[] = [
-        {
-            id: '1',
-            name: 'Dr. Evelyn Reed',
-            email: 'e.reed@university.edu',
-            phone: '555-0101',
-            subjects: ['Quantum Physics', 'Thermodynamics'],
-            classes: ['PHY-301', 'PHY-401'],
-            role: 'Admin',
-            status: 'Active',
-        },
-        {
-            id: '2',
-            name: 'Mr. Samuel Greene',
-            email: 's.greene@university.edu',
-            phone: '555-0102',
-            subjects: ['Organic Chemistry', 'Biochemistry'],
-            classes: ['CHE-201', 'CHE-305'],
-            role: 'Teacher',
-            status: 'Active',
-        },
-        {
-            id: '3',
-            name: 'Ms. Clara Oswald',
-            email: 'c.oswald@university.edu',
-            phone: '555-0103',
-            subjects: ['Victorian Literature', 'Modern Poetry'],
-            classes: ['ENG-210', 'ENG-420'],
-            role: 'Teacher',
-            status: 'On Leave',
-        },
-    ];
-    return storedData ? JSON.parse(storedData) : defaultData;
-};
 
 type Teacher = {
     id: string;
@@ -91,20 +57,26 @@ const teacherSchema = z.object({
 
 export default function ManageTeachers() {
   const { toast } = useToast();
-  const [teachersData, setTeachersData] = useState<Teacher[]>(getInitialTeachersData);
+  const firestore = useFirestore();
+  const { user } = useUser();
+  
+  const teachersCollectionRef = useMemoFirebase(() => {
+      if(!user) return null;
+      return collection(firestore, 'organizations', user.uid, 'teachers');
+  }, [firestore, user]);
+  
+  const { data: teachersData, isLoading } = useCollection<Teacher>(teachersCollectionRef);
+
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
 
-  useEffect(() => {
-    localStorage.setItem('teachers', JSON.stringify(teachersData));
-  }, [teachersData]);
 
   const stats = {
-      total: teachersData.length,
-      active: teachersData.filter(t => t.status === 'Active').length,
-      admins: teachersData.filter(t => t.role === 'Admin').length,
-      filtered: teachersData.length, // Will change with search
+      total: teachersData?.length || 0,
+      active: teachersData?.filter(t => t.status === 'Active').length || 0,
+      admins: teachersData?.filter(t => t.role === 'Admin').length || 0,
+      filtered: teachersData?.length || 0, // Will change with search
   }
 
   const statCards = [
@@ -150,23 +122,32 @@ export default function ManageTeachers() {
     });
     setIsEditDialogOpen(true);
   };
+  
+  const handleDeleteTeacher = (teacherId: string) => {
+    if (!user) return;
+    const docRef = doc(firestore, 'organizations', user.uid, 'teachers', teacherId);
+    deleteDocumentNonBlocking(docRef);
+    toast({
+        title: 'Teacher Removed',
+        description: 'The teacher has been successfully removed.',
+        variant: 'destructive'
+    });
+  }
 
   const onEditSubmit = (values: z.infer<typeof teacherSchema>) => {
-    if(!selectedTeacher) return;
+    if(!selectedTeacher || !user) return;
 
-    setTeachersData(prev => prev.map(teacher => 
-        teacher.id === selectedTeacher.id 
-            ? {
-                ...teacher,
-                name: values.name,
-                email: values.email,
-                phone: values.phone || '',
-                role: values.role,
-                subjects: values.subjects.split(',').map(s => s.trim()).filter(Boolean),
-                classes: values.classes.split(',').map(c => c.trim()).filter(Boolean),
-            } 
-            : teacher
-    ));
+    const docRef = doc(firestore, 'organizations', user.uid, 'teachers', selectedTeacher.id);
+    const updatedData = {
+        name: values.name,
+        email: values.email,
+        phone: values.phone || '',
+        role: values.role,
+        subjects: values.subjects.split(',').map(s => s.trim()).filter(Boolean),
+        classes: values.classes.split(',').map(c => c.trim()).filter(Boolean),
+    }
+    setDocumentNonBlocking(docRef, updatedData, { merge: true });
+
     setIsEditDialogOpen(false);
     toast({
         title: 'Teacher Updated',
@@ -175,8 +156,9 @@ export default function ManageTeachers() {
   }
 
   const onAddSubmit = (values: z.infer<typeof teacherSchema>) => {
-    const newTeacher: Teacher = {
-        id: `teacher-${Date.now()}`,
+    if (!teachersCollectionRef) return;
+
+    const newTeacher = {
         name: values.name,
         email: values.email,
         phone: values.phone || '',
@@ -185,7 +167,7 @@ export default function ManageTeachers() {
         classes: values.classes.split(',').map(c => c.trim()).filter(Boolean),
         status: 'Active',
     };
-    setTeachersData(prev => [...prev, newTeacher]);
+    addDocumentNonBlocking(teachersCollectionRef, newTeacher);
     setIsAddDialogOpen(false);
     toast({
         title: 'Teacher Added',
@@ -199,7 +181,7 @@ export default function ManageTeachers() {
         <div>
           <h1 className="text-2xl font-semibold">Manage Teachers</h1>
           <p className="text-muted-foreground">
-            Manage teacher accounts and permissions ({teachersData.length}/5 accounts)
+            Manage teacher accounts and permissions ({stats.total}/5 accounts)
           </p>
         </div>
         <Button onClick={handleAddClick}>
@@ -245,7 +227,8 @@ export default function ManageTeachers() {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {teachersData.length > 0 ? teachersData.map((teacher) => (
+                    {isLoading && <TableRow><TableCell colSpan={6} className="text-center">Loading...</TableCell></TableRow>}
+                    {!isLoading && teachersData && teachersData.length > 0 ? teachersData.map((teacher) => (
                     <TableRow key={teacher.id}>
                         <TableCell>
                             <div className="font-medium">{teacher.name}</div>
@@ -272,7 +255,7 @@ export default function ManageTeachers() {
                              <Button variant="ghost" size="icon">
                                 <Key className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteTeacher(teacher.id)}>
                                 <Trash2 className="h-4 w-4" />
                             </Button>
                         </TableCell>

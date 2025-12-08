@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   Card,
   CardContent,
@@ -24,33 +24,37 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Search, Filter, Check, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
+import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 type Status = 'Present' | 'Absent' | 'Late' | 'Unmarked';
-
-const getInitialStudentsData = (): { rollNo: string, name: string, class: string, status: Status }[] => {
-    if (typeof window === 'undefined') return [];
-    const storedData = localStorage.getItem('students_attendance');
-    return storedData ? JSON.parse(storedData) : [];
-};
+type StudentAttendance = { id: string; rollNo: string; name: string; class: string; status: Status };
 
 export default function MarkStudentAttendance() {
-    const [students, setStudents] = useState(getInitialStudentsData);
+    const firestore = useFirestore();
+    const { user } = useUser();
     const [filter, setFilter] = useState('All');
 
-    useEffect(() => {
-        localStorage.setItem('students_attendance', JSON.stringify(students));
-    }, [students]);
+    const studentsAttendanceCollectionRef = useMemoFirebase(() => {
+        if (!user) return null;
+        return collection(firestore, 'organizations', user.uid, 'studentAttendance');
+    }, [firestore, user]);
 
-    const handleStatusChange = (rollNo: string, newStatus: Status) => {
-        setStudents(students.map(s => s.rollNo === rollNo ? {...s, status: newStatus} : s));
+    const { data: students, isLoading } = useCollection<StudentAttendance>(studentsAttendanceCollectionRef);
+
+    const handleStatusChange = (studentId: string, newStatus: Status) => {
+        if (!user) return;
+        const docRef = doc(firestore, 'organizations', user.uid, 'studentAttendance', studentId);
+        setDocumentNonBlocking(docRef, { status: newStatus }, { merge: true });
     }
 
     const getStats = () => {
-        const total = students.length;
-        const present = students.filter(s => s.status === 'Present').length;
-        const absent = students.filter(s => s.status === 'Absent').length;
-        const late = students.filter(s => s.status === 'Late').length;
-        const unmarked = students.filter(s => s.status === 'Unmarked').length;
+        const total = students?.length || 0;
+        const present = students?.filter(s => s.status === 'Present').length || 0;
+        const absent = students?.filter(s => s.status === 'Absent').length || 0;
+        const late = students?.filter(s => s.status === 'Late').length || 0;
+        const unmarked = students?.filter(s => s.status === 'Unmarked').length || 0;
         return { total, present, absent, late, unmarked };
     }
 
@@ -64,7 +68,7 @@ export default function MarkStudentAttendance() {
         { title: 'Unmarked', value: stats.unmarked, color: 'bg-blue-100 dark:bg-blue-900/50' },
     ];
     
-    const filteredStudents = students.filter(s => filter === 'All' || s.status === filter);
+    const filteredStudents = students?.filter(s => filter === 'All' || s.status === filter) || [];
 
   return (
     <div className="space-y-6">
@@ -115,8 +119,9 @@ export default function MarkStudentAttendance() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredStudents.length > 0 ? filteredStudents.map((student) => (
-                  <TableRow key={student.rollNo}>
+                {isLoading && <TableRow><TableCell colSpan={5} className="text-center">Loading...</TableCell></TableRow>}
+                {!isLoading && filteredStudents.length > 0 ? filteredStudents.map((student) => (
+                  <TableRow key={student.id}>
                     <TableCell>{student.rollNo}</TableCell>
                     <TableCell className="font-medium">{student.name}</TableCell>
                     <TableCell>{student.class}</TableCell>
@@ -139,13 +144,13 @@ export default function MarkStudentAttendance() {
                     </TableCell>
                     <TableCell className="text-right">
                         <div className="inline-flex rounded-md border">
-                            <Button variant="ghost" size="icon" className={cn('h-8 w-8 rounded-r-none', student.status === 'Present' && 'bg-green-500/20 hover:bg-green-500/30')} onClick={() => handleStatusChange(student.rollNo, 'Present')}>
+                            <Button variant="ghost" size="icon" className={cn('h-8 w-8 rounded-r-none', student.status === 'Present' && 'bg-green-500/20 hover:bg-green-500/30')} onClick={() => handleStatusChange(student.id, 'Present')}>
                                 <Check className="h-4 w-4" />
                             </Button>
-                             <Button variant="ghost" size="icon" className={cn('h-8 w-8 rounded-none border-x', student.status === 'Late' && 'bg-yellow-500/20 hover:bg-yellow-500/30')} onClick={() => handleStatusChange(student.rollNo, 'Late')}>
+                             <Button variant="ghost" size="icon" className={cn('h-8 w-8 rounded-none border-x', student.status === 'Late' && 'bg-yellow-500/20 hover:bg-yellow-500/30')} onClick={() => handleStatusChange(student.id, 'Late')}>
                                 <span className="font-bold">L</span>
                             </Button>
-                            <Button variant="ghost" size="icon" className={cn('h-8 w-8 rounded-l-none', student.status === 'Absent' && 'bg-red-500/20 hover:bg-red-500/30')} onClick={() => handleStatusChange(student.rollNo, 'Absent')}>
+                            <Button variant="ghost" size="icon" className={cn('h-8 w-8 rounded-l-none', student.status === 'Absent' && 'bg-red-500/20 hover:bg-red-500/30')} onClick={() => handleStatusChange(student.id, 'Absent')}>
                                 <X className="h-4 w-4" />
                             </Button>
                         </div>

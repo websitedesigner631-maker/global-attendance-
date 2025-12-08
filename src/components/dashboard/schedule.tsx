@@ -41,6 +41,9 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { collection, doc } from 'firebase/firestore';
 
 type ScheduleItem = {
   id: string;
@@ -59,12 +62,6 @@ const scheduleSchema = z.object({
   room: z.string().min(1, 'Room is required'),
 });
 
-const getInitialScheduleData = (day: string): ScheduleItem[] => {
-    if (typeof window === 'undefined') return [];
-    const storedData = localStorage.getItem(`schedule_${day}`);
-    return storedData ? JSON.parse(storedData) : [];
-};
-
 const days = [
   'Monday',
   'Tuesday',
@@ -77,17 +74,17 @@ const days = [
 export default function Schedule() {
   const { toast } = useToast();
   const [selectedDay, setSelectedDay] = useState('Monday');
-  const [scheduleData, setScheduleData] = useState<ScheduleItem[]>(() => getInitialScheduleData(selectedDay));
+  const firestore = useFirestore();
+  const { user } = useUser();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+
+  const scheduleCollectionRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, 'organizations', user.uid, 'schedules', selectedDay, 'items');
+  }, [firestore, user, selectedDay]);
+
+  const { data: scheduleData, isLoading } = useCollection<ScheduleItem>(scheduleCollectionRef);
   
-  useEffect(() => {
-    setScheduleData(getInitialScheduleData(selectedDay));
-  }, [selectedDay]);
-
-  useEffect(() => {
-    localStorage.setItem(`schedule_${selectedDay}`, JSON.stringify(scheduleData));
-  }, [scheduleData, selectedDay]);
-
   const form = useForm<z.infer<typeof scheduleSchema>>({
     resolver: zodResolver(scheduleSchema),
     defaultValues: {
@@ -100,11 +97,8 @@ export default function Schedule() {
   });
 
   const onAddSubmit = (values: z.infer<typeof scheduleSchema>) => {
-    const newClass: ScheduleItem = {
-      id: `class-${Date.now()}`,
-      ...values,
-    };
-    setScheduleData(prev => [...prev, newClass]);
+    if (!scheduleCollectionRef) return;
+    addDocumentNonBlocking(scheduleCollectionRef, values);
     setIsAddDialogOpen(false);
     toast({
       title: 'Class Added',
@@ -113,8 +107,18 @@ export default function Schedule() {
     form.reset();
   };
 
-  const firstClassTime = scheduleData.length > 0
-    ? scheduleData.sort((a, b) => a.time.localeCompare(b.time))[0].time
+  const handleDelete = (itemId: string) => {
+    if (!user) return;
+    const docRef = doc(firestore, 'organizations', user.uid, 'schedules', selectedDay, 'items', itemId);
+    deleteDocumentNonBlocking(docRef);
+    toast({
+      title: 'Class Removed',
+      variant: 'destructive',
+    })
+  }
+
+  const firstClassTime = scheduleData && scheduleData.length > 0
+    ? [...scheduleData].sort((a, b) => a.time.localeCompare(b.time))[0].time
     : '--:--';
 
   return (
@@ -150,7 +154,7 @@ export default function Schedule() {
               <p className="text-sm font-medium text-muted-foreground">
                 Classes on {selectedDay}
               </p>
-              <p className="text-2xl font-bold">{scheduleData.length}</p>
+              <p className="text-2xl font-bold">{scheduleData?.length || 0}</p>
             </div>
             <BookOpen className="h-8 w-8 text-muted-foreground" />
           </CardContent>
@@ -161,7 +165,7 @@ export default function Schedule() {
               <p className="text-sm font-medium text-muted-foreground">
                 Teachers
               </p>
-              <p className="text-2xl font-bold">{new Set(scheduleData.map(s => s.teacher)).size}</p>
+              <p className="text-2xl font-bold">{scheduleData ? new Set(scheduleData.map(s => s.teacher)).size : 0}</p>
             </div>
             <Users className="h-8 w-8 text-muted-foreground" />
           </CardContent>
@@ -192,7 +196,8 @@ export default function Schedule() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {scheduleData.length > 0 ? scheduleData.map((item) => (
+            {isLoading && <TableRow><TableCell colSpan={6} className="text-center">Loading schedule...</TableCell></TableRow>}
+            {!isLoading && scheduleData && scheduleData.length > 0 ? scheduleData.map((item) => (
               <TableRow key={item.id}>
                 <TableCell className="flex items-center gap-2">
                   <Clock className="h-4 w-4 text-muted-foreground" />
@@ -208,7 +213,7 @@ export default function Schedule() {
                   <Button variant="ghost" size="icon">
                     <Edit className="h-4 w-4" />
                   </Button>
-                  <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                  <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDelete(item.id)}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </TableCell>
