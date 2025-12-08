@@ -32,7 +32,7 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (!isUserLoading && user) {
-      router.push('/select-system');
+      router.push('/pricing');
     }
   }, [user, isUserLoading, router]);
 

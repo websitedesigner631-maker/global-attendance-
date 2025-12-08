@@ -4,6 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/landing/logo';
 import { UserCog, User, ArrowRight, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { useUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 const roles = [
   {
@@ -21,6 +24,23 @@ const roles = [
 ];
 
 export default function RoleSelectionPage() {
+  const router = useRouter();
+  const { user, isUserLoading } = useUser();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/auth');
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="w-full h-screen flex items-center justify-center">
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
        <div className="absolute top-4 left-4">
