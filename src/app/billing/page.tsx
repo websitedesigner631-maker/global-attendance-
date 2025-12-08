@@ -8,10 +8,11 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/landing/logo';
-import { useUser } from '@/firebase';
+import { useFirestore, useUser, setDocumentNonBlocking } from '@/firebase';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CreditCard, QrCode } from 'lucide-react';
 import placeholderData from '@/lib/placeholder-images.json';
+import { doc } from 'firebase/firestore';
 
 function UpiIcon() {
   return (
@@ -42,6 +43,7 @@ function UpiIcon() {
 function BillingForm() {
   const router = useRouter();
   const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
   const searchParams = useSearchParams();
   const plan = searchParams.get('plan') || 'Pro';
   
@@ -52,6 +54,14 @@ function BillingForm() {
       router.push('/auth');
     }
   }, [user, isUserLoading, router]);
+
+  const handleCompletePurchase = () => {
+    if (user) {
+      const orgRef = doc(firestore, 'organizations', user.uid);
+      setDocumentNonBlocking(orgRef, { isSetupComplete: true }, { merge: true });
+    }
+    router.push('/select-system');
+  };
 
   if (isUserLoading || !user) {
     return (
@@ -132,8 +142,8 @@ function BillingForm() {
           </Tabs>
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
-          <Button className="w-full" asChild>
-            <Link href="/select-system">Complete Purchase</Link>
+          <Button className="w-full" onClick={handleCompletePurchase}>
+            Complete Purchase
           </Button>
           <p className="text-xs text-muted-foreground text-center">
             By clicking "Complete Purchase", you agree to our Terms of Service.

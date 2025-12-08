@@ -26,6 +26,10 @@
         "planId": {
           "type": "string",
           "description": "Reference to the Plan used by the organization. (Relationship: Organization 1:1 Plan)"
+        },
+        "isSetupComplete": {
+          "type": "boolean",
+          "description": "Flag to indicate if the organization has completed the initial setup."
         }
       },
       "required": [

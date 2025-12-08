@@ -12,16 +12,18 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/landing/logo';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useDoc, useFirestore, useUser } from '@/firebase';
 import { initiateEmailSignIn, initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { doc } from 'firebase/firestore';
 
 export default function AuthPage() {
   const { toast } = useToast();
   const router = useRouter();
   const auth = useAuth();
+  const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
 
   const [loginEmail, setLoginEmail] = useState('');
@@ -30,11 +32,18 @@ export default function AuthPage() {
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
 
+  const orgRef = user ? doc(firestore, 'organizations', user.uid) : null;
+  const { data: organization, isLoading: isOrgLoading } = useDoc(orgRef);
+
   useEffect(() => {
-    if (!isUserLoading && user) {
-      router.push('/pricing');
+    if (!isUserLoading && user && !isOrgLoading) {
+      if (organization && organization.isSetupComplete) {
+        router.push('/role-selection');
+      } else {
+        router.push('/pricing');
+      }
     }
-  }, [user, isUserLoading, router]);
+  }, [user, isUserLoading, router, organization, isOrgLoading]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
