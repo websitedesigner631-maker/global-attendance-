@@ -32,32 +32,12 @@ export default function AuthPage() {
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [loginAttempt, setLoginAttempt] = useState(false);
-
+  
   const orgRef = useMemoFirebase(() => {
     if (!user) return null;
     return doc(firestore, 'organizations', user.uid);
   },[user, firestore]);
   const { data: organization, isLoading: isOrgLoading } = useDoc(orgRef);
-
-  useEffect(() => {
-    // This effect handles redirection *after* a successful login.
-    // It triggers when the user object becomes available and we have the org data.
-    if (!loginAttempt || !user || isUserLoading || isOrgLoading) {
-      return;
-    }
-
-    if (organization?.isSetupComplete) {
-      router.push('/select-system');
-    } else {
-      router.push('/pricing');
-    }
-    
-    // Reset login attempt after redirection.
-    setLoginAttempt(false);
-
-  }, [user, isUserLoading, organization, isOrgLoading, loginAttempt, router]);
-
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,13 +50,37 @@ export default function AuthPage() {
       return;
     }
     setIsSubmitting(true);
-    setLoginAttempt(true); // Signal that we are attempting a login
-    initiateEmailSignIn(auth, loginEmail, loginPassword, toast, (success) => {
+    initiateEmailSignIn(auth, loginEmail, loginPassword, 
+      (userCredential) => { // onSuccess
+        // Now we have a confirmed user, let's check their org status
+        // We use a temporary doc read here because the hook `useDoc` might not have updated yet.
+        const userOrgRef = doc(firestore, 'organizations', userCredential.user.uid);
+        
+        // This is a one-time read to decide the redirect path quickly.
+        // The useDoc hook will still manage the reactive state elsewhere.
+        // This avoids waiting for the hook to re-render.
+        // We assume firestore is available.
+        
+        // A non-blocking read isn't ideal here, we need to know where to go.
+        // A quick getDoc is better for this specific navigation logic.
+        import('firebase/firestore').then(({ getDoc }) => {
+          getDoc(userOrgRef).then(orgDoc => {
+             if (orgDoc.exists() && orgDoc.data().isSetupComplete) {
+                router.push('/select-system');
+            } else {
+                router.push('/pricing');
+            }
+          }).catch(() => {
+            // If the read fails, default to pricing
+            router.push('/pricing');
+            setIsSubmitting(false);
+          });
+        });
+      }, 
+      () => { // onFailure
+        // Error toast is handled inside initiateEmailSignIn, just update UI state.
         setIsSubmitting(false);
-        if (!success) {
-            setLoginAttempt(false); // Reset on failure
-        }
-    });
+      });
   };
 
   const handleSignup = (e: React.FormEvent) => {
@@ -90,16 +94,19 @@ export default function AuthPage() {
       return;
     }
     setIsSubmitting(true);
-    setLoginAttempt(true); // Signal that we are attempting a signup
-    initiateEmailSignUp(auth, signupEmail, signupPassword, toast, (success) => {
-        setIsSubmitting(false);
-        if (!success) {
-            setLoginAttempt(false); // Reset on failure
-        }
-    });
+    initiateEmailSignUp(auth, signupEmail, signupPassword, 
+        () => { // onSuccess
+            // After signup, they always need to choose a plan.
+            router.push('/pricing');
+        }, 
+        () => { // onFailure
+            // Error toast is handled inside, just update UI state.
+            setIsSubmitting(false);
+        });
   };
   
-  if (isUserLoading && loginAttempt) {
+  // This can be simplified or removed if all redirection is handled in the callbacks.
+  if (isUserLoading) {
     return (
       <div className="w-full h-screen flex items-center justify-center">
         <p>Loading...</p>
