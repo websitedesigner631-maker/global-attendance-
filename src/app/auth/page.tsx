@@ -72,7 +72,11 @@ export default function AuthPage() {
       return;
     }
     setIsSubmitting(true);
-    initiateEmailSignIn(auth, loginEmail, loginPassword, toast, () => setIsSubmitting(false));
+    initiateEmailSignIn(auth, loginEmail, loginPassword, toast, (success) => {
+        if (!success) {
+            setIsSubmitting(false);
+        }
+    });
   };
 
   const handleSignup = (e: React.FormEvent) => {
@@ -86,7 +90,11 @@ export default function AuthPage() {
       return;
     }
     setIsSubmitting(true);
-    initiateEmailSignUp(auth, signupEmail, signupPassword, toast, () => setIsSubmitting(false));
+    initiateEmailSignUp(auth, signupEmail, signupPassword, toast, (success) => {
+        if (!success) {
+            setIsSubmitting(false);
+        }
+    });
   };
   
   if (isUserLoading && !user) {

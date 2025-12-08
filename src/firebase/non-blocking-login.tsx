@@ -16,9 +16,12 @@ export function initiateAnonymousSignIn(authInstance: Auth): void {
 }
 
 /** Initiate email/password sign-up (non-blocking). */
-export function initiateEmailSignUp(authInstance: Auth, email: string, password: string, toast: (options: any) => void, onFinally?: () => void): void {
+export function initiateEmailSignUp(authInstance: Auth, email: string, password: string, toast: (options: any) => void, onFinally?: (success: boolean) => void): void {
   // CRITICAL: Call createUserWithEmailAndPassword directly. Do NOT use 'await createUserWithEmailAndPassword(...)'.
   createUserWithEmailAndPassword(authInstance, email, password)
+    .then(() => {
+        onFinally?.(true);
+    })
     .catch((error: FirebaseError) => {
         let title = 'Signup Failed';
         let description = 'An unexpected error occurred.';
@@ -31,16 +34,18 @@ export function initiateEmailSignUp(authInstance: Auth, email: string, password:
             title: title,
             description: description,
         });
-    }).finally(() => {
-        onFinally?.();
+        onFinally?.(false);
     });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
 
 /** Initiate email/password sign-in (non-blocking). */
-export function initiateEmailSignIn(authInstance: Auth, email: string, password: string, toast: (options: any) => void, onFinally?: () => void): void {
+export function initiateEmailSignIn(authInstance: Auth, email: string, password: string, toast: (options: any) => void, onFinally?: (success: boolean) => void): void {
   // CRITICAL: Call signInWithEmailAndPassword directly. Do NOT use 'await signInWithEmailAndPassword(...)'.
   signInWithEmailAndPassword(authInstance, email, password)
+    .then(() => {
+        onFinally?.(true);
+    })
     .catch((error: FirebaseError) => {
         if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
             toast({
@@ -55,8 +60,7 @@ export function initiateEmailSignIn(authInstance: Auth, email: string, password:
                 description: 'An unexpected error occurred.',
             });
         }
-    }).finally(() => {
-        onFinally?.();
+        onFinally?.(false);
     });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
