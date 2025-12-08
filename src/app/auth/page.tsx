@@ -12,7 +12,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/landing/logo';
-import { useAuth, useDoc, useFirestore, useUser } from '@/firebase';
+import { useAuth, useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { initiateEmailSignIn, initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -32,12 +32,19 @@ export default function AuthPage() {
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
 
-  const orgRef = user ? doc(firestore, 'organizations', user.uid) : null;
+  const orgRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, 'organizations', user.uid);
+  },[user, firestore]);
   const { data: organization, isLoading: isOrgLoading } = useDoc(orgRef);
 
   useEffect(() => {
-    if (!isUserLoading && user && !isOrgLoading) {
-      if (organization && organization.isSetupComplete) {
+    if (isUserLoading || isOrgLoading) {
+      return; // Wait until everything is loaded
+    }
+
+    if (user) {
+      if (organization?.isSetupComplete) {
         router.push('/role-selection');
       } else {
         router.push('/pricing');
