@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/landing/logo';
 import { UserCog, User, ArrowRight, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 
 const roles = [
   {
@@ -22,13 +21,14 @@ const roles = [
 ];
 
 export default function RoleSelectionPage() {
-  const router = useRouter();
   return (
     <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
        <div className="absolute top-4 left-4">
-        <Button variant="outline" onClick={() => router.back()}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back
+        <Button variant="outline" asChild>
+          <Link href="/select-system">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back
+          </Link>
         </Button>
       </div>
        <div className="mb-8 text-center">
