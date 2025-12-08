@@ -39,7 +39,7 @@ export default function Header() {
 
         <div className="flex items-center gap-4">
           <Button className="hidden md:flex" asChild>
-            <Link href="/pricing">Get Started</Link>
+            <Link href="/auth">Get Started</Link>
           </Button>
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger asChild className="md:hidden">
@@ -71,7 +71,7 @@ export default function Header() {
                 </nav>
                 <div className="mt-auto flex flex-col gap-2 border-t pt-4">
                   <Button asChild>
-                    <Link href="/pricing">Get Started</Link>
+                    <Link href="/auth">Get Started</Link>
                   </Button>
                 </div>
               </div>
