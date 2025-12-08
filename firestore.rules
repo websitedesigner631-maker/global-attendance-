@@ -14,7 +14,7 @@
  * - /organizations/{organizationId}: The root document for a tenant.
  * - /organizations/{organizationId}/departments/{departmentId}: Departments within an organization.
  * - /organizations/{organizationId}/users/{userId}: User profiles scoped to an organization.
- * - /organizations/{organizationId}/users/{userId}/attendance_records/{recordId}: Private data for a user.
+ * - /organizations/{organizationId}/attendance_records/{recordId}: Private data for a user.
  * - /plans/{planId}: Publicly readable pricing information.
  * - /testimonials/{testimonialId}: Publicly readable user testimonials.
  * - /roles_admin/{userId}: A collection where the existence of a document grants global admin privileges.
@@ -145,6 +145,10 @@ service cloud.firestore {
           allow read, write: if isOwner(organizationId) || isAdmin();
         }
       }
+
+      match /employees/{employeeId} {
+        allow read, write: if isOwner(organizationId) || isAdmin();
+      }
     }
 
     /**
@@ -240,4 +244,3 @@ service cloud.firestore {
     }
   }
 }
-    
