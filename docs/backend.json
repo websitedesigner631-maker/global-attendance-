@@ -1,0 +1,313 @@
+{
+  "entities": {
+    "Organization": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Organization",
+      "type": "object",
+      "description": "Represents an organization using the attendance app, such as a school or company.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Organization entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the organization."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of what the organization is about."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the organization was created.",
+          "format": "date-time"
+        },
+        "planId": {
+          "type": "string",
+          "description": "Reference to the Plan used by the organization. (Relationship: Organization 1:1 Plan)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "createdAt",
+        "planId"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "role": {
+          "type": "string",
+          "description": "User's role within the application (e.g., Admin, Teacher)."
+        },
+        "organizationId": {
+          "type": "string",
+          "description": "Reference to the Organization the user belongs to. (Relationship: Organization 1:N User)"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName",
+        "role",
+        "organizationId"
+      ]
+    },
+    "Plan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Plan",
+      "type": "object",
+      "description": "Represents a pricing plan with specific features and limitations.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Plan entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the plan (e.g., Basic, Pro, Enterprise)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the plan's features."
+        },
+        "monthlyPrice": {
+          "type": "number",
+          "description": "Monthly price of the plan."
+        },
+        "yearlyPrice": {
+          "type": "number",
+          "description": "Yearly price of the plan."
+        },
+        "features": {
+          "type": "array",
+          "description": "List of features included in the plan.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "monthlyPrice",
+        "yearlyPrice",
+        "features"
+      ]
+    },
+    "AttendanceRecord": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AttendanceRecord",
+      "type": "object",
+      "description": "Represents a single attendance record for a user on a specific date.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AttendanceRecord entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User for whom the attendance record is created. (Relationship: User 1:N AttendanceRecord)"
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the attendance record.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Attendance status (e.g., Present, Absent, Late)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes about the attendance record."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "date",
+        "status"
+      ]
+    },
+    "Testimonial": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Testimonial",
+      "type": "object",
+      "description": "Represents a testimonial from a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Testimonial entity."
+        },
+        "userName": {
+          "type": "string",
+          "description": "Name of the user providing the testimonial."
+        },
+        "feedback": {
+          "type": "string",
+          "description": "The testimonial text."
+        },
+        "organization": {
+          "type": "string",
+          "description": "The organization (school, company, etc.) the user is associated with."
+        },
+        "userPhotoURL": {
+          "type": "string",
+          "description": "URL to the user's photo.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "userName",
+        "feedback",
+        "organization"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/organizations/{organizationId}",
+        "definition": {
+          "entityName": "Organization",
+          "schema": {
+            "$ref": "#/backend/entities/Organization"
+          },
+          "description": "Stores organization data. Includes denormalized 'organizationId' in child collections for authorization independence.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique identifier for the organization."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user data within an organization. The `organizationId` is denormalized here to avoid cross-collection reads during authorization.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique identifier for the organization."
+            },
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/users/{userId}/attendance_records/{attendanceRecordId}",
+        "definition": {
+          "entityName": "AttendanceRecord",
+          "schema": {
+            "$ref": "#/backend/entities/AttendanceRecord"
+          },
+          "description": "Stores attendance records for a specific user within an organization. Includes 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique identifier for the organization."
+            },
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "attendanceRecordId",
+              "description": "The unique identifier for the attendance record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/plans/{planId}",
+        "definition": {
+          "entityName": "Plan",
+          "schema": {
+            "$ref": "#/backend/entities/Plan"
+          },
+          "description": "Stores pricing plan data.",
+          "params": [
+            {
+              "name": "planId",
+              "description": "The unique identifier for the plan."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/testimonials/{testimonialId}",
+        "definition": {
+          "entityName": "Testimonial",
+          "schema": {
+            "$ref": "#/backend/entities/Testimonial"
+          },
+          "description": "Stores user testimonials.",
+          "params": [
+            {
+              "name": "testimonialId",
+              "description": "The unique identifier for the testimonial."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "roles_admin",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection to store admin user IDs for role-based access control. Existence of a document indicates admin privileges.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the AttendZen application, focusing on secure, scalable, and easily maintainable data storage. The design prioritizes authorization independence, clarity, and predictable schemas to ensure robust security rules and efficient data access. Here's a breakdown of the structure and its adherence to the core design principles:\n\n**Authorization Independence:**\n*   **Organizations and Users:** The `users` subcollection stores the `organizationId` within each user document. This denormalization avoids the need for `get()` calls to the `organizations` collection to verify a user's organization during authorization. Similarly, the `AttendanceRecord` has the `userId` embedded directly. This avoids needing to retrieve the user document to check their `organizationId` during attendance record operations.\n*   **Testimonials:** Testimonials are stored globally but do not require user-specific authorization, simplifying access rules.\n\n**Structural Segregation:**\n*   All documents within a collection share the same security requirements. For example, all documents in `/organizations/{organizationId}/users/{userId}/attendance_records` have the same access control: only the user or an admin from the same organization can read/write.\n\n**Access Modeling:**\n*   **Path-Based Ownership:** The `/organizations/{organizationId}/users/{userId}/attendance_records` structure exemplifies path-based ownership, ensuring that attendance records are directly associated with specific users within an organization. This approach simplifies security rules for accessing and managing attendance data.\n*   **Membership Map (Implicit):** Although not explicitly using a `members` map, the `organizationId` field in the `User` entity and `userId` in the `AttendanceRecord` act as implicit membership indicators, determining a user's role and association with an organization. Admin roles are managed via the `/roles_admin/{uid}` collection.\n\n**QAPs (Rules are not Filters):**\n*   The structure facilitates secure `list` operations. Listing users within an organization is secured via path-based ownership and the denormalized `organizationId` on the user document. Listing attendance records is similarly secured via the path-based structure.\n\n**Data Clarity and Predictability:**\n*   **Explicit State Modeling:** The `AttendanceRecord` uses a `status` field (e.g., \"Present\", \"Absent\", \"Late\") to explicitly represent attendance state, avoiding the need to infer state from multiple fields.\n*   **Predictable Schema:** All entities have well-defined schemas with static keys, aiding in data validation and consistency.\n*   **Radical Consistency:** Consistent naming conventions are used throughout the structure, such as `organizationId` for referencing organizations and `userId` for referencing users."
+  }
+}

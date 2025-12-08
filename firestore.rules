@@ -1,0 +1,216 @@
+/**
+ * This ruleset enforces a multi-tenant security model where all core data is
+ * segregated by organization. It uses a combination of path-based ownership,
+ * denormalized data for authorization, and a global admin role system.
+ *
+ * Core Philosophy:
+ * The security model is built around organizations. Each user belongs to one
+ * organization, and their data (like attendance records) is nested underneath
+ * both the organization and user paths. This creates a strong, hierarchical
+ * data silo for each tenant. A global admin role exists for administrative
+ * oversight across all organizations.
+ *
+ * Data Structure:
+ * - /organizations/{organizationId}: The root document for a tenant.
+ * - /organizations/{organizationId}/users/{userId}: User profiles scoped to an organization.
+ * - /organizations/{organizationId}/users/{userId}/attendance_records/{recordId}: Private data for a user.
+ * - /plans/{planId}: Publicly readable pricing information.
+ * - /testimonials/{testimonialId}: Publicly readable user testimonials.
+ * - /roles_admin/{userId}: A collection where the existence of a document grants global admin privileges.
+ *
+ * Key Security Decisions:
+ * - Denormalization for Authorization: User documents contain a denormalized `organizationId`
+ *   to check for membership within a tenant without requiring extra `get()` calls in most rules.
+ * - Global Admin Role: A top-level `/roles_admin` collection is used to manage
+ *   admin privileges. This provides a single source of truth for administrative access.
+ * - Public vs. Private Data: Public information like plans and testimonials are in
+ *   top-level collections with open read access. Tenant-specific and user-private data
+ *   is nested and strictly controlled.
+ * - User Data Access: Within an organization, users can view profiles of other members.
+ *   However, they can only write to their own profile and their own subcollections (e.g., attendance_records).
+ * - Prototyping Flexibility: Data shapes are not strictly enforced. Validation is limited
+ *   to fields critical for authorization and relational integrity (e.g., ensuring a user's `id`
+ *   matches their document ID upon creation).
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Returns true if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Returns true if the requesting user's UID matches the provided userId.
+     * This is the primary function for establishing document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Returns true if the document already exists.
+     * Used to protect against updates or deletes of non-existent documents.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+    /**
+     * Returns true if the user has an admin role document.
+     * Checks for the existence of a document in the global admin collection.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * Returns true if the requesting user has a user document within the
+     * specified organization, effectively checking their membership.
+     */
+    function isMemberOfOrg(organizationId) {
+      return isSignedIn() && exists(/databases/$(database)/documents/organizations/$(organizationId)/users/$(request.auth.uid));
+    }
+
+    /**
+     * Validates that the ID and organizationId in a new user document
+     * match the IDs from the document path.
+     */
+    function incomingUserDataIsValid(userId, organizationId) {
+      return request.resource.data.id == userId
+          && request.resource.data.organizationId == organizationId;
+    }
+
+    /**
+     * Enforces immutability for critical relational fields on a user document update.
+     * The user ID and their organization ID cannot be changed after creation.
+     */
+    function updatedUserDataIsConsistent() {
+      return request.resource.data.id == resource.data.id
+          && request.resource.data.organizationId == resource.data.organizationId;
+    }
+
+    /**
+     * Validates that the userId in a new attendance record
+     * matches the owner of the subcollection.
+     */
+    function incomingAttendanceDataIsValid(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * Enforces immutability for the userId on an attendance record update.
+     */
+    function updatedAttendanceDataIsConsistent() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to Organization documents. Only admins can manage them,
+     * but members of the organization can read their own organization's document.
+     * @path /organizations/{organizationId}
+     * @allow (get) An authenticated user with a user profile inside this organization.
+     * @deny (list) A user trying to list all organizations in the database.
+     * @principle Restricts top-level data access to members of the tenant or global admins.
+     */
+    match /organizations/{organizationId} {
+      allow get: if isMemberOfOrg(organizationId) || isAdmin();
+      allow list: if false;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && isExistingDoc();
+      allow delete: if isAdmin() && isExistingDoc();
+    }
+
+    /**
+     * @description Controls access to user profiles, which are nested within organizations.
+     * Users can create their own profile and manage it. Org members can view other profiles.
+     * @path /organizations/{organizationId}/users/{userId}
+     * @allow (create) A new user creating their own profile document.
+     * @deny (update) A user trying to change the `organizationId` of their profile.
+     * @principle Enforces document ownership and relational integrity within a tenant.
+     */
+    match /organizations/{organizationId}/users/{userId} {
+      allow get: if isMemberOfOrg(organizationId) || isAdmin();
+      allow list: if isMemberOfOrg(organizationId) || isAdmin();
+      allow create: if isOwner(userId) && incomingUserDataIsValid(userId, organizationId);
+      allow update: if (isOwner(userId) || isAdmin()) && isExistingDoc() && updatedUserDataIsConsistent();
+      allow delete: if (isOwner(userId) || isAdmin()) && isExistingDoc();
+    }
+
+    /**
+     * @description Controls access to a user's private attendance records.
+     * Only the user themselves or a global admin can access this data.
+     * @path /organizations/{organizationId}/users/{userId}/attendance_records/{attendanceRecordId}
+     * @allow (get, list, create) The user accessing their own attendance records.
+     * @deny (create) A user trying to create an attendance record for another user.
+     * @principle Restricts access to a user's own private data tree.
+     */
+    match /organizations/{organizationId}/users/{userId}/attendance_records/{attendanceRecordId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && incomingAttendanceDataIsValid(userId);
+      allow update: if (isOwner(userId) || isAdmin()) && isExistingDoc() && updatedAttendanceDataIsConsistent();
+      allow delete: if (isOwner(userId) || isAdmin()) && isExistingDoc();
+    }
+
+    /**
+     * @description Controls access to pricing plans. This data is public for all to read.
+     * Only administrators can create, update, or delete plan information.
+     * @path /plans/{planId}
+     * @allow (get, list) Any user, including unauthenticated visitors, reading plan data.
+     * @deny (create) An authenticated user attempting to create a new plan.
+     * @principle Provides public read access for marketing data while securing writes.
+     */
+    match /plans/{planId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && isExistingDoc();
+      allow delete: if isAdmin() && isExistingDoc();
+    }
+
+    /**
+     * @description Controls access to user testimonials. This data is public for all to read.
+     * Any authenticated user can create a testimonial, but only admins can modify or delete them.
+     * @path /testimonials/{testimonialId}
+     * @allow (create) An authenticated user submitting a new testimonial.
+     * @deny (update) An authenticated user trying to edit their own testimonial after submission.
+     * @principle Allows public contribution but centralizes moderation control.
+     */
+    match /testimonials/{testimonialId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn();
+      allow update: if isAdmin() && isExistingDoc();
+      allow delete: if isAdmin() && isExistingDoc();
+    }
+
+    /**
+     * @description Controls access to the admin role collection.
+     * Only existing administrators can view or modify the list of admins.
+     * @path /roles_admin/{userId}
+     * @allow (get) An existing admin checking if another user is also an admin.
+     * @deny (list, create, delete) Any non-admin user.
+     * @principle Secures the role management system itself to prevent privilege escalation.
+     */
+    match /roles_admin/{userId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin() && isExistingDoc();
+      allow delete: if isAdmin() && isExistingDoc();
+    }
+  }
+}
