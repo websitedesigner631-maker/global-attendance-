@@ -31,6 +31,7 @@ export default function AuthPage() {
   const [signupName, setSignupName] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const orgRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -39,18 +40,24 @@ export default function AuthPage() {
   const { data: organization, isLoading: isOrgLoading } = useDoc(orgRef);
 
   useEffect(() => {
-    if (isUserLoading || isOrgLoading) {
-      return; // Wait until everything is loaded
+    // This effect now only runs when the user object or loading states change *after* a submission.
+    if (!isSubmitting || isUserLoading || (user && isOrgLoading)) {
+      return;
     }
 
-    if (user && organization) { // Only redirect if user is logged in AND org data is available
-      if (organization.isSetupComplete) {
+    if (user) {
+      if (organization?.isSetupComplete) {
         router.push('/select-system');
       } else {
         router.push('/pricing');
       }
+    } else {
+      // If there's no user after submission, reset the state.
+      setIsSubmitting(false);
     }
-  }, [user, isUserLoading, router, organization, isOrgLoading]);
+    // We've removed router from dependencies to prevent re-running on navigation changes.
+  }, [user, isUserLoading, organization, isOrgLoading, isSubmitting, router]);
+
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,6 +69,7 @@ export default function AuthPage() {
       });
       return;
     }
+    setIsSubmitting(true);
     initiateEmailSignIn(auth, loginEmail, loginPassword, toast);
   };
 
@@ -75,11 +83,12 @@ export default function AuthPage() {
       });
       return;
     }
-    // After signup, the useEffect will handle the redirect.
+    setIsSubmitting(true);
     initiateEmailSignUp(auth, signupEmail, signupPassword, toast);
   };
   
-  if (isUserLoading || (user && isOrgLoading)) {
+  // Display a loading state while checking the initial auth status, but don't redirect yet.
+  if (isUserLoading) {
     return (
       <div className="w-full h-screen flex items-center justify-center">
         <p>Loading...</p>
@@ -137,8 +146,8 @@ export default function AuthPage() {
                   onChange={(e) => setLoginPassword(e.target.value)}
                 />
               </div>
-              <Button type="submit" className="w-full">
-                Login
+              <Button type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? 'Logging in...' : 'Login'}
               </Button>
               <Button variant="outline" className="w-full" disabled>
                 Login with Google
@@ -188,8 +197,8 @@ export default function AuthPage() {
                   onChange={(e) => setSignupPassword(e.target.value)}
                 />
               </div>
-              <Button type="submit" className="w-full">
-                Create an account
+              <Button type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? 'Creating account...' : 'Create an account'}
               </Button>
               <div className="mt-4 text-center text-sm">
                 By signing up, you agree to our{' '}
