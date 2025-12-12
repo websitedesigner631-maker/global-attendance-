@@ -11,37 +11,19 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
 import {
-  LayoutGrid,
-  Calendar,
-  BarChart2,
-  FileOutput,
-  UserCheck,
-  Briefcase,
   Users,
   UserCog,
   Bell,
   Settings,
   Badge,
   LogOut,
-  Download,
-  Building,
-  Home,
 } from 'lucide-react';
 import { Logo } from '@/components/landing/logo';
-import { Button } from '../ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
-import { cn } from '@/lib/utils';
 import { Separator } from '../ui/separator';
 
-const attendanceNav = [
-  { href: '/dashboard/mark-student', label: 'Mark Attendance - St...', icon: UserCheck },
-  { href: '/dashboard/mark-employee', label: 'Mark Attenda...', icon: Briefcase, pro: true },
-];
 
 const managementNav = [
     { href: '/dashboard/manage-students', label: 'Manage Students', icon: UserCog },
@@ -80,11 +62,6 @@ export default function DashboardSidebar() {
         <SidebarHeader>
             <Logo/>
         </SidebarHeader>
-
-        <SidebarGroup>
-            <SidebarGroupLabel>ATTENDANCE</SidebarGroupLabel>
-            {renderNav(attendanceNav)}
-        </SidebarGroup>
         
         <SidebarGroup>
             <SidebarGroupLabel>MANAGEMENT</SidebarGroupLabel>
