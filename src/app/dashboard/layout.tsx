@@ -11,6 +11,7 @@ export default function DashboardLayout({
 }) {
   const router = useRouter();
   const { user, isUserLoading } = useUser();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -24,6 +25,11 @@ export default function DashboardLayout({
         <p>Loading...</p>
       </div>
     );
+  }
+
+  // Don't show the main dashboard layout for the setup flow
+  if (pathname.startsWith('/dashboard/manage-departments') || pathname.startsWith('/dashboard/overview')) {
+    return <>{children}</>;
   }
   
   return (
