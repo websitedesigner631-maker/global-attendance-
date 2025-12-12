@@ -40,9 +40,11 @@ export default function ServicesPage() {
 
   useEffect(() => {
     if (organizationData && organizationData.services) {
-      const purchasedServiceNames = organizationData.services.map(s => s.toLowerCase());
-      const filteredServices = allServices.filter(service => !purchasedServiceNames.includes(service.name.toLowerCase()));
+      const purchasedServiceIds = organizationData.services.map(s => s.toLowerCase());
+      const filteredServices = allServices.filter(service => !purchasedServiceIds.includes(service.id.toLowerCase()));
       setAvailableServices(filteredServices);
+    } else {
+        setAvailableServices(allServices);
     }
   }, [organizationData]);
 
