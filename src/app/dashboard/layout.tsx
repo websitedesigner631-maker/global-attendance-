@@ -15,6 +15,7 @@ export default function DashboardLayout({
   const router = useRouter();
   const { user, isUserLoading } = useUser();
   const isSetupPage = pathname.startsWith('/dashboard/manage-departments');
+  const isOverviewPage = pathname === '/dashboard/overview';
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -32,6 +33,17 @@ export default function DashboardLayout({
 
   if (isSetupPage) {
     return <>{children}</>;
+  }
+
+  if (isOverviewPage) {
+    return (
+        <div className="flex flex-col h-screen">
+          <DashboardHeader />
+          <main className="flex-1 p-4 md:p-8 overflow-y-auto">
+            {children}
+          </main>
+        </div>
+    );
   }
   
   return (
