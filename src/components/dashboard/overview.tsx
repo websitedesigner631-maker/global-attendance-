@@ -1,10 +1,10 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Users, Briefcase, TrendingUp, CalendarDays, UserCheck, UserX } from 'lucide-react';
+import { Users, Briefcase, TrendingUp, CalendarDays, UserCheck, UserX, CheckSquare, MessageSquare, Shield, Ticket, Award } from 'lucide-react';
 import Link from 'next/link';
-import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { useCollection, useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 
 const quickActions = [
     { title: 'Mark Student Attendance', description: 'Record today\'s student attendance.', icon: Users, href: '/dashboard/mark-student' },
@@ -12,10 +12,25 @@ const quickActions = [
     { title: 'View Reports', description: 'Access attendance insights.', icon: TrendingUp, href: '/dashboard/reports' },
 ]
 
+const serviceIcons: { [key: string]: React.ElementType } = {
+  attendance: CheckSquare,
+  feedback: MessageSquare,
+  complain: Shield,
+  'gate-pass': Ticket,
+  alumni: Users,
+  certificate: Award,
+};
+
 export default function Overview() {
     const firestore = useFirestore();
     const { user } = useUser();
     
+    const orgRef = useMemoFirebase(() => {
+        if (!user) return null;
+        return doc(firestore, 'organizations', user.uid);
+    }, [firestore, user]);
+    const { data: organizationData } = useDoc<{ services: string[] }>(orgRef);
+
     const studentsCollection = useMemoFirebase(() => {
         if (!user) return null;
         return collection(firestore, 'organizations', user.uid, 'students');
@@ -62,24 +77,29 @@ export default function Overview() {
       <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 mt-8">
         <Card className="lg:col-span-2">
             <CardHeader>
-                <CardTitle>Recent Activity</CardTitle>
+                <CardTitle>Your Purchased Services</CardTitle>
             </CardHeader>
             <CardContent>
-                <div className="space-y-6">
-                    {recentActivity.length > 0 ? recentActivity.map((activity, index) => {
-                        const Icon = activity.icon;
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {organizationData?.services?.map(service => {
+                         const Icon = serviceIcons[service.toLowerCase().replace(' ', '-')];
+                         const serviceName = service.charAt(0).toUpperCase() + service.slice(1);
+                         const href = `/dashboard/${service.toLowerCase().replace(' ', '-')}`;
                         return (
-                             <div key={index} className="flex items-start gap-4">
-                                <div className={`p-2 rounded-full bg-muted`}>
-                                    <Icon className={`h-6 w-6 ${activity.color}`} />
-                                </div>
-                                <div className="flex-1">
-                                    <p><span className="font-semibold">{activity.name}</span> {activity.action}</p>
-                                    <p className="text-sm text-muted-foreground">{activity.time}</p>
-                                </div>
-                            </div>
+                            <Link href={href} key={service}>
+                                <Card className="hover:bg-muted/50 cursor-pointer h-full">
+                                    <CardHeader className="flex flex-row items-center gap-4">
+                                        {Icon && <div className="p-3 rounded-full bg-primary/10">
+                                            <Icon className="h-6 w-6 text-primary" />
+                                        </div>}
+                                        <div>
+                                            <CardTitle className="text-lg">{serviceName}</CardTitle>
+                                        </div>
+                                    </CardHeader>
+                                </Card>
+                            </Link>
                         )
-                    }) : <p className="text-muted-foreground">No recent activity.</p>}
+                    }) || <p className="text-muted-foreground">You have not purchased any services yet.</p>}
                 </div>
             </CardContent>
         </Card>

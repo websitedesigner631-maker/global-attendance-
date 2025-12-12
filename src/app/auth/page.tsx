@@ -50,7 +50,7 @@ export default function AuthPage() {
         import('firebase/firestore').then(({ getDoc }) => {
           getDoc(userOrgRef).then(orgDoc => {
              if (orgDoc.exists() && orgDoc.data().isSetupComplete) {
-                router.push('/dashboard/manage-departments');
+                router.push('/dashboard');
             } else {
                 router.push('/services');
             }
