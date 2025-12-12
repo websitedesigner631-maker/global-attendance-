@@ -10,7 +10,7 @@ import Link from 'next/link';
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/#features', label: 'Features' },
-  { href: '/pricing', label: 'Pricing' },
+  { href: '/services', label: 'Services' },
   { href: '/#dashboard', label: 'Dashboard' },
   { href: '/#contact', label: 'Contact' },
 ];

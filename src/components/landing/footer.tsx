@@ -4,7 +4,7 @@ import { Logo } from './logo';
 
 const footerLinks = [
   { href: '#home', label: 'Home' },
-  { href: '#pricing', label: 'Pricing' },
+  { href: '/services', label: 'Services' },
   { href: '#dashboard', label: 'Dashboard' },
   { href: '#contact', label: 'Contact' },
 ];

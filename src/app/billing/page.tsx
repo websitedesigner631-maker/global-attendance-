@@ -46,9 +46,12 @@ function BillingForm() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const searchParams = useSearchParams();
-  const plan = searchParams.get('plan') || 'Pro';
-  const price = searchParams.get('price');
-  const cycle = searchParams.get('cycle');
+  
+  const servicesParam = searchParams.get('services') || '';
+  const totalParam = searchParams.get('total');
+
+  const selectedServices = servicesParam ? servicesParam.split(',') : [];
+  const totalPrice = totalParam ? parseFloat(totalParam) : 0;
   
   const qrCodeImage = placeholderData.placeholderImages.find(p => p.id === 'qr-code');
 
@@ -61,7 +64,7 @@ function BillingForm() {
   const handleCompletePurchase = () => {
     if (user) {
       const orgRef = doc(firestore, 'organizations', user.uid);
-      setDocumentNonBlocking(orgRef, { isSetupComplete: true }, { merge: true });
+      setDocumentNonBlocking(orgRef, { isSetupComplete: true, services: selectedServices, planPrice: totalPrice }, { merge: true });
     }
     // Set a flag in localStorage to indicate setup is complete
     localStorage.setItem('setupComplete', 'true');
@@ -82,7 +85,7 @@ function BillingForm() {
         <Logo />
         <h1 className="text-3xl font-bold mt-4">Complete Your Purchase</h1>
         <p className="text-balance text-muted-foreground">
-          You're just one step away from unlocking your chosen plan.
+          You're just one step away from unlocking your chosen services.
         </p>
       </div>
       <Card className="w-full max-w-lg">
@@ -92,21 +95,33 @@ function BillingForm() {
               <CardTitle>Payment Details</CardTitle>
               <CardDescription>Choose your preferred payment method to complete the subscription.</CardDescription>
             </div>
-            <Badge variant="outline" className="text-lg py-2 px-4 whitespace-nowrap">
-              {plan} Plan
-            </Badge>
+            {selectedServices.length > 0 && (
+                <Badge variant="outline" className="text-lg py-2 px-4 whitespace-nowrap">
+                    {selectedServices.length} Service{selectedServices.length > 1 ? 's' : ''}
+                </Badge>
+            )}
           </div>
         </CardHeader>
         <CardContent>
-          {price && cycle && (
+          {totalPrice > 0 && (
             <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 mb-6">
                 <div className="flex justify-between items-center">
                     <p className="font-semibold text-lg">Total Amount</p>
-                    <p className="text-2xl font-bold">${price}</p>
+                    <p className="text-2xl font-bold">${totalPrice.toFixed(2)}</p>
                 </div>
-                <p className="text-sm text-muted-foreground text-right">Billed {cycle}</p>
+                <p className="text-sm text-muted-foreground text-right">Billed monthly</p>
             </div>
           )}
+          
+          {selectedServices.length > 0 && (
+            <div className="mb-6">
+              <h4 className="font-medium mb-2">Selected Services:</h4>
+              <ul className="space-y-1 text-sm text-muted-foreground list-disc list-inside">
+                {selectedServices.map(s => <li key={s}>{s}</li>)}
+              </ul>
+            </div>
+          )}
+
 
           <Tabs defaultValue="card" className="w-full">
             <TabsList className="grid w-full grid-cols-3">
@@ -164,8 +179,8 @@ function BillingForm() {
           </Tabs>
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
-          <Button className="w-full" onClick={handleCompletePurchase}>
-            Pay ${price || '0.00'}
+          <Button className="w-full" onClick={handleCompletePurchase} disabled={totalPrice <= 0}>
+            Pay ${totalPrice.toFixed(2)}
           </Button>
           <p className="text-xs text-muted-foreground text-center">
             By clicking "Pay", you agree to our Terms of Service.
@@ -173,8 +188,8 @@ function BillingForm() {
         </CardFooter>
       </Card>
        <div className="mt-8 text-center text-sm">
-        <Link href="/pricing" className="underline">
-          Back to Pricing
+        <Link href="/services" className="underline">
+          Back to Services
         </Link>
       </div>
     </div>

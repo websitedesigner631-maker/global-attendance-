@@ -24,7 +24,7 @@ export default function Hero() {
                 <Link href="/auth">Get Started</Link>
               </Button>
               <Button variant="outline" size="lg" asChild>
-                <Link href="/pricing">View Plans</Link>
+                <Link href="/services">View Services</Link>
               </Button>
             </div>
           </div>

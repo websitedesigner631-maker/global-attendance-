@@ -12,7 +12,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/landing/logo';
-import { useAuth, useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { useAuth, useFirestore } from '@/firebase';
 import { initiateEmailSignIn, initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -24,7 +24,6 @@ export default function AuthPage() {
   const router = useRouter();
   const auth = useAuth();
   const firestore = useFirestore();
-  const { user, isUserLoading } = useUser();
 
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -33,11 +32,6 @@ export default function AuthPage() {
   const [signupPassword, setSignupPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   
-  const orgRef = useMemoFirebase(() => {
-    if (!user) return null;
-    return doc(firestore, 'organizations', user.uid);
-  },[user, firestore]);
-  const { data: organization, isLoading: isOrgLoading } = useDoc(orgRef);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,10 +52,10 @@ export default function AuthPage() {
              if (orgDoc.exists() && orgDoc.data().isSetupComplete) {
                 router.push('/dashboard/manage-departments');
             } else {
-                router.push('/pricing');
+                router.push('/services');
             }
           }).catch(() => {
-            router.push('/pricing');
+            router.push('/services');
             setIsSubmitting(false);
           });
         });
@@ -86,7 +80,7 @@ export default function AuthPage() {
     setIsSubmitting(true);
     initiateEmailSignUp(auth, firestore, signupEmail, signupPassword, signupName,
         () => { // onSuccess
-            router.push('/pricing');
+            router.push('/services');
         }, 
         () => { // onFailure
             setIsSubmitting(false);
@@ -94,15 +88,6 @@ export default function AuthPage() {
         toast);
   };
   
-  if (isUserLoading) {
-    return (
-      <div className="w-full h-screen flex items-center justify-center">
-        <p>Loading...</p>
-      </div>
-    );
-  }
-
-
   return (
     <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
       <div className="mb-8 text-center">
