@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/landing/logo';
-import { useFirestore, useUser, setDocumentNonBlocking } from '@/firebase';
+import { useFirestore, useUser, setDocumentNonBlocking, useDoc, useMemoFirebase } from '@/firebase';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CreditCard, QrCode } from 'lucide-react';
 import placeholderData from '@/lib/placeholder-images.json';
@@ -51,9 +51,16 @@ function BillingForm() {
   const totalParam = searchParams.get('total');
   const cycleParam = searchParams.get('cycle');
 
-  const selectedServices = servicesParam ? servicesParam.split(',') : [];
+  const newSelectedServices = servicesParam ? servicesParam.split(',') : [];
   const totalPrice = totalParam ? parseFloat(totalParam) : 0;
   const billingCycle = cycleParam || 'monthly';
+  
+  const orgRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, 'organizations', user.uid);
+  }, [firestore, user]);
+
+  const { data: organizationData } = useDoc<{ services?: string[] }>(orgRef);
   
   const qrCodeImage = placeholderData.placeholderImages.find(p => p.id === 'qr-code');
 
@@ -64,14 +71,17 @@ function BillingForm() {
   }, [user, isUserLoading, router]);
 
   const handleCompletePurchase = () => {
-    if (user) {
-      const orgRef = doc(firestore, 'organizations', user.uid);
-      setDocumentNonBlocking(orgRef, { isSetupComplete: true, services: selectedServices, planPrice: totalPrice, billingCycle: billingCycle }, { merge: true });
+    if (user && orgRef) {
+      // Combine old services with new ones
+      const existingServices = organizationData?.services || [];
+      const allServices = [...new Set([...existingServices, ...newSelectedServices])];
+
+      setDocumentNonBlocking(orgRef, { isSetupComplete: true, services: allServices, planPrice: totalPrice, billingCycle: billingCycle }, { merge: true });
     }
-    // Set a flag in localStorage to indicate setup is complete
-    localStorage.setItem('setupComplete', 'true');
     router.push('/congratulations');
   };
+
+  const allServicesForDisplay = [...new Set([...(organizationData?.services || []), ...newSelectedServices])];
 
   if (isUserLoading || !user) {
     return (
@@ -97,9 +107,9 @@ function BillingForm() {
               <CardTitle>Payment Details</CardTitle>
               <CardDescription>Choose your preferred payment method to complete the subscription.</CardDescription>
             </div>
-            {selectedServices.length > 0 && (
+            {allServicesForDisplay.length > 0 && (
                 <Badge variant="outline" className="text-lg py-2 px-4 whitespace-nowrap">
-                    {selectedServices.length} Service{selectedServices.length > 1 ? 's' : ''}
+                    {allServicesForDisplay.length} Service{allServicesForDisplay.length > 1 ? 's' : ''}
                 </Badge>
             )}
           </div>
@@ -115,11 +125,11 @@ function BillingForm() {
             </div>
           )}
           
-          {selectedServices.length > 0 && (
+          {newSelectedServices.length > 0 && (
             <div className="mb-6">
-              <h4 className="font-medium mb-2">Selected Services:</h4>
+              <h4 className="font-medium mb-2">New Services:</h4>
               <ul className="space-y-1 text-sm text-muted-foreground list-disc list-inside">
-                {selectedServices.map(s => <li key={s}>{s}</li>)}
+                {newSelectedServices.map(s => <li key={s}>{s}</li>)}
               </ul>
             </div>
           )}
