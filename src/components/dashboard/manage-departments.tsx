@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -18,7 +18,6 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
-  DialogDescription,
 } from '@/components/ui/dialog';
 import {
   Form,
@@ -31,7 +30,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Trash2, Building, ChevronRight, X, User, Lock } from 'lucide-react';
+import { Plus, Trash2, Building, ChevronRight, X, User } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import Link from 'next/link';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
@@ -76,11 +75,6 @@ const yearSchema = z.object({
   name: z.string().min(1, 'Year name is required'),
 });
 
-const authSchema = z.object({
-  email: z.string().email('Please enter a valid email.'),
-  password: z.string().min(1, 'Password is required.'),
-});
-
 
 export default function ManageDepartments() {
   const { toast } = useToast();
@@ -96,21 +90,13 @@ export default function ManageDepartments() {
   
   const [isAddDeptDialogOpen, setIsAddDeptDialogOpen] = useState(false);
   const [isAddYearDialogOpen, setIsAddYearDialogOpen] = useState(false);
-  const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [selectedDept, setSelectedDept] = useState<Department | null>(null);
-  const [authedDepts, setAuthedDepts] = useState<string[]>([]);
-  const [activeAccordionItem, setActiveAccordionItem] = useState<string | null>(null);
   
   const deptForm = useForm<z.infer<typeof departmentSchema>>({
     resolver: zodResolver(departmentSchema),
     defaultValues: { name: '', hodId: '', email: '', password: '' },
   });
   
-  const authForm = useForm<z.infer<typeof authSchema>>({
-    resolver: zodResolver(authSchema),
-    defaultValues: { email: '', password: '' },
-  });
-
   const yearForm = useForm<z.infer<typeof yearSchema>>({
     resolver: zodResolver(yearSchema),
     defaultValues: { name: '' },
@@ -170,28 +156,6 @@ export default function ManageDepartments() {
         variant: 'destructive'
     });
   };
-  
-  const handleAccordionTriggerClick = (dept: Department) => {
-    if (authedDepts.includes(dept.id)) {
-      setActiveAccordionItem(activeAccordionItem === dept.id ? null : dept.id);
-    } else {
-      setSelectedDept(dept);
-      setIsAuthDialogOpen(true);
-    }
-  };
-
-  const onAuthSubmit = (values: z.infer<typeof authSchema>) => {
-    if (selectedDept && values.email === selectedDept.email && values.password === selectedDept.password) {
-      setAuthedDepts(prev => [...prev, selectedDept.id]);
-      setIsAuthDialogOpen(false);
-      setActiveAccordionItem(selectedDept.id);
-      authForm.reset();
-      toast({ title: 'Access Granted', description: `You can now manage ${selectedDept.name}.` });
-    } else {
-      authForm.setError('root', { message: 'Invalid email or password.' });
-      toast({ variant: 'destructive', title: 'Access Denied', description: 'Invalid email or password.' });
-    }
-  };
 
   return (
     <div className="space-y-6">
@@ -211,26 +175,19 @@ export default function ManageDepartments() {
         <CardContent className="p-4">
           {isLoading && <p>Loading departments...</p>}
           {!isLoading && departments && departments.length > 0 ? (
-            <Accordion type="single" collapsible value={activeAccordionItem || undefined} onValueChange={setActiveAccordionItem} className="w-full">
+            <Accordion type="single" collapsible className="w-full">
               {departments.map((dept) => (
                 <AccordionItem value={dept.id} key={dept.id}>
-                  <AccordionTrigger className="hover:no-underline" onClick={() => handleAccordionTriggerClick(dept)}>
+                  <AccordionTrigger className="hover:no-underline">
                     <div className="flex items-center gap-4 w-full">
                         <Building className="h-5 w-5 text-muted-foreground" />
                         <div className='flex justify-between w-full items-center'>
                            <span className="font-semibold text-lg">{dept.name}</span>
                            <div className="flex items-center gap-4 text-sm text-muted-foreground pr-4">
-                                {authedDepts.includes(dept.id) ? (
-                                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                        <User className="h-4 w-4" />
-                                        <span>HOD: {dept.hod}</span>
-                                    </div>
-                                ) : (
-                                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                        <Lock className="h-4 w-4" />
-                                        <span>Locked</span>
-                                    </div>
-                                )}
+                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                    <User className="h-4 w-4" />
+                                    <span>HOD: {dept.hod}</span>
+                                </div>
                            </div>
                         </div>
                     </div>
@@ -413,64 +370,6 @@ export default function ManageDepartments() {
                   <Button type="button" variant="outline" onClick={() => yearForm.reset()}>Cancel</Button>
                 </DialogClose>
                 <Button type="submit">Add Year</Button>
-              </DialogFooter>
-            </form>
-          </Form>
-        </DialogContent>
-      </Dialog>
-      
-      {/* Department Auth Dialog */}
-      <Dialog open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <Form {...authForm}>
-            <form onSubmit={authForm.handleSubmit(onAuthSubmit)}>
-              <DialogHeader>
-                <DialogTitle>Department Locked</DialogTitle>
-                <DialogDescription>
-                  Enter the credentials for the "{selectedDept?.name}" department to unlock it.
-                </DialogDescription>
-                <DialogClose asChild>
-                    <button className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-                        <X className="h-4 w-4" /><span className="sr-only">Close</span>
-                    </button>
-                </DialogClose>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <FormField
-                  control={authForm.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input type="email" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={authForm.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Password</FormLabel>
-                      <FormControl>
-                        <Input type="password" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                {authForm.formState.errors.root && (
-                    <p className="text-sm font-medium text-destructive">{authForm.formState.errors.root.message}</p>
-                )}
-              </div>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button type="button" variant="outline" onClick={() => authForm.reset()}>Cancel</Button>
-                </DialogClose>
-                <Button type="submit">Unlock</Button>
               </DialogFooter>
             </form>
           </Form>
