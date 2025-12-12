@@ -12,12 +12,12 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/landing/logo';
-import { useAuth, useFirestore } from '@/firebase';
+import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { initiateEmailSignIn, initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { doc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 
 export default function AuthPage() {
   const { toast } = useToast();
@@ -47,8 +47,7 @@ export default function AuthPage() {
     initiateEmailSignIn(auth, loginEmail, loginPassword, 
       (userCredential) => { // onSuccess
         const userOrgRef = doc(firestore, 'organizations', userCredential.user.uid);
-        import('firebase/firestore').then(({ getDoc }) => {
-          getDoc(userOrgRef).then(orgDoc => {
+        getDoc(userOrgRef).then(orgDoc => {
              if (orgDoc.exists() && orgDoc.data().isSetupComplete) {
                 router.push('/dashboard');
             } else {
@@ -56,9 +55,9 @@ export default function AuthPage() {
             }
           }).catch(() => {
             router.push('/services');
+          }).finally(() => {
             setIsSubmitting(false);
           });
-        });
       }, 
       () => { // onFailure
         setIsSubmitting(false);

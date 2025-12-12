@@ -8,6 +8,9 @@ import { useMemo } from 'react';
 import Link from 'next/link';
 
 const getTitle = (pathname: string) => {
+    if (pathname.startsWith('/dashboard/overview')) {
+        return 'Dashboard Overview';
+    }
     if (pathname.startsWith('/dashboard/schedule')) {
         return 'Schedule & Classes';
     }
@@ -36,7 +39,7 @@ const getTitle = (pathname: string) => {
         return 'Settings';
     }
     if (pathname.startsWith('/dashboard')) {
-        return 'Dashboard Overview';
+        return 'My Services';
     }
     return 'Dashboard';
 }

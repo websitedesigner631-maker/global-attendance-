@@ -30,6 +30,7 @@ import {
   LogOut,
   Download,
   Building,
+  Home,
 } from 'lucide-react';
 import { Logo } from '@/components/landing/logo';
 import { Button } from '../ui/button';
@@ -38,7 +39,8 @@ import { cn } from '@/lib/utils';
 import { Separator } from '../ui/separator';
 
 const mainNav = [
-  { href: '/dashboard', label: 'Overview', icon: LayoutGrid },
+  { href: '/dashboard', label: 'My Services', icon: Home },
+  { href: '/dashboard/overview', label: 'Overview', icon: LayoutGrid },
   { href: '/dashboard/schedule', label: 'Schedule & Classes', icon: Calendar },
   { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart2 },
   { href: '/dashboard/reports', label: 'Reports', icon: FileOutput },
