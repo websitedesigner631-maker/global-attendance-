@@ -4,8 +4,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import Link from 'next/link';
 import { useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
-import { CheckSquare, MessageSquare, Shield, Ticket, Users, Award, Plus } from 'lucide-react';
+import { CheckSquare, MessageSquare, Shield, Ticket, Users, Award, Plus, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useRouter } from 'next/navigation';
 
 const serviceIcons: { [key: string]: React.ElementType } = {
   attendance: CheckSquare,
@@ -19,6 +20,7 @@ const serviceIcons: { [key: string]: React.ElementType } = {
 export default function DashboardPage() {
   const firestore = useFirestore();
   const { user } = useUser();
+  const router = useRouter();
 
   const orgRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -29,11 +31,17 @@ export default function DashboardPage() {
   return (
      <div className="space-y-4">
         <div className="flex justify-between items-center">
-          <div>
-            <h2 className="text-xl font-semibold">Your Services</h2>
-            <p className="text-muted-foreground">
-              Select a service to get started
-            </p>
+          <div className="flex items-center gap-4">
+            <Button variant="outline" size="icon" onClick={() => router.back()}>
+                <ArrowLeft className="h-4 w-4" />
+                <span className="sr-only">Back</span>
+            </Button>
+            <div>
+                <h2 className="text-xl font-semibold">Your Services</h2>
+                <p className="text-muted-foreground">
+                Select a service to get started
+                </p>
+            </div>
           </div>
            <Button asChild>
               <Link href="/services">
