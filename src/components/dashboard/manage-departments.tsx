@@ -35,8 +35,8 @@ import { Plus, Trash2, Building, ChevronRight, X, User, Lock } from 'lucide-reac
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import Link from 'next/link';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
-import { addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { collection, doc } from 'firebase/firestore';
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { collection, doc, arrayUnion } from 'firebase/firestore';
 
 
 const teachers = [
@@ -138,10 +138,19 @@ export default function ManageDepartments() {
 
   const onAddYearSubmit = (values: z.infer<typeof yearSchema>) => {
     if (!selectedDept || !user) return;
-    // This is a bit tricky as it requires updating a nested array in a document.
-    // For simplicity, we'll skip the Firestore implementation of adding a year for now.
-    // A real implementation would use `updateDoc` with `arrayUnion`.
-    toast({ title: 'Year Added (Local Only)', description: `${values.name} has been added to the department locally.` });
+    
+    const newYear: Year = {
+        id: new Date().getTime().toString(),
+        name: values.name,
+        classes: []
+    }
+    
+    const deptDocRef = doc(firestore, 'organizations', user.uid, 'departments', selectedDept.id);
+    updateDocumentNonBlocking(deptDocRef, {
+        years: arrayUnion(newYear)
+    });
+
+    toast({ title: 'Year Added', description: `${values.name} has been added to the department.` });
     setIsAddYearDialogOpen(false);
     yearForm.reset();
   };
@@ -171,7 +180,7 @@ export default function ManageDepartments() {
     }
   };
 
-  const onAuthSubmit = (values: z.infer<typeof authSchema>) => {
+  const onAuthSubmit = (values: z.infer<typeof authSchema>>) => {
     if (selectedDept && values.email === selectedDept.email && values.password === selectedDept.password) {
       setAuthedDepts(prev => [...prev, selectedDept.id]);
       setIsAuthDialogOpen(false);
@@ -247,7 +256,7 @@ export default function ManageDepartments() {
                                         <CardHeader className="p-4 flex flex-row items-center justify-between">
                                             <div>
                                                 <CardTitle className="text-base">{year.name}</CardTitle>
-                                                <CardDescription>{year.classes.length} classes</CardDescription>
+                                                <CardDescription>{year.classes ? year.classes.length : 0} classes</CardDescription>
                                             </div>
                                              <Button variant="ghost" size="icon">
                                                 <ChevronRight className="h-4 w-4" />
