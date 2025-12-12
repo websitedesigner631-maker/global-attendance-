@@ -38,14 +38,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { cn } from '@/lib/utils';
 import { Separator } from '../ui/separator';
 
-const mainNav = [
-  { href: '/dashboard/overview', label: 'Overview', icon: LayoutGrid },
-  { href: '/dashboard/schedule', label: 'Schedule & Classes', icon: Calendar },
-  { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart2 },
-  { href: '/dashboard/reports', label: 'Reports', icon: FileOutput },
-  { href: '/dashboard/export', label: 'Export Data', icon: Download },
-];
-
 const attendanceNav = [
   { href: '/dashboard/mark-student', label: 'Mark Attendance - St...', icon: UserCheck },
   { href: '/dashboard/mark-employee', label: 'Mark Attenda...', icon: Briefcase, pro: true },
@@ -88,11 +80,6 @@ export default function DashboardSidebar() {
         <SidebarHeader>
             <Logo/>
         </SidebarHeader>
-
-        <SidebarGroup>
-            <SidebarGroupLabel>MAIN</SidebarGroupLabel>
-            {renderNav(mainNav)}
-        </SidebarGroup>
 
         <SidebarGroup>
             <SidebarGroupLabel>ATTENDANCE</SidebarGroupLabel>
