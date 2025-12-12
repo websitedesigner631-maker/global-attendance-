@@ -1,10 +1,11 @@
 'use client';
 
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import Link from 'next/link';
 import { useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
-import { CheckSquare, MessageSquare, Shield, Ticket, Users, Award } from 'lucide-react';
+import { CheckSquare, MessageSquare, Shield, Ticket, Users, Award, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const serviceIcons: { [key: string]: React.ElementType } = {
   attendance: CheckSquare,
@@ -27,11 +28,19 @@ export default function DashboardPage() {
 
   return (
      <div className="space-y-4">
-        <div>
-          <h2 className="text-xl font-semibold">Your Services</h2>
-          <p className="text-muted-foreground">
-            Select a service to get started
-          </p>
+        <div className="flex justify-between items-center">
+          <div>
+            <h2 className="text-xl font-semibold">Your Services</h2>
+            <p className="text-muted-foreground">
+              Select a service to get started
+            </p>
+          </div>
+           <Button asChild>
+              <Link href="/services">
+                <Plus className="mr-2 h-4 w-4" />
+                Add Services
+              </Link>
+            </Button>
         </div>
        <Card>
             <CardContent className="p-6">
