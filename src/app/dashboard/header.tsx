@@ -39,7 +39,7 @@ const getTitle = (pathname: string) => {
         return 'Settings';
     }
     if (pathname.startsWith('/dashboard')) {
-        return 'My Services';
+        return 'Dashboard Overview';
     }
     return 'Dashboard';
 }
