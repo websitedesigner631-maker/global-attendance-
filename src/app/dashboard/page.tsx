@@ -2,9 +2,10 @@
 
 import { Card, CardContent } from '@/components/ui/card';
 import Link from 'next/link';
-import { useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { useDoc, useFirestore, useUser, useMemoFirebase, useAuth } from '@/firebase';
 import { doc } from 'firebase/firestore';
-import { CheckSquare, MessageSquare, Shield, Ticket, Users, Award, Plus, ArrowLeft } from 'lucide-react';
+import { signOut } from 'firebase/auth';
+import { CheckSquare, MessageSquare, Shield, Ticket, Users, Award, Plus, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 
@@ -19,6 +20,7 @@ const serviceIcons: { [key: string]: React.ElementType } = {
 
 export default function DashboardPage() {
   const firestore = useFirestore();
+  const auth = useAuth();
   const { user } = useUser();
   const router = useRouter();
 
@@ -28,16 +30,16 @@ export default function DashboardPage() {
   }, [firestore, user]);
   const { data: organizationData, isLoading } = useDoc<{ services: string[] }>(orgRef);
 
+  const handleLogout = () => {
+    signOut(auth).then(() => {
+      router.push('/');
+    });
+  };
+
   return (
      <div className="space-y-4">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-4">
-            <Button variant="outline" size="icon" asChild>
-                <Link href="/">
-                    <ArrowLeft className="h-4 w-4" />
-                    <span className="sr-only">Back</span>
-                </Link>
-            </Button>
             <div>
                 <h2 className="text-xl font-semibold">Your Services</h2>
                 <p className="text-muted-foreground">
@@ -45,12 +47,18 @@ export default function DashboardPage() {
                 </p>
             </div>
           </div>
-           <Button asChild>
-              <Link href="/services">
-                <Plus className="mr-2 h-4 w-4" />
-                Add Services
-              </Link>
+          <div className="flex items-center gap-2">
+            <Button asChild>
+                <Link href="/services">
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Services
+                </Link>
             </Button>
+            <Button variant="outline" onClick={handleLogout}>
+              <LogOut className="mr-2 h-4 w-4" />
+              Logout
+            </Button>
+          </div>
         </div>
        <Card>
             <CardContent className="p-6">
