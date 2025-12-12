@@ -49,9 +49,11 @@ function BillingForm() {
   
   const servicesParam = searchParams.get('services') || '';
   const totalParam = searchParams.get('total');
+  const cycleParam = searchParams.get('cycle');
 
   const selectedServices = servicesParam ? servicesParam.split(',') : [];
   const totalPrice = totalParam ? parseFloat(totalParam) : 0;
+  const billingCycle = cycleParam || 'monthly';
   
   const qrCodeImage = placeholderData.placeholderImages.find(p => p.id === 'qr-code');
 
@@ -64,7 +66,7 @@ function BillingForm() {
   const handleCompletePurchase = () => {
     if (user) {
       const orgRef = doc(firestore, 'organizations', user.uid);
-      setDocumentNonBlocking(orgRef, { isSetupComplete: true, services: selectedServices, planPrice: totalPrice }, { merge: true });
+      setDocumentNonBlocking(orgRef, { isSetupComplete: true, services: selectedServices, planPrice: totalPrice, billingCycle: billingCycle }, { merge: true });
     }
     // Set a flag in localStorage to indicate setup is complete
     localStorage.setItem('setupComplete', 'true');
@@ -109,7 +111,7 @@ function BillingForm() {
                     <p className="font-semibold text-lg">Total Amount</p>
                     <p className="text-2xl font-bold">${totalPrice.toFixed(2)}</p>
                 </div>
-                <p className="text-sm text-muted-foreground text-right">Billed monthly</p>
+                <p className="text-sm text-muted-foreground text-right">Billed {billingCycle}</p>
             </div>
           )}
           
