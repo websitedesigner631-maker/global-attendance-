@@ -48,9 +48,15 @@ export default function DashboardPage() {
                  {organizationData?.services && organizationData.services.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                         {organizationData.services.map(service => {
-                            const Icon = serviceIcons[service.toLowerCase().replace(' ', '-')];
+                            const serviceId = service.toLowerCase().replace(/ /g, '-');
+                            const Icon = serviceIcons[serviceId];
                             const serviceName = service.charAt(0).toUpperCase() + service.slice(1);
-                            const href = `/dashboard/${service.toLowerCase().replace(/ /g, '-')}`;
+                            
+                            let href = `/dashboard/${serviceId}`;
+                            if (serviceId === 'attendance') {
+                                href = '/dashboard/manage-departments';
+                            }
+
                             return (
                                 <Link href={href} key={service}>
                                     <Card className="hover:bg-muted/50 cursor-pointer transition-all hover:shadow-sm">
