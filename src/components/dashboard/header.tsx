@@ -1,13 +1,15 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { X, ArrowLeft } from 'lucide-react';
 import { useMemo } from 'react';
 import Link from 'next/link';
 
 const getTitle = (pathname: string) => {
+    if (pathname.startsWith('/dashboard/overview')) {
+        return 'Dashboard Overview';
+    }
     if (pathname.startsWith('/dashboard/schedule')) {
         return 'Schedule & Classes';
     }
@@ -29,8 +31,11 @@ const getTitle = (pathname: string) => {
     if (pathname.startsWith('/dashboard/manage-teachers')) {
         return 'Manage Teachers';
     }
-    if (pathname.startsWith('/dashboard/manage-departments')) {
-        return 'Manage Departments';
+    if (pathname.startsWith('/dashboard/notifications')) {
+        return 'Notifications';
+    }
+    if (pathname.startsWith('/dashboard/settings')) {
+        return 'Settings';
     }
     if (pathname.startsWith('/dashboard')) {
         return 'Dashboard Overview';
@@ -47,9 +52,8 @@ export default function DashboardHeader() {
   return (
     <header className="flex h-16 items-center justify-between border-b bg-background px-4 md:px-6">
       <div className="flex items-center gap-4">
-        <SidebarTrigger className="md:hidden" />
         {!isDashboardHome && (
-          <Button variant="outline" size="icon" onClick={() => router.back()} className='hidden md:flex'>
+          <Button variant="outline" size="icon" onClick={() => router.back()}>
             <ArrowLeft className="h-4 w-4" />
             <span className="sr-only">Back</span>
           </Button>
