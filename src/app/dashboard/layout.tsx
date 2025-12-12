@@ -1,6 +1,5 @@
 'use client';
 import { usePathname, useRouter } from 'next/navigation';
-import DashboardHeader from '@/components/dashboard/header';
 import { useUser } from '@/firebase';
 import { useEffect } from 'react';
 
@@ -26,15 +25,9 @@ export default function DashboardLayout({
       </div>
     );
   }
-
-  // Don't show the main dashboard layout for the setup flow
-  if (pathname.startsWith('/dashboard/manage-departments') || pathname.startsWith('/dashboard/overview')) {
-    return <>{children}</>;
-  }
   
   return (
     <div className="flex flex-col h-screen">
-      <DashboardHeader />
       <main className="flex-1 p-4 md:p-8 overflow-y-auto">
         {children}
       </main>
