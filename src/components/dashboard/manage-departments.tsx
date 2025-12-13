@@ -31,7 +31,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Trash2, Building, ChevronRight, X, User, Edit } from 'lucide-react';
+import { Plus, Trash2, Building, ChevronRight, X, User, Edit, UserCog } from 'lucide-react';
 import Link from 'next/link';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { addDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -166,9 +166,16 @@ export default function ManageDepartments() {
             Organize your institution by departments, years, and classes.
           </p>
         </div>
-        <Button onClick={() => setIsAddDeptDialogOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" /> Add Department
-        </Button>
+        <div className="flex items-center gap-2">
+            <Button variant="outline" asChild>
+                <Link href="/dashboard/manage-teachers">
+                    <UserCog className="mr-2 h-4 w-4" /> Manage Teachers
+                </Link>
+            </Button>
+            <Button onClick={() => setIsAddDeptDialogOpen(true)}>
+            <Plus className="mr-2 h-4 w-4" /> Add Department
+            </Button>
+        </div>
       </div>
 
       <Card>
