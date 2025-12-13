@@ -49,7 +49,7 @@ export default function AuthPage() {
         const userOrgRef = doc(firestore, 'organizations', userCredential.user.uid);
         getDoc(userOrgRef).then(orgDoc => {
              if (orgDoc.exists() && orgDoc.data().isSetupComplete) {
-                router.push('/dashboard');
+                router.push('/dashboard/overview');
             } else {
                 router.push('/services');
             }
