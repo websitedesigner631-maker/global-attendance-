@@ -8,7 +8,9 @@ import {
   Filter,
   FileText,
   Download,
+  ArrowLeft,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 type DateRange = 'Last 1 Day' | 'Last 2 Days' | 'Last 3 Days' | 'All History';
 type DataType = 'Students Only';
@@ -35,6 +37,7 @@ const recentExports: {
 }[] = [];
 
 export default function ExportData() {
+  const router = useRouter();
   const [dateRange, setDateRange] = useState<DateRange>('Last 1 Day');
   const [dataType, setDataType] = useState<DataType>('Students Only');
   const [exportFormat, setExportFormat] = useState<ExportFormat>('CSV');
@@ -78,12 +81,18 @@ export default function ExportData() {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
+       <div className="flex flex-col md:flex-row justify-between md:items-start gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">Export Data</h1>
-          <p className="text-muted-foreground">
+            <div className="mb-4">
+                <Button variant="outline" onClick={() => router.back()}>
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Back
+                </Button>
+            </div>
+            <h1 className="text-2xl font-semibold">Export Data</h1>
+            <p className="text-muted-foreground">
             Download attendance records for analysis
-          </p>
+            </p>
         </div>
       </div>
       
