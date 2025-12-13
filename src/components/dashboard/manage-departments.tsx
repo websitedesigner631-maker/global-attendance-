@@ -18,6 +18,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import {
   Form,
@@ -30,10 +31,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Trash2, Building, ChevronRight, X, User } from 'lucide-react';
+import { Plus, Trash2, Building, ChevronRight, X, User, Edit } from 'lucide-react';
 import Link from 'next/link';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
-import { addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { collection, doc } from 'firebase/firestore';
 
 
@@ -61,7 +62,7 @@ const departmentSchema = z.object({
   name: z.string().min(1, 'Department name is required'),
   hodId: z.string().min(1, 'Head of Department is required'),
   email: z.string().email('A valid email is required'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: z.string().min(6, 'Password must be at least 6 characters').optional().or(z.literal('')),
 });
 
 
@@ -78,6 +79,8 @@ export default function ManageDepartments() {
   const { data: departments, isLoading } = useCollection<Department>(departmentsCollectionRef);
   
   const [isAddDeptDialogOpen, setIsAddDeptDialogOpen] = useState(false);
+  const [isEditDeptDialogOpen, setIsEditDeptDialogOpen] = useState(false);
+  const [selectedDept, setSelectedDept] = useState<Department | null>(null);
   
   const deptForm = useForm<z.infer<typeof departmentSchema>>({
     resolver: zodResolver(departmentSchema),
@@ -104,6 +107,45 @@ export default function ManageDepartments() {
     deptForm.reset();
   };
   
+  const onEditDeptSubmit = (values: z.infer<typeof departmentSchema>) => {
+    if (!user || !selectedDept) return;
+    const teacher = teachers.find(t => t.id === values.hodId);
+    if (!teacher) {
+        toast({ variant: "destructive", title: "Invalid Teacher" });
+        return;
+    }
+    
+    const deptDocRef = doc(firestore, 'organizations', user.uid, 'departments', selectedDept.id);
+    const updatedData: Partial<z.infer<typeof departmentSchema>> & { hod: string } = {
+        name: values.name,
+        hod: teacher.name,
+        email: values.email,
+    };
+    if (values.password) {
+        updatedData.password = values.password;
+    }
+
+    setDocumentNonBlocking(deptDocRef, updatedData, { merge: true });
+    toast({
+        title: 'Department Updated',
+        description: `${values.name}'s details have been updated.`,
+    });
+    setIsEditDeptDialogOpen(false);
+    setSelectedDept(null);
+  }
+
+  const handleEditClick = (dept: Department) => {
+    setSelectedDept(dept);
+    const teacher = teachers.find(t => t.name === dept.hod);
+    deptForm.reset({
+        name: dept.name,
+        hodId: teacher ? teacher.id : '',
+        email: dept.email,
+        password: '',
+    });
+    setIsEditDeptDialogOpen(true);
+  }
+
   const handleDeleteDepartment = (deptId: string) => {
     if(!user) return;
     const docRef = doc(firestore, 'organizations', user.uid, 'departments', deptId);
@@ -139,9 +181,14 @@ export default function ManageDepartments() {
                     <CardHeader>
                         <div className="flex justify-between items-start">
                             <CardTitle className="text-lg">{dept.name}</CardTitle>
-                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive -mt-2 -mr-2" onClick={() => handleDeleteDepartment(dept.id)}>
-                                <Trash2 className="h-4 w-4" />
-                            </Button>
+                            <div className="flex -mt-2 -mr-2">
+                                <Button variant="ghost" size="icon" onClick={() => handleEditClick(dept)}>
+                                    <Edit className="h-4 w-4" />
+                                </Button>
+                                <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteDepartment(dept.id)}>
+                                    <Trash2 className="h-4 w-4" />
+                                </Button>
+                            </div>
                         </div>
                          <CardDescription className="flex items-center text-sm">
                             <User className="mr-2 h-4 w-4" />
@@ -258,6 +305,97 @@ export default function ManageDepartments() {
                   <Button type="button" variant="outline" onClick={() => deptForm.reset()}>Cancel</Button>
                 </DialogClose>
                 <Button type="submit">Add Department</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+      
+       {/* Edit Department Dialog */}
+      <Dialog open={isEditDeptDialogOpen} onOpenChange={setIsEditDeptDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <Form {...deptForm}>
+            <form onSubmit={deptForm.handleSubmit(onEditDeptSubmit)}>
+              <DialogHeader>
+                <DialogTitle>Edit Department</DialogTitle>
+                <DialogDescription>
+                    Update the details for {selectedDept?.name}.
+                </DialogDescription>
+                <DialogClose asChild>
+                    <button className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                        <X className="h-4 w-4" />
+                        <span className="sr-only">Close</span>
+                    </button>
+                </DialogClose>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <FormField
+                  control={deptForm.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Department Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={deptForm.control}
+                  name="hodId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Head of Department (HOD)</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a teacher" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {teachers.map(teacher => (
+                            <SelectItem key={teacher.id} value={teacher.id}>{teacher.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={deptForm.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input type="email" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={deptForm.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>New Password (optional)</FormLabel>
+                      <FormControl>
+                        <Input type="password" {...field} placeholder="Leave blank to keep current password"/>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button type="button" variant="outline">Cancel</Button>
+                </DialogClose>
+                <Button type="submit">Save Changes</Button>
               </DialogFooter>
             </form>
           </Form>
