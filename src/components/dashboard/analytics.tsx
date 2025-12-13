@@ -23,7 +23,6 @@ import {
   ArrowUp,
   ArrowDown,
   ArrowLeft,
-  FileText
 } from 'lucide-react';
 import {
   LineChart,
@@ -197,12 +196,6 @@ export default function Analytics() {
             <Button variant="outline" onClick={() => router.back()}>
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back
-            </Button>
-            <Button variant="outline" asChild>
-                <Link href="/dashboard/reports">
-                    <FileText className="mr-2 h-4 w-4" />
-                    Reports
-                </Link>
             </Button>
           </div>
           <h1 className="text-2xl font-semibold">Analytics Dashboard</h1>
