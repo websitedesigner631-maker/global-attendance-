@@ -94,10 +94,15 @@ export default function ExportData() {
       const startDate = dateRange === 'All History' ? new Date(0) : subDays(endDate, days - 1);
       
       const attendanceCollectionGroup = collectionGroup(firestore, 'records');
+      
+      // Correctly form the start and end paths for the query
+      const startPath = `organizations/${user.uid}/studentAttendance/`;
+      const endPath = `organizations/${user.uid}/studentAttendance/\uf8ff`;
+
       const q = query(
         attendanceCollectionGroup,
-        where('__name__', '>=', `organizations/${user.uid}/studentAttendance/`),
-        where('__name__', '<=', `organizations/${user.uid}/studentAttendance/\uf8ff`)
+        where('__name__', '>=', startPath),
+        where('__name__', '<', endPath)
       );
 
       const querySnapshot = await getDocs(q);
