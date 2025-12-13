@@ -182,6 +182,11 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
                     <BarChart3 className="mr-2 h-4 w-4" /> Analytics
                 </Link>
             </Button>
+             <Button variant="outline" asChild>
+                <Link href="/dashboard/reports">
+                    <FileText className="mr-2 h-4 w-4" /> Reports
+                </Link>
+            </Button>
             <Button variant="outline" onClick={handleGenerateSummary}><FileText className="mr-2 h-4 w-4" /> Gen. Summary</Button>
             <Button variant="outline" onClick={handleIdentifyIssues}><BrainCircuit className="mr-2 h-4 w-4" /> ID Issues</Button>
             <Button onClick={() => setIsAddStudentDialogOpen(true)}>
