@@ -28,7 +28,7 @@ export default function DashboardLayout({
 
   return (
     <div className="flex flex-col h-screen">
-      <main className="flex-1 p-4 md:p-8 overflow-y-auto bg-muted/40">
+      <main className="flex-1 overflow-y-auto">
         {children}
       </main>
     </div>
