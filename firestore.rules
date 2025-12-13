@@ -195,6 +195,10 @@ service cloud.firestore {
         allow read, write: if isSignedIn();
     }
 
+    match /organizations/{organizationId}/subjects/{subjectId} {
+        allow read, write: if isSignedIn();
+    }
+
     /**
      * @description Controls access to pricing plans. This data is public for all to read.
      * Only administrators can create, update, or delete plan information.

@@ -109,8 +109,10 @@ export default function ManageYears({ departmentId }: { departmentId: string }) 
           </CardDescription>
         </div>
         <div className="flex items-center gap-2">
-            <Button variant="outline">
-                <Book className="mr-2 h-4 w-4" /> Manage Subjects
+            <Button variant="outline" asChild>
+                <Link href={`/dashboard/manage-subjects?departmentId=${departmentId}`}>
+                    <Book className="mr-2 h-4 w-4" /> Manage Subjects
+                </Link>
             </Button>
             <Button onClick={() => setIsAddYearDialogOpen(true)}>
               <Plus className="mr-2 h-4 w-4" /> Add Year

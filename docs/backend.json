@@ -290,6 +290,16 @@
         "status": { "type": "string", "enum": ["Present", "Absent", "Late", "Unmarked"], "description": "Attendance status for a given day." }
       },
       "required": ["status"]
+    },
+    "Subject": {
+        "title": "Subject",
+        "type": "object",
+        "description": "Represents a subject that can be taught.",
+        "properties": {
+            "id": { "type": "string", "description": "Unique identifier for the Subject." },
+            "name": { "type": "string", "description": "Name of the subject." }
+        },
+        "required": ["id", "name"]
     }
   },
   "auth": {
@@ -450,6 +460,16 @@
               "description": "The unique identifier for the user."
             }
           ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/subjects/{subjectId}",
+        "definition": {
+          "entityName": "Subject",
+          "schema": {
+            "$ref": "#/entities/Subject"
+          },
+          "description": "Stores subjects for an organization."
         }
       }
     ],

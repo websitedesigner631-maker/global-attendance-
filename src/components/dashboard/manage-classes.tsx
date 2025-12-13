@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -52,24 +52,17 @@ type Teacher = {
   name: string;
 };
 
+type Subject = {
+    id: string;
+    name: string;
+}
+
 const classSchema = z.object({
   name: z.string().min(1, 'Section name is required'),
   teacherId: z.string().min(1, "Teacher's name is required"),
-  subject: z.string().min(1, 'Subject is required'),
+  subjectId: z.string().min(1, 'Subject is required'),
   password: z.string().min(6, 'Password must be at least 6 characters').optional().or(z.literal('')),
 });
-
-const subjects = [
-    { id: 'math', name: 'Mathematics' },
-    { id: 'science', name: 'Science' },
-    { id: 'english', name: 'English' },
-    { id: 'history', name: 'History' },
-    { id: 'geography', name: 'Geography' },
-    { id: 'art', name: 'Art' },
-    { id: 'music', name: 'Music' },
-    { id: 'pe', name: 'Physical Education' },
-];
-
 
 export default function ManageClasses({
   departmentId,
@@ -95,33 +88,42 @@ export default function ManageClasses({
     if (!user) return null;
     return collection(firestore, 'organizations', user.uid, 'teachers');
   }, [firestore, user]);
+  
+  const subjectsCollectionRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, 'organizations', user.uid, 'subjects');
+  }, [firestore, user]);
 
   const { data: classes, isLoading } = useCollection<Class>(classesCollectionRef);
   const { data: teachers, isLoading: isLoadingTeachers } = useCollection<Teacher>(teachersCollectionRef);
+  const { data: subjects, isLoading: isLoadingSubjects } = useCollection<Subject>(subjectsCollectionRef);
+
 
   const classForm = useForm<z.infer<typeof classSchema>>({
     resolver: zodResolver(classSchema),
     defaultValues: {
       name: '',
       teacherId: '',
-      subject: '',
+      subjectId: '',
       password: '',
     },
   });
 
   const onAddClassSubmit = (values: z.infer<typeof classSchema>) => {
-    if (!classesCollectionRef || !teachers) return;
+    if (!classesCollectionRef || !teachers || !subjects) return;
     const teacher = teachers.find(t => t.id === values.teacherId);
-    if (!teacher) {
-        toast({ variant: 'destructive', title: 'Invalid Teacher' });
+    const subject = subjects.find(s => s.id === values.subjectId);
+    
+    if (!teacher || !subject) {
+        toast({ variant: 'destructive', title: 'Invalid Teacher or Subject' });
         return;
     }
     
     addDocumentNonBlocking(classesCollectionRef, {
         name: values.name,
         teacherName: teacher.name,
-        teacherEmail: 'teacher@example.com', // Placeholder, as we are not storing email per teacher
-        subject: values.subject,
+        teacherEmail: 'teacher@example.com',
+        subject: subject.name,
         password: values.password
     });
     setIsAddClassDialogOpen(false);
@@ -133,10 +135,12 @@ export default function ManageClasses({
   };
   
   const onEditClassSubmit = (values: z.infer<typeof classSchema>) => {
-    if (!user || !selectedClass || !teachers) return;
+    if (!user || !selectedClass || !teachers || !subjects) return;
     const teacher = teachers.find(t => t.id === values.teacherId);
-    if (!teacher) {
-        toast({ variant: 'destructive', title: 'Invalid Teacher' });
+    const subject = subjects.find(s => s.id === values.subjectId);
+    
+    if (!teacher || !subject) {
+        toast({ variant: 'destructive', title: 'Invalid Teacher or Subject' });
         return;
     }
     const classDocRef = doc(firestore, 'organizations', user.uid, 'departments', departmentId, 'years', yearId, 'classes', selectedClass.id);
@@ -144,7 +148,7 @@ export default function ManageClasses({
     const updatedData: Partial<Class> = {
       name: values.name,
       teacherName: teacher.name,
-      subject: values.subject,
+      subject: subject.name,
     };
 
     if (values.password) {
@@ -163,11 +167,12 @@ export default function ManageClasses({
   const handleEditClick = (cls: Class) => {
     setSelectedClass(cls);
     const teacher = teachers?.find(t => t.name === cls.teacherName);
+    const subject = subjects?.find(s => s.name === cls.subject);
     classForm.reset({
         name: cls.name,
         teacherId: teacher ? teacher.id : '',
-        subject: cls.subject,
-        password: cls.password || '',
+        subjectId: subject ? subject.id : '',
+        password: '',
     });
     setIsEditClassDialogOpen(true);
   }
@@ -201,7 +206,7 @@ export default function ManageClasses({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="All">All Subjects</SelectItem>
-                {subjects.map(subject => (
+                {subjects?.map(subject => (
                   <SelectItem key={subject.id} value={subject.name}>{subject.name}</SelectItem>
                 ))}
               </SelectContent>
@@ -325,19 +330,19 @@ export default function ManageClasses({
                 />
                  <FormField
                   control={classForm.control}
-                  name="subject"
+                  name="subjectId"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Subject</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a subject" />
+                            <SelectValue placeholder={isLoadingSubjects ? "Loading..." : "Select a subject"} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {subjects.map(subject => (
-                            <SelectItem key={subject.id} value={subject.name}>{subject.name}</SelectItem>
+                          {subjects?.map(subject => (
+                            <SelectItem key={subject.id} value={subject.id}>{subject.name}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -431,19 +436,19 @@ export default function ManageClasses({
                 />
                 <FormField
                   control={classForm.control}
-                  name="subject"
+                  name="subjectId"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Subject</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a subject" />
+                            <SelectValue placeholder={isLoadingSubjects ? "Loading..." : "Select a subject"} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                           {subjects.map(subject => (
-                            <SelectItem key={subject.id} value={subject.name}>{subject.name}</SelectItem>
+                           {subjects?.map(subject => (
+                            <SelectItem key={subject.id} value={subject.id}>{subject.name}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
