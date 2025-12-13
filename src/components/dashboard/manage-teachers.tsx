@@ -27,7 +27,6 @@ import {
   DialogFooter,
   DialogClose,
 } from '@/components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
@@ -39,21 +38,10 @@ import Link from 'next/link';
 type Teacher = {
     id: string;
     name: string;
-    email: string;
-    phone: string;
-    subjects: string[];
-    classes: string[];
-    role: string;
-    status: string;
 };
 
 const teacherSchema = z.object({
     name: z.string().min(1, 'Full Name is required'),
-    email: z.string().email('Invalid email address'),
-    phone: z.string().optional(),
-    role: z.enum(['Teacher', 'Admin', 'Viewer']),
-    subjects: z.string(),
-    classes: z.string(),
 });
 
 export default function ManageTeachers() {
@@ -75,8 +63,8 @@ export default function ManageTeachers() {
 
   const stats = {
       total: teachersData?.length || 0,
-      active: teachersData?.filter(t => t.status === 'Active').length || 0,
-      admins: teachersData?.filter(t => t.role === 'Admin').length || 0,
+      active: teachersData?.length || 0, // Simplified
+      admins: 0, // Simplified
       filtered: teachersData?.length || 0, // Will change with search
   }
 
@@ -91,22 +79,12 @@ export default function ManageTeachers() {
     resolver: zodResolver(teacherSchema),
     defaultValues: {
         name: '',
-        email: '',
-        phone: '',
-        role: 'Teacher',
-        subjects: '',
-        classes: '',
     },
   });
 
   const handleAddClick = () => {
     form.reset({
         name: '',
-        email: '',
-        phone: '',
-        role: 'Teacher',
-        subjects: '',
-        classes: '',
     });
     setIsAddDialogOpen(true);
   };
@@ -115,11 +93,6 @@ export default function ManageTeachers() {
     setSelectedTeacher(teacher);
     form.reset({
         name: teacher.name,
-        email: teacher.email,
-        phone: teacher.phone,
-        role: teacher.role as 'Teacher' | 'Admin' | 'Viewer',
-        subjects: teacher.subjects.join(', '),
-        classes: teacher.classes.join(', '),
     });
     setIsEditDialogOpen(true);
   };
@@ -141,11 +114,6 @@ export default function ManageTeachers() {
     const docRef = doc(firestore, 'organizations', user.uid, 'teachers', selectedTeacher.id);
     const updatedData = {
         name: values.name,
-        email: values.email,
-        phone: values.phone || '',
-        role: values.role,
-        subjects: values.subjects.split(',').map(s => s.trim()).filter(Boolean),
-        classes: values.classes.split(',').map(c => c.trim()).filter(Boolean),
     }
     setDocumentNonBlocking(docRef, updatedData, { merge: true });
 
@@ -161,12 +129,6 @@ export default function ManageTeachers() {
 
     const newTeacher = {
         name: values.name,
-        email: values.email,
-        phone: values.phone || '',
-        role: values.role,
-        subjects: values.subjects.split(',').map(s => s.trim()).filter(Boolean),
-        classes: values.classes.split(',').map(c => c.trim()).filter(Boolean),
-        status: 'Active',
     };
     addDocumentNonBlocking(teachersCollectionRef, newTeacher);
     setIsAddDialogOpen(false);
@@ -220,7 +182,7 @@ export default function ManageTeachers() {
             <div className="mb-4">
                 <div className="relative w-full">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Search teachers by name, email, or subject..." className="pl-10" />
+                    <Input placeholder="Search teachers by name..." className="pl-10" />
                 </div>
             </div>
             <div className="overflow-x-auto">
@@ -228,34 +190,15 @@ export default function ManageTeachers() {
                 <TableHeader>
                     <TableRow>
                         <TableHead>TEACHER</TableHead>
-                        <TableHead>SUBJECTS</TableHead>
-                        <TableHead>CLASSES</TableHead>
-                        <TableHead>ROLE</TableHead>
-                        <TableHead>STATUS</TableHead>
                         <TableHead className="text-right">ACTIONS</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {isLoading && <TableRow><TableCell colSpan={6} className="text-center">Loading...</TableCell></TableRow>}
+                    {isLoading && <TableRow><TableCell colSpan={2} className="text-center">Loading...</TableCell></TableRow>}
                     {!isLoading && teachersData && teachersData.length > 0 ? teachersData.map((teacher) => (
                     <TableRow key={teacher.id}>
                         <TableCell>
                             <div className="font-medium">{teacher.name}</div>
-                            <div className="text-xs text-muted-foreground">{teacher.email}</div>
-                        </TableCell>
-                        <TableCell>
-                            <div className="flex flex-wrap gap-1">
-                                {teacher.subjects.map(subject => <Badge key={subject} variant="secondary">{subject}</Badge>)}
-                            </div>
-                        </TableCell>
-                        <TableCell>{teacher.classes.join(', ')}</TableCell>
-                        <TableCell>
-                            <Badge variant={teacher.role === 'Admin' ? 'default' : 'outline'} className={teacher.role === 'Admin' ? 'bg-primary/20 text-primary border-primary/20' : ''}>{teacher.role}</Badge>
-                        </TableCell>
-                        <TableCell>
-                            <Badge variant={teacher.status === 'Active' ? 'default' : 'destructive'} className={teacher.status === 'Active' ? 'bg-green-500/20 text-green-700 border-green-500/20 dark:bg-green-500/20 dark:text-green-300' : 'bg-yellow-500/20 text-yellow-700 border-yellow-500/20 dark:bg-yellow-500/20 dark:text-yellow-300'}>
-                                {teacher.status}
-                            </Badge>
                         </TableCell>
                         <TableCell className="text-right">
                             <Button variant="ghost" size="icon" onClick={() => handleEditClick(teacher)}>
@@ -271,7 +214,7 @@ export default function ManageTeachers() {
                     </TableRow>
                     )) : (
                         <TableRow>
-                            <TableCell colSpan={6} className="text-center text-muted-foreground">
+                            <TableCell colSpan={2} className="text-center text-muted-foreground">
                                 No teachers found.
                             </TableCell>
                         </TableRow>
@@ -284,7 +227,7 @@ export default function ManageTeachers() {
 
       {/* Edit Teacher Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="sm:max-w-[425px] md:max-w-lg">
+        <DialogContent className="sm:max-w-[425px]">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onEditSubmit)}>
               <DialogHeader>
@@ -297,96 +240,18 @@ export default function ManageTeachers() {
                 </DialogClose>
               </DialogHeader>
               <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Full Name *</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email *</FormLabel>
-                        <FormControl>
-                          <Input type="email" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Phone</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="role"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Role *</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Select a role" />
-                                </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                                <SelectItem value="Teacher">Teacher</SelectItem>
-                                <SelectItem value="Admin">Admin</SelectItem>
-                                <SelectItem value="Viewer">Viewer</SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
                 <FormField
-                    control={form.control}
-                    name="subjects"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Subjects (comma-separated)</FormLabel>
-                            <FormControl>
-                                <Input {...field} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="classes"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Classes (comma-separated)</FormLabel>
-                            <FormControl>
-                                <Input {...field} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Full Name *</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
               </div>
               <DialogFooter>
@@ -404,7 +269,7 @@ export default function ManageTeachers() {
       
       {/* Add Teacher Dialog */}
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-        <DialogContent className="sm:max-w-[425px] md:max-w-lg">
+        <DialogContent className="sm:max-w-[425px]">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onAddSubmit)}>
               <DialogHeader>
@@ -417,96 +282,18 @@ export default function ManageTeachers() {
                 </DialogClose>
               </DialogHeader>
               <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Full Name *</FormLabel>
-                        <FormControl>
-                          <Input {...field} placeholder="John Doe" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email *</FormLabel>
-                        <FormControl>
-                          <Input type="email" {...field} placeholder="john.doe@example.com"/>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Phone</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="role"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Role *</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Select a role" />
-                                </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                                <SelectItem value="Teacher">Teacher</SelectItem>
-                                <SelectItem value="Admin">Admin</SelectItem>
-                                <SelectItem value="Viewer">Viewer</SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
                 <FormField
-                    control={form.control}
-                    name="subjects"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Subjects (comma-separated)</FormLabel>
-                            <FormControl>
-                                <Input {...field} placeholder="e.g. Math, Science" />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="classes"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Classes (comma-separated)</FormLabel>
-                            <FormControl>
-                                <Input {...field} placeholder="e.g. 10-A, 11-B" />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Full Name *</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="John Doe" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
               </div>
               <DialogFooter>
@@ -524,5 +311,3 @@ export default function ManageTeachers() {
     </div>
   );
 }
-
-    
