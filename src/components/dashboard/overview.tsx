@@ -1,11 +1,13 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckSquare, MessageSquare, Shield, Ticket, Users, Award, ShoppingBag, Plus } from 'lucide-react';
+import { CheckSquare, MessageSquare, Shield, Ticket, Users, Award, ShoppingBag, Plus, LogOut } from 'lucide-react';
 import Link from 'next/link';
-import { useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { useDoc, useFirestore, useUser, useMemoFirebase, useAuth } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Button } from '../ui/button';
+import { signOut } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
 
 const serviceIcons: { [key: string]: React.ElementType } = {
   attendance: CheckSquare,
@@ -19,12 +21,20 @@ const serviceIcons: { [key: string]: React.ElementType } = {
 export default function Overview() {
     const firestore = useFirestore();
     const { user } = useUser();
+    const auth = useAuth();
+    const router = useRouter();
     
     const orgRef = useMemoFirebase(() => {
         if (!user) return null;
         return doc(firestore, 'organizations', user.uid);
     }, [firestore, user]);
     const { data: organizationData, isLoading } = useDoc<{ services: string[] }>(orgRef);
+
+    const handleLogout = () => {
+        signOut(auth).then(() => {
+        router.push('/');
+        });
+    };
 
 
   return (
@@ -35,11 +45,16 @@ export default function Overview() {
                     <CardTitle>Your Purchased Services</CardTitle>
                     <CardDescription>Click on a service to manage it or add a new one.</CardDescription>
                 </div>
-                <Button asChild>
-                    <Link href="/dashboard/services">
-                        <Plus className="mr-2 h-4 w-4"/> Add Service
-                    </Link>
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button asChild>
+                        <Link href="/dashboard/services">
+                            <Plus className="mr-2 h-4 w-4"/> Add Service
+                        </Link>
+                    </Button>
+                     <Button variant="outline" onClick={handleLogout}>
+                        <LogOut className="mr-2 h-4 w-4" /> Logout
+                    </Button>
+                </div>
             </div>
         </CardHeader>
         <CardContent>
