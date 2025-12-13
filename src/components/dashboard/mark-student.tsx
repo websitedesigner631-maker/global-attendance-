@@ -90,7 +90,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
         setDocumentNonBlocking(docRef, { status: newStatus }, { merge: true });
     }
 
-    const onAddStudentSubmit = (values: z.infer<typeof studentSchema>>) => {
+    const onAddStudentSubmit = (values: z.infer<typeof studentSchema>) => {
       if (!studentsAttendanceCollectionRef) return;
       
       addDocumentNonBlocking(studentsAttendanceCollectionRef, {
