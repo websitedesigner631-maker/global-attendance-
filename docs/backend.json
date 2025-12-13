@@ -65,7 +65,8 @@
         },
         "role": {
           "type": "string",
-          "description": "User's role within the application (e.g., Admin, Teacher)."
+          "description": "User's role within the application (e.g., Admin, Teacher, Student).",
+          "enum": ["Admin", "Teacher", "Student"]
         },
         "organizationId": {
           "type": "string",
@@ -311,7 +312,7 @@
         "definition": {
           "entityName": "Department",
           "schema": {
-            "$ref": "#/backend/entities/Department"
+            "$ref": "#/entities/Department"
           },
           "description": "Stores departments within an organization.",
           "params": [

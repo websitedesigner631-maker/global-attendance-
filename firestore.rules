@@ -127,28 +127,29 @@ service cloud.firestore {
      * @principle Restricts top-level data access to members of the tenant or global admins.
      */
     match /organizations/{organizationId} {
-      allow get: if isOwner(organizationId) || isAdmin();
+      allow get: if isMemberOfOrg(organizationId) || isAdmin();
       allow list: if false;
       allow create: if isOwner(organizationId);
       allow update: if isOwner(organizationId) || isAdmin();
       allow delete: if isOwner(organizationId) || isAdmin();
 
       /**
-       * @description Controls access to departments within an organization.
-       * Only the organization owner (the user who created it) or an admin can manage departments.
+       * @description Controls access to departments and their nested data.
+       * Any member of the organization can read or write to these collections.
+       * This allows teachers and other staff to manage classes and student attendance.
        * @path /organizations/{organizationId}/departments/{departmentId}
        */
       match /departments/{departmentId} {
-        allow read, write: if isOwner(organizationId) || isAdmin();
+        allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
         
         match /years/{yearId} {
-            allow read, write: if isOwner(organizationId) || isAdmin();
+            allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
 
             match /classes/{classId} {
-              allow read, write: if isOwner(organizationId) || isAdmin();
+              allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
 
               match /students/{studentId} {
-                allow read, write: if isOwner(organizationId) || isAdmin();
+                allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
               }
             }
         }

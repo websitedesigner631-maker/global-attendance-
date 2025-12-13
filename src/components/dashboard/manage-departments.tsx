@@ -31,11 +31,10 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Trash2, Building, ChevronRight, X, User } from 'lucide-react';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import Link from 'next/link';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
-import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { collection, doc, arrayUnion } from 'firebase/firestore';
+import { addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { collection, doc } from 'firebase/firestore';
 
 
 const teachers = [
@@ -44,15 +43,9 @@ const teachers = [
     { id: '3', name: 'Ms. Clara Oswald' },
 ];
 
-type Class = { 
-  id: string; 
-  name: string;
-};
-
 type Year = {
   id: string;
   name: string;
-  classes: Class[];
 };
 
 type Department = {
@@ -61,7 +54,7 @@ type Department = {
   hod: string; 
   email: string;
   password?: string;
-  years: Year[];
+  years?: Year[];
 };
 
 const departmentSchema = z.object({
@@ -69,10 +62,6 @@ const departmentSchema = z.object({
   hodId: z.string().min(1, 'Head of Department is required'),
   email: z.string().email('A valid email is required'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
-});
-
-const yearSchema = z.object({
-  name: z.string().min(1, 'Year name is required'),
 });
 
 
@@ -89,17 +78,10 @@ export default function ManageDepartments() {
   const { data: departments, isLoading } = useCollection<Department>(departmentsCollectionRef);
   
   const [isAddDeptDialogOpen, setIsAddDeptDialogOpen] = useState(false);
-  const [isAddYearDialogOpen, setIsAddYearDialogOpen] = useState(false);
-  const [selectedDept, setSelectedDept] = useState<Department | null>(null);
   
   const deptForm = useForm<z.infer<typeof departmentSchema>>({
     resolver: zodResolver(departmentSchema),
     defaultValues: { name: '', hodId: '', email: '', password: '' },
-  });
-  
-  const yearForm = useForm<z.infer<typeof yearSchema>>({
-    resolver: zodResolver(yearSchema),
-    defaultValues: { name: '' },
   });
 
   const onAddDeptSubmit = (values: z.infer<typeof departmentSchema>) => {
@@ -120,30 +102,6 @@ export default function ManageDepartments() {
     setIsAddDeptDialogOpen(false);
     toast({ title: 'Department Added', description: `${values.name} has been added.` });
     deptForm.reset();
-  };
-
-  const onAddYearSubmit = (values: z.infer<typeof yearSchema>) => {
-    if (!selectedDept || !user) return;
-    
-    const newYear: Year = {
-        id: new Date().getTime().toString(),
-        name: values.name,
-        classes: []
-    }
-    
-    const deptDocRef = doc(firestore, 'organizations', user.uid, 'departments', selectedDept.id);
-    updateDocumentNonBlocking(deptDocRef, {
-        years: arrayUnion(newYear)
-    });
-
-    toast({ title: 'Year Added', description: `${values.name} has been added to the department.` });
-    setIsAddYearDialogOpen(false);
-    yearForm.reset();
-  };
-  
-  const handleAddYearClick = (department: Department) => {
-    setSelectedDept(department);
-    setIsAddYearDialogOpen(true);
   };
   
   const handleDeleteDepartment = (deptId: string) => {
@@ -175,65 +133,34 @@ export default function ManageDepartments() {
         <CardContent className="p-4">
           {isLoading && <p>Loading departments...</p>}
           {!isLoading && departments && departments.length > 0 ? (
-            <Accordion type="single" collapsible className="w-full">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {departments.map((dept) => (
-                <AccordionItem value={dept.id} key={dept.id}>
-                  <AccordionTrigger className="hover:no-underline">
-                    <div className="flex items-center gap-4 w-full">
-                        <Building className="h-5 w-5 text-muted-foreground" />
-                        <div className='flex justify-between w-full items-center'>
-                           <span className="font-semibold text-lg">{dept.name}</span>
-                           <div className="flex items-center gap-4 text-sm text-muted-foreground pr-4">
-                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                    <User className="h-4 w-4" />
-                                    <span>HOD: {dept.hod}</span>
-                                </div>
-                           </div>
+                <Card key={dept.id}>
+                    <CardHeader>
+                        <div className="flex justify-between items-start">
+                            <CardTitle className="text-lg">{dept.name}</CardTitle>
+                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive -mt-2 -mr-2" onClick={() => handleDeleteDepartment(dept.id)}>
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
                         </div>
+                         <CardDescription className="flex items-center text-sm">
+                            <User className="mr-2 h-4 w-4" />
+                            HOD: {dept.hod}
+                        </CardDescription>
+                    </CardHeader>
+                  <CardContent className="flex items-center justify-between">
+                     <div className='flex items-center text-muted-foreground text-sm'>
+                        <span>{dept.years ? dept.years.length : 0} Year(s)</span>
                     </div>
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <div className="pl-8 pr-4">
-                        <div className="flex justify-between items-center mb-4">
-                            <p className="text-muted-foreground">This department has {dept.years.length} year(s).</p>
-                            <div>
-                                <Button variant="outline" size="sm" className="mr-2" onClick={() => handleAddYearClick(dept)}>
-                                    <Plus className="mr-2 h-4 w-4" /> Add Year
-                                </Button>
-                                <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteDepartment(dept.id)}>
-                                    <Trash2 className="h-4 w-4" />
-                                </Button>
-                            </div>
-                        </div>
-                        {dept.years.length > 0 ? (
-                           <div className="space-y-2">
-                                {dept.years.map(year => (
-                                    <Card key={year.id} className="hover:bg-muted/50">
-                                      <Link href={`/dashboard/manage-departments/${dept.id}/${year.id}`} className="block">
-                                        <CardHeader className="p-4 flex flex-row items-center justify-between">
-                                            <div>
-                                                <CardTitle className="text-base">{year.name}</CardTitle>
-                                                <CardDescription>{year.classes ? year.classes.length : 0} classes</CardDescription>
-                                            </div>
-                                             <Button variant="ghost" size="icon">
-                                                <ChevronRight className="h-4 w-4" />
-                                            </Button>
-                                        </CardHeader>
-                                      </Link>
-                                    </Card>
-                                ))}
-                           </div>
-                        ) : (
-                            <div className="text-center text-muted-foreground py-8 border-2 border-dashed rounded-lg">
-                                <p>No years added yet.</p>
-                                <Button variant="link" onClick={() => handleAddYearClick(dept)}>Add a Year</Button>
-                            </div>
-                        )}
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
+                     <Button variant="outline" size="sm" asChild>
+                        <Link href={`/dashboard/manage-departments/${dept.id}`}>
+                            Manage Years <ChevronRight className="ml-2 h-4 w-4" />
+                        </Link>
+                    </Button>
+                  </CardContent>
+                </Card>
               ))}
-            </Accordion>
+            </div>
           ) : (
              <div className="text-center py-16 bg-background rounded-lg">
               <Building className="mx-auto h-12 w-12 text-muted-foreground" />
@@ -331,45 +258,6 @@ export default function ManageDepartments() {
                   <Button type="button" variant="outline" onClick={() => deptForm.reset()}>Cancel</Button>
                 </DialogClose>
                 <Button type="submit">Add Department</Button>
-              </DialogFooter>
-            </form>
-          </Form>
-        </DialogContent>
-      </Dialog>
-      
-      {/* Add Year Dialog */}
-      <Dialog open={isAddYearDialogOpen} onOpenChange={setIsAddYearDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <Form {...yearForm}>
-            <form onSubmit={yearForm.handleSubmit(onAddYearSubmit)}>
-              <DialogHeader>
-                <DialogTitle>Add New Year</DialogTitle>
-                <DialogClose asChild>
-                    <button className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-                        <X className="h-4 w-4" /><span className="sr-only">Close</span>
-                    </button>
-                </DialogClose>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <FormField
-                  control={yearForm.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Year Name</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="e.g. First Year, Second Year" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button type="button" variant="outline" onClick={() => yearForm.reset()}>Cancel</Button>
-                </DialogClose>
-                <Button type="submit">Add Year</Button>
               </DialogFooter>
             </form>
           </Form>
