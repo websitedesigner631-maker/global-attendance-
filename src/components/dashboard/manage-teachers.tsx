@@ -26,6 +26,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
@@ -39,11 +40,13 @@ type Teacher = {
     id: string;
     name: string;
     email: string;
+    password?: string;
 };
 
 const teacherSchema = z.object({
     name: z.string().min(1, 'Full Name is required'),
     email: z.string().email('A valid email is required'),
+    password: z.string().min(6, 'Password must be at least 6 characters').optional().or(z.literal('')),
 });
 
 export default function ManageTeachers() {
@@ -82,6 +85,7 @@ export default function ManageTeachers() {
     defaultValues: {
         name: '',
         email: '',
+        password: '',
     },
   });
 
@@ -89,6 +93,7 @@ export default function ManageTeachers() {
     form.reset({
         name: '',
         email: '',
+        password: '',
     });
     setIsAddDialogOpen(true);
   };
@@ -98,6 +103,7 @@ export default function ManageTeachers() {
     form.reset({
         name: teacher.name,
         email: teacher.email,
+        password: '',
     });
     setIsEditDialogOpen(true);
   };
@@ -117,10 +123,14 @@ export default function ManageTeachers() {
     if(!selectedTeacher || !user) return;
 
     const docRef = doc(firestore, 'organizations', user.uid, 'teachers', selectedTeacher.id);
-    const updatedData = {
+    const updatedData: Partial<Teacher> = {
         name: values.name,
         email: values.email,
+    };
+    if (values.password) {
+        updatedData.password = values.password;
     }
+
     setDocumentNonBlocking(docRef, updatedData, { merge: true });
 
     setIsEditDialogOpen(false);
@@ -132,10 +142,15 @@ export default function ManageTeachers() {
 
   const onAddSubmit = (values: z.infer<typeof teacherSchema>) => {
     if (!teachersCollectionRef) return;
+    if (!values.password) {
+        form.setError("password", { type: "manual", message: "Password is required" });
+        return;
+    }
 
     const newTeacher = {
         name: values.name,
         email: values.email,
+        password: values.password,
     };
     addDocumentNonBlocking(teachersCollectionRef, newTeacher);
     setIsAddDialogOpen(false);
@@ -240,6 +255,9 @@ export default function ManageTeachers() {
             <form onSubmit={form.handleSubmit(onEditSubmit)}>
               <DialogHeader>
                 <DialogTitle>Edit Teacher</DialogTitle>
+                <DialogDescription>
+                    Update the details for {selectedTeacher?.name}.
+                </DialogDescription>
                 <DialogClose asChild>
                     <button className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
                         <X className="h-4 w-4" />
@@ -269,6 +287,19 @@ export default function ManageTeachers() {
                       <FormLabel>Email *</FormLabel>
                       <FormControl>
                         <Input type="email" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>New Password (optional)</FormLabel>
+                      <FormControl>
+                        <Input type="password" {...field} placeholder="Leave blank to keep current" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -329,6 +360,19 @@ export default function ManageTeachers() {
                     </FormItem>
                   )}
                 />
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Password *</FormLabel>
+                      <FormControl>
+                        <Input type="password" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
               <DialogFooter>
                 <DialogClose asChild>
@@ -345,3 +389,5 @@ export default function ManageTeachers() {
     </div>
   );
 }
+
+    

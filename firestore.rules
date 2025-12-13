@@ -139,11 +139,11 @@ service cloud.firestore {
         }
       }
       
-      match /studentAttendance/{attendanceDocId} {
+      match /studentAttendance/{docId} {
         allow read, write: if isMemberOfOrg(organizationId);
-        match /records/{studentId} {
+          match /records/{recordId} {
             allow read, write: if isMemberOfOrg(organizationId);
-        }
+          }
       }
 
       match /employees/{employeeId} {
@@ -192,7 +192,7 @@ service cloud.firestore {
     }
     
     match /organizations/{organizationId}/teachers/{teacherId} {
-        allow read, write: if isSignedIn();
+        allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
     }
 
     match /organizations/{organizationId}/subjects/{subjectId} {
@@ -248,3 +248,5 @@ service cloud.firestore {
     }
   }
 }
+
+    
