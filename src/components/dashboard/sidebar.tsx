@@ -25,6 +25,7 @@ import {
   Settings,
   LogOut,
   Home,
+  ShoppingBag,
 } from 'lucide-react';
 import { Logo } from '@/components/landing/logo';
 import { Separator } from '../ui/separator';
@@ -35,7 +36,8 @@ import { Button } from '../ui/button';
 import { useState } from 'react';
 
 const mainNav = [
-  { href: '/dashboard/overview', label: 'Overview', icon: LayoutGrid },
+  { href: '/dashboard/manage-departments', label: 'Overview', icon: LayoutGrid },
+  { href: '/services', label: 'Services', icon: ShoppingBag },
   { href: '/dashboard/schedule', label: 'Schedule & Classes', icon: Calendar },
   { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
   { href: '/dashboard/reports', label: 'Reports', icon: FileText },
