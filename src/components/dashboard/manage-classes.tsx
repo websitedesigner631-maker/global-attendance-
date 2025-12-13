@@ -51,7 +51,7 @@ const classSchema = z.object({
   teacherName: z.string().min(1, "Teacher's name is required"),
   teacherEmail: z.string().email("Invalid email for teacher"),
   subject: z.string().min(1, 'Subject is required'),
-  password: z.string().min(6, 'Password must be at least 6 characters').optional(),
+  password: z.string().min(6, 'Password must be at least 6 characters').optional().or(z.literal('')),
 });
 
 const subjects = [
@@ -101,8 +101,7 @@ export default function ManageClasses({
 
   const onAddClassSubmit = (values: z.infer<typeof classSchema>) => {
     if (!classesCollectionRef) return;
-    const { password, ...newClass } = values;
-    addDocumentNonBlocking(classesCollectionRef, newClass);
+    addDocumentNonBlocking(classesCollectionRef, values);
     setIsAddClassDialogOpen(false);
     toast({
       title: 'Section Added',
@@ -113,8 +112,19 @@ export default function ManageClasses({
   
   const onEditClassSubmit = (values: z.infer<typeof classSchema>) => {
     if (!user || !selectedClass) return;
-    const { password, ...updatedData } = values;
     const classDocRef = doc(firestore, 'organizations', user.uid, 'departments', departmentId, 'years', yearId, 'classes', selectedClass.id);
+    
+    const updatedData: Partial<z.infer<typeof classSchema>> = {
+      name: values.name,
+      teacherName: values.teacherName,
+      teacherEmail: values.teacherEmail,
+      subject: values.subject,
+    };
+
+    if (values.password) {
+      updatedData.password = values.password;
+    }
+
     setDocumentNonBlocking(classDocRef, updatedData, { merge: true });
     toast({
         title: 'Section Updated',
@@ -130,7 +140,8 @@ export default function ManageClasses({
         name: cls.name,
         teacherName: cls.teacherName,
         teacherEmail: cls.teacherEmail,
-        subject: cls.subject
+        subject: cls.subject,
+        password: '',
     });
     setIsEditClassDialogOpen(true);
   }
@@ -422,6 +433,19 @@ export default function ManageClasses({
                     </FormItem>
                   )}
                 />
+                <FormField
+                  control={classForm.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>New Password (optional)</FormLabel>
+                      <FormControl>
+                        <Input type="password" {...field} placeholder="Leave blank to keep unchanged" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
               <DialogFooter>
                 <DialogClose asChild>
@@ -438,3 +462,5 @@ export default function ManageClasses({
     </div>
   );
 }
+
+    
