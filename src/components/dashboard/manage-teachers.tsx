@@ -18,7 +18,7 @@ import {
     TableCell,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Search, Plus, Edit, Trash2, Users, UserCheck, Shield, Sigma, Key, X } from 'lucide-react';
+import { Search, Plus, Edit, Trash2, Users, UserCheck, Shield, Sigma, Key, X, ArrowLeft } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -33,6 +33,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { addDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { collection, doc } from 'firebase/firestore';
+import Link from 'next/link';
 
 
 type Teacher = {
@@ -179,9 +180,9 @@ export default function ManageTeachers() {
     <div className="space-y-6">
        <div className="mb-4">
         <Button variant="outline" asChild>
-          <Link href="/dashboard">
+          <Link href="/dashboard/manage-departments">
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Services
+            Back to Departments
           </Link>
         </Button>
       </div>
