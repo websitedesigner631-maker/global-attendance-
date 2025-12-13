@@ -32,6 +32,7 @@ import { useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { Button } from '../ui/button';
+import { useState } from 'react';
 
 const mainNav = [
   { href: 'overview', label: 'Overview', icon: LayoutGrid },
