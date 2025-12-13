@@ -3,10 +3,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import {
-  Card,
-  CardContent,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -25,7 +22,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Search, Filter, Check, X, Plus } from 'lucide-react';
+import { Search, Filter, Check, X, Plus, BrainCircuit, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
@@ -37,6 +34,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import {
   Form,
@@ -47,6 +45,9 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
+import { identifyAttendanceIssues, AttendanceIssueIdentifierOutput } from '@/ai/flows/attendance-issue-identifier';
+import { generateAttendanceSummary, GenerateAttendanceSummaryOutput } from '@/ai/flows/generate-attendance-summary';
+
 
 type Status = 'Present' | 'Absent' | 'Late' | 'Unmarked';
 type StudentAttendance = { id: string; rollNo: string; name: string; class: string; status: Status };
@@ -62,6 +63,11 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
     const { user } = useUser();
     const [filter, setFilter] = useState('All');
     const [isAddStudentDialogOpen, setIsAddStudentDialogOpen] = useState(false);
+    const [isSummaryDialogOpen, setIsSummaryDialogOpen] = useState(false);
+    const [isIssuesDialogOpen, setIsIssuesDialogOpen] = useState(false);
+    const [summary, setSummary] = useState<GenerateAttendanceSummaryOutput | null>(null);
+    const [issues, setIssues] = useState<AttendanceIssueIdentifierOutput | null>(null);
+    const [isAiLoading, setIsAiLoading] = useState(false);
 
     const studentsAttendanceCollectionRef = useMemoFirebase(() => {
         if (!user) return null;
@@ -84,7 +90,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
         setDocumentNonBlocking(docRef, { status: newStatus }, { merge: true });
     }
 
-    const onAddStudentSubmit = (values: z.infer<typeof studentSchema>) => {
+    const onAddStudentSubmit = (values: z.infer<typeof studentSchema>>) => {
       if (!studentsAttendanceCollectionRef) return;
       
       addDocumentNonBlocking(studentsAttendanceCollectionRef, {
@@ -101,6 +107,46 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
       form.reset();
       setIsAddStudentDialogOpen(false);
     };
+
+    const handleGenerateSummary = async () => {
+        if (!students || students.length === 0) {
+            toast({ variant: 'destructive', title: 'No data to summarize' });
+            return;
+        }
+        setIsAiLoading(true);
+        setIsSummaryDialogOpen(true);
+        try {
+            const summaryResult = await generateAttendanceSummary({
+                attendanceData: JSON.stringify(students),
+                className: className,
+                teacherName: 'The Teacher'
+            });
+            setSummary(summaryResult);
+        } catch (e) {
+            toast({ variant: 'destructive', title: 'Error generating summary' });
+            setIsSummaryDialogOpen(false);
+        } finally {
+            setIsAiLoading(false);
+        }
+    }
+    
+    const handleIdentifyIssues = async () => {
+        if (!students || students.length === 0) {
+            toast({ variant: 'destructive', title: 'No data for analysis' });
+            return;
+        }
+        setIsAiLoading(true);
+        setIsIssuesDialogOpen(true);
+        try {
+            const issuesResult = await identifyAttendanceIssues({ attendanceData: JSON.stringify(students) });
+            setIssues(issuesResult);
+        } catch (e) {
+            toast({ variant: 'destructive', title: 'Error identifying issues' });
+            setIsIssuesDialogOpen(false);
+        } finally {
+            setIsAiLoading(false);
+        }
+    }
 
     const getStats = () => {
         const total = students?.length || 0;
@@ -129,10 +175,14 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
         <div>
           <p className="text-muted-foreground">Mark and manage attendance records for {decodeURIComponent(className)}</p>
         </div>
-        <Button onClick={() => setIsAddStudentDialogOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Student
-        </Button>
+        <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={handleGenerateSummary}><FileText className="mr-2 h-4 w-4" /> Gen. Summary</Button>
+            <Button variant="outline" onClick={handleIdentifyIssues}><BrainCircuit className="mr-2 h-4 w-4" /> ID Issues</Button>
+            <Button onClick={() => setIsAddStudentDialogOpen(true)}>
+            <Plus className="mr-2 h-4 w-4" />
+            Add Student
+            </Button>
+        </div>
       </div>
       
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -284,6 +334,63 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
           </Form>
         </DialogContent>
       </Dialog>
+
+      {/* Summary Dialog */}
+        <Dialog open={isSummaryDialogOpen} onOpenChange={setIsSummaryDialogOpen}>
+            <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+                <DialogTitle>Attendance Summary</DialogTitle>
+                 <DialogDescription>
+                    AI-generated summary for {className}.
+                </DialogDescription>
+            </DialogHeader>
+            <div className="py-4">
+                {isAiLoading && <p>Generating summary...</p>}
+                {summary && <p className="text-sm text-muted-foreground">{summary.summary}</p>}
+            </div>
+            <DialogFooter>
+                <Button variant="outline" onClick={() => setIsSummaryDialogOpen(false)}>Close</Button>
+            </DialogFooter>
+            </DialogContent>
+        </Dialog>
+
+        {/* Issues Dialog */}
+        <Dialog open={isIssuesDialogOpen} onOpenChange={setIsIssuesDialogOpen}>
+            <DialogContent className="sm:max-w-lg">
+                <DialogHeader>
+                    <DialogTitle>Attendance Issues Identified</DialogTitle>
+                     <DialogDescription>
+                        The following potential issues were found by the AI analysis.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="py-4 max-h-[60vh] overflow-y-auto">
+                    {isAiLoading && <p>Identifying issues...</p>}
+                    {issues && issues.studentsWithIssues.length > 0 ? (
+                        <div className="space-y-4">
+                            {issues.studentsWithIssues.map(issue => {
+                                const student = students?.find(s => s.id === issue.studentId);
+                                return (
+                                    <Card key={issue.studentId}>
+                                        <CardHeader>
+                                            <CardTitle className="text-base">{student?.name || issue.studentId}</CardTitle>
+                                            <CardDescription>{issue.issue}</CardDescription>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <p className="text-sm text-muted-foreground">{issue.details}</p>
+                                        </CardContent>
+                                    </Card>
+                                )
+                            })}
+                        </div>
+                    ) : (
+                        !isAiLoading && <p>No significant issues found.</p>
+                    )}
+                </div>
+                 <DialogFooter>
+                    <Button variant="outline" onClick={() => setIsIssuesDialogOpen(false)}>Close</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     </div>
   );
 }
