@@ -2,6 +2,10 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { useEffect } from 'react';
+import DashboardSidebar from '@/components/dashboard/sidebar';
+import DashboardHeader from './header';
+import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
+
 
 export default function DashboardLayout({
   children,
@@ -26,11 +30,29 @@ export default function DashboardLayout({
     );
   }
   
+  if(pathname === '/dashboard') {
+    return (
+       <div className="flex flex-col h-screen">
+          <main className="flex-1 p-4 md:p-8 overflow-y-auto">
+            {children}
+          </main>
+        </div>
+    )
+  }
+
   return (
-    <div className="flex flex-col h-screen">
-      <main className="flex-1 p-4 md:p-8 overflow-y-auto">
-        {children}
-      </main>
-    </div>
+    <SidebarProvider>
+        <Sidebar>
+            <DashboardSidebar />
+        </Sidebar>
+        <SidebarInset>
+            <div className="flex flex-col h-screen">
+                <DashboardHeader />
+                <main className="flex-1 p-4 md:p-8 overflow-y-auto bg-muted/40">
+                    {children}
+                </main>
+            </div>
+        </SidebarInset>
+    </SidebarProvider>
   );
 }
