@@ -1,7 +1,7 @@
 'use client';
 
-import ManageDepartments from '@/components/dashboard/manage-departments';
+import Overview from '@/components/dashboard/overview';
 
 export default function OverviewPage() {
-  return <ManageDepartments />;
+  return <Overview />;
 }
