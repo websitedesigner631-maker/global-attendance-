@@ -204,9 +204,6 @@ export default function ManageTeachers() {
                             <Button variant="ghost" size="icon" onClick={() => handleEditClick(teacher)}>
                                 <Edit className="h-4 w-4" />
                             </Button>
-                             <Button variant="ghost" size="icon">
-                                <Key className="h-4 w-4" />
-                            </Button>
                             <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteTeacher(teacher.id)}>
                                 <Trash2 className="h-4 w-4" />
                             </Button>
