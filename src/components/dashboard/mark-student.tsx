@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Search, Filter, Check, X, Plus, BrainCircuit, FileText, BarChart3 } from 'lucide-react';
+import { Search, Filter, Check, X, Plus, BrainCircuit, FileText, BarChart3, Download } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
@@ -185,6 +185,11 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
              <Button variant="outline" asChild>
                 <Link href="/dashboard/reports">
                     <FileText className="mr-2 h-4 w-4" /> Reports
+                </Link>
+            </Button>
+            <Button variant="outline" asChild>
+                <Link href="/dashboard/export">
+                    <Download className="mr-2 h-4 w-4" /> Export Data
                 </Link>
             </Button>
             <Button variant="outline" onClick={handleGenerateSummary}><FileText className="mr-2 h-4 w-4" /> Gen. Summary</Button>
