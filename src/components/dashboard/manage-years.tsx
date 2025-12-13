@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Trash2, Calendar, ChevronRight, X } from 'lucide-react';
+import { Plus, Trash2, Calendar, ChevronRight, X, Book } from 'lucide-react';
 import Link from 'next/link';
 import { useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -108,9 +108,14 @@ export default function ManageYears({ departmentId }: { departmentId: string }) 
             Add, edit, or remove academic years for this department.
           </CardDescription>
         </div>
-        <Button onClick={() => setIsAddYearDialogOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" /> Add Year
-        </Button>
+        <div className="flex items-center gap-2">
+            <Button variant="outline">
+                <Book className="mr-2 h-4 w-4" /> Manage Subjects
+            </Button>
+            <Button onClick={() => setIsAddYearDialogOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" /> Add Year
+            </Button>
+        </div>
       </div>
 
       <Card>
