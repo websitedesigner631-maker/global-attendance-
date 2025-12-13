@@ -81,6 +81,8 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
     const [summary, setSummary] = useState<GenerateAttendanceSummaryOutput | null>(null);
     const [issues, setIssues] = useState<AttendanceIssueIdentifierOutput | null>(null);
     const [isAiLoading, setIsAiLoading] = useState(false);
+    const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+    const [tempDate, setTempDate] = useState<Date | undefined>(new Date());
 
     const studentsAttendanceCollectionRef = useMemoFirebase(() => {
         if (!user) return null;
@@ -199,6 +201,11 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
             setIsAiLoading(false);
         }
     }
+    
+    const handleSetDate = () => {
+        setDate(tempDate);
+        setIsCalendarOpen(false);
+    }
 
     const getStats = () => {
         const total = students?.length || 0;
@@ -233,7 +240,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
                     <BarChart3 className="mr-2 h-4 w-4" /> Analytics
                 </Link>
             </Button>
-             <Button variant="outline" asChild>
+            <Button variant="outline" asChild>
                 <Link href="/dashboard/reports">
                     <FileText className="mr-2 h-4 w-4" /> Reports
                 </Link>
@@ -268,7 +275,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
               <Input placeholder="Search students..." className="pl-10" />
             </div>
             <div className="flex items-center gap-2">
-                <Popover>
+                <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                     <PopoverTrigger asChild>
                     <Button
                         variant={'outline'}
@@ -284,10 +291,13 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
                     <PopoverContent className="w-auto p-0" align="start">
                     <Calendar
                         mode="single"
-                        selected={date}
-                        onSelect={setDate}
+                        selected={tempDate}
+                        onSelect={setTempDate}
                         initialFocus
                     />
+                    <div className="p-2 border-t flex justify-end">
+                        <Button onClick={handleSetDate} size="sm">Set</Button>
+                    </div>
                     </PopoverContent>
                 </Popover>
 
@@ -566,5 +576,3 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
     </div>
   );
 }
-
-    
