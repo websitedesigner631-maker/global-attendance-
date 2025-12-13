@@ -145,7 +145,7 @@ export default function ManageClasses({
                             <Trash2 className="h-4 w-4" />
                         </Button>
                          <Button variant="ghost" size="icon" asChild>
-                            <Link href={`/dashboard`}>
+                            <Link href={`/dashboard/mark-student`}>
                                 <ArrowRight className="h-4 w-4" />
                             </Link>
                         </Button>
