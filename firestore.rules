@@ -127,7 +127,7 @@ service cloud.firestore {
      * @principle Restricts top-level data access to members of the tenant or global admins.
      */
     match /organizations/{organizationId} {
-      allow get: if (isOwner(organizationId) || isMemberOfOrg(organizationId) || isAdmin());
+      allow get: if isMemberOfOrg(organizationId) || isAdmin();
       allow list: if false;
       allow create, update, delete: if isOwner(organizationId) || isAdmin();
 
