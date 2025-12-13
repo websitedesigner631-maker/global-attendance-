@@ -31,7 +31,7 @@ export function initiateEmailSignUp(
         const user = userCredential.user;
         const [firstName, ...lastName] = name.split(' ');
         
-        // Create user document in Firestore
+        // Create user document in Firestore, this is required for security rules
         const userDocRef = doc(firestore, 'organizations', user.uid, 'users', user.uid);
         const userData = {
             id: user.uid,
@@ -42,6 +42,18 @@ export function initiateEmailSignUp(
             organizationId: user.uid
         };
         setDocumentNonBlocking(userDocRef, userData, { merge: false });
+
+        // Also create the organization document
+        const orgDocRef = doc(firestore, 'organizations', user.uid);
+        const orgData = {
+          id: user.uid,
+          name: `${name}'s Organization`,
+          description: '',
+          createdAt: new Date().toISOString(),
+          isSetupComplete: false,
+        };
+        setDocumentNonBlocking(orgDocRef, orgData, { merge: false });
+
 
         onSuccess(userCredential);
     })

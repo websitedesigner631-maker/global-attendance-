@@ -119,7 +119,7 @@ service cloud.firestore {
     // ------------------------------------------------------------------------
 
     /**
-     * @description Controls access to Organization documents. Only admins can manage them,
+     * @description Controls access to Organization documents. Admins or the org owner can manage them,
      * but members of the organization can read their own organization's document.
      * @path /organizations/{organizationId}
      * @allow (get) An authenticated user with a user profile inside this organization.
@@ -129,9 +129,7 @@ service cloud.firestore {
     match /organizations/{organizationId} {
       allow get: if isMemberOfOrg(organizationId) || isAdmin();
       allow list: if false;
-      allow create: if isOwner(organizationId);
-      allow update: if isOwner(organizationId) || isAdmin();
-      allow delete: if isOwner(organizationId) || isAdmin();
+      allow create, update, delete: if isOwner(organizationId) || isAdmin();
 
       /**
        * @description Controls access to departments and their nested data.
@@ -156,52 +154,52 @@ service cloud.firestore {
       }
 
       match /employees/{employeeId} {
-        allow read, write: if isOwner(organizationId) || isAdmin();
+        allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
       }
-    }
 
-    /**
-     * @description Controls access to user profiles, which are nested within organizations.
-     * Users can create their own profile and manage it. Org members can view other profiles.
-     * @path /organizations/{organizationId}/users/{userId}
-     * @allow (create) A new user creating their own profile document.
-     * @deny (update) A user trying to change the `organizationId` of their profile.
-     * @principle Enforces document ownership and relational integrity within a tenant.
-     */
-    match /organizations/{organizationId}/users/{userId} {
-      allow get: if isMemberOfOrg(organizationId) || isAdmin();
-      allow list: if isMemberOfOrg(organizationId) || isAdmin();
-      allow create: if isOwner(userId) && incomingUserDataIsValid(userId, organizationId);
-      allow update: if (isOwner(userId) || isAdmin()) && isExistingDoc() && updatedUserDataIsConsistent();
-      allow delete: if (isOwner(userId) || isAdmin()) && isExistingDoc();
-    }
+      /**
+       * @description Controls access to user profiles, which are nested within organizations.
+       * Users can create their own profile and manage it. Org members can view other profiles.
+       * @path /organizations/{organizationId}/users/{userId}
+       * @allow (create) A new user creating their own profile document.
+       * @deny (update) A user trying to change the `organizationId` of their profile.
+       * @principle Enforces document ownership and relational integrity within a tenant.
+       */
+      match /users/{userId} {
+        allow get: if isMemberOfOrg(organizationId) || isAdmin();
+        allow list: if isMemberOfOrg(organizationId) || isAdmin();
+        allow create: if isOwner(userId) && incomingUserDataIsValid(userId, organizationId);
+        allow update: if (isOwner(userId) || isAdmin()) && isExistingDoc() && updatedUserDataIsConsistent();
+        allow delete: if (isOwner(userId) || isAdmin()) && isExistingDoc();
 
-    /**
-     * @description Controls access to a user's private attendance records.
-     * Only the user themselves or a global admin can access this data.
-     * @path /organizations/{organizationId}/users/{userId}/attendance_records/{attendanceRecordId}
-     * @allow (get, list, create) The user accessing their own attendance records.
-     * @deny (create) A user trying to create an attendance record for another user.
-     * @principle Restricts access to a user's own private data tree.
-     */
-    match /organizations/{organizationId}/users/{userId}/attendance_records/{attendanceRecordId} {
-      allow read, write: if isOwner(userId) || isAdmin();
+        /**
+         * @description Controls access to a user's private attendance records.
+         * Only the user themselves or a global admin can access this data.
+         * @path /organizations/{organizationId}/users/{userId}/attendance_records/{attendanceRecordId}
+         * @allow (get, list, create) The user accessing their own attendance records.
+         * @deny (create) A user trying to create an attendance record for another user.
+         * @principle Restricts access to a user's own private data tree.
+         */
+        match /attendance_records/{attendanceRecordId} {
+          allow read, write: if isOwner(userId) || isAdmin();
+        }
+      }
     }
     
     match /organizations/{organizationId}/studentAttendance/{studentId} {
-        allow read, write: if isOwner(organizationId) || isAdmin();
+        allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
     }
     
     match /organizations/{organizationId}/schedules/{day}/items/{itemId} {
-        allow read, write: if isOwner(organizationId) || isAdmin();
+        allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
     }
     
     match /organizations/{organizationId}/students/{studentId} {
-        allow read, write: if isOwner(organizationId) || isAdmin();
+        allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
     }
     
     match /organizations/{organizationId}/teachers/{teacherId} {
-        allow read, write: if isOwner(organizationId) || isAdmin();
+        allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
     }
 
     /**
