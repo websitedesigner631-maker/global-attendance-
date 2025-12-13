@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -42,7 +42,7 @@ import {
 } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, getDocs, Timestamp } from 'firebase/firestore';
+import { collection, query, where, getDocs, Timestamp, collectionGroup } from 'firebase/firestore';
 import { subDays, format, eachDayOfInterval, startOfDay } from 'date-fns';
 import { Button } from '../ui/button';
 import Link from 'next/link';
@@ -63,34 +63,43 @@ export default function Analytics() {
     const { user } = useUser();
     const firestore = useFirestore();
     const [selectedClass, setSelectedClass] = useState('all-classes');
+    const [classList, setClassList] = useState<{id: string, name: string}[]>([]);
 
     const allStudentsQuery = useMemoFirebase(() => {
         if (!user) return null;
         
-        const baseCollection = collection(firestore, 'organizations', user.uid, 'students');
+        const baseCollectionGroup = collectionGroup(firestore, 'students');
 
         if (selectedClass === 'all-classes') {
-            return query(baseCollection);
+            return query(baseCollectionGroup, where('class', '!=', '')); // A trick to query all
         } else {
-            return query(baseCollection, where('class', '==', selectedClass));
+            return query(baseCollectionGroup, where('class', '==', selectedClass));
         }
     }, [firestore, user, selectedClass]);
 
     const { data: students, isLoading } = useCollection<Student>(allStudentsQuery);
     
-    // Memoize the list of unique classes for the dropdown
-    const classList = useMemo(() => {
-        if (!students) return [];
-        // This is a bit inefficient as it requires a separate fetch or processing all students.
-        // For this implementation, we'll derive it from the 'students' data if we fetch all initially,
-        // but a better approach would be to fetch classes from the departments structure.
-        // To keep it simple, we'll derive it from an initial unfiltered student load or assume a fixed list.
-        // A better query would be to get ALL students just to build the list, then filter.
-        getDocs(query(collection(firestore, user!.uid, 'students'))).then(snapshot => {
-            const classNames = new Set(snapshot.docs.map(doc => doc.data().class));
-            // In a real app, you'd set this into a state. For here, we'll use a derived list from the main students prop.
-        })
-        return ['Class A', 'Class B', 'Class C']; // Placeholder if dynamic derivation is too complex for this change
+     useEffect(() => {
+        if (!user || !firestore) return;
+        
+        const fetchClasses = async () => {
+            const deptsSnapshot = await getDocs(collection(firestore, 'organizations', user.uid, 'departments'));
+            let allDeptsClasses: {id: string, name: string}[] = [];
+
+            for (const deptDoc of deptsSnapshot.docs) {
+                const yearsSnapshot = await getDocs(collection(deptDoc.ref, 'years'));
+                for (const yearDoc of yearsSnapshot.docs) {
+                    const classesSnapshot = await getDocs(collection(yearDoc.ref, 'classes'));
+                    const classes = classesSnapshot.docs.map(doc => ({ id: doc.id, name: doc.data().name }));
+                    allDeptsClasses = [...allDeptsClasses, ...classes];
+                }
+            }
+            const uniqueClasses = Array.from(new Map(allDeptsClasses.map(item => [item.name, item])).values());
+            setClassList(uniqueClasses);
+        };
+        
+        fetchClasses();
+
     }, [user, firestore]);
     
     const stats = useMemo(() => {
@@ -159,17 +168,12 @@ export default function Analytics() {
     ];
 
     const classPerformanceData = useMemo(() => {
-        if (!students && selectedClass === 'all-classes') return [];
-        if (selectedClass !== 'all-classes') {
-            const presentOrLate = students?.filter(s => s.status === 'Present' || s.status === 'Late').length || 0;
-            const total = students?.length || 0;
-            const attendance = total > 0 ? Math.round((presentOrLate / total) * 100) : 0;
-            return [{ name: selectedClass, attendance }];
-        }
+        if (!students) return [];
 
-        const classes = [...new Set(students?.map(s => s.class))];
-        return classes.map(className => {
-            const classStudents = students!.filter(s => s.class === className);
+        const allClassNames = [...new Set(students.map(s => s.class))];
+
+        return allClassNames.map(className => {
+            const classStudents = students.filter(s => s.class === className);
             const presentOrLate = classStudents.filter(s => s.status === 'Present' || s.status === 'Late').length;
             const total = classStudents.length;
             return {
@@ -177,7 +181,7 @@ export default function Analytics() {
                 attendance: total > 0 ? Math.round((presentOrLate / total) * 100) : 0,
             }
         });
-    }, [students, selectedClass]);
+    }, [students]);
 
 
   return (
@@ -198,7 +202,7 @@ export default function Analytics() {
           </div>
           <h1 className="text-2xl font-semibold">Analytics Dashboard</h1>
           <p className="text-muted-foreground">
-            Visualize attendance trends and insights for {selectedClass === 'all-classes' ? 'all students' : `class ${selectedClass}`}.
+            Visualize attendance trends and insights for {selectedClass === 'all-classes' ? 'all students' : `${selectedClass}`}.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -218,14 +222,7 @@ export default function Analytics() {
                 </SelectTrigger>
                 <SelectContent>
                    <SelectItem value="all-classes">All Classes</SelectItem>
-                   {/* This part needs a way to get all unique class names */}
-                   {useMemo(() => {
-                        // This is not ideal as it relies on a potentially large initial load
-                        // A better way would be to fetch class list from departments structure
-                        if (!students) return null;
-                        const uniqueClasses = [...new Set(students.map(s => s.class))];
-                        return uniqueClasses.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>);
-                   }, [])}
+                   {classList.map(c => <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>)}
                 </SelectContent>
             </Select>
         </div>
@@ -336,3 +333,5 @@ export default function Analytics() {
     </div>
   );
 }
+
+    
