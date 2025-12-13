@@ -14,7 +14,7 @@ import { useRouter } from 'next/navigation';
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { collectionGroup, getDocs, query, where, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { format, subDays } from 'date-fns';
+import { format, subDays, startOfDay } from 'date-fns';
 
 type DateRange = 'Last 1 Day' | 'Last 2 Days' | 'Last 3 Days' | 'Last 7 Days' | 'All History';
 type DataType = 'Students Only';
@@ -60,7 +60,7 @@ export default function ExportData() {
   const [dateRange, setDateRange] = useState<DateRange>('Last 1 Day');
   const [dataType, setDataType] = useState<DataType>('Students Only');
   const [exportFormat, setExportFormat] = useState<ExportFormat>('CSV');
-  const [isExporting, setIsExporting] = useState(false);
+  const [isExporting, setIsExporting] useState(false);
 
   const handleExport = async () => {
     if (!user || !firestore) {
@@ -91,18 +91,15 @@ export default function ExportData() {
       }[dateRange] || 0;
 
       const endDate = new Date();
-      const startDate = dateRange === 'All History' ? new Date(0) : subDays(endDate, days - 1);
+      const startDate = dateRange === 'All History' ? new Date(0) : startOfDay(subDays(endDate, days - 1));
       
       const attendanceCollectionGroup = collectionGroup(firestore, 'records');
       
-      // Correctly form the start and end paths for the query
-      const startPath = `organizations/${user.uid}/studentAttendance/`;
-      const endPath = `organizations/${user.uid}/studentAttendance/\uf8ff`;
-
+      // Query documents within the organization
       const q = query(
         attendanceCollectionGroup,
-        where('__name__', '>=', startPath),
-        where('__name__', '<', endPath)
+        where('__name__', '>=', `organizations/${user.uid}/`),
+        where('__name__', '<', `organizations/${user.uid}/\uf8ff`)
       );
 
       const querySnapshot = await getDocs(q);
@@ -114,20 +111,27 @@ export default function ExportData() {
         // path: organizations/{orgId}/studentAttendance/{classId_date}/records/{studentId}
         if(pathSegments.length >= 6) {
           const attendanceDocId = pathSegments[3];
-          const [classId, dateStr] = attendanceDocId.split('_');
-          const recordDate = new Date(dateStr);
+          const dateStr = attendanceDocId.substring(attendanceDocId.lastIndexOf('_') + 1);
 
-          if (recordDate >= startDate && recordDate <= endDate) {
-            dataToExport.push({
-              ...doc.data() as any,
-              path: doc.ref.path
-            });
+          // Basic date string validation
+          if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+            const recordDate = new Date(dateStr);
+            // Adjust for timezone offset if necessary
+            const utcRecordDate = new Date(recordDate.getUTCFullYear(), recordDate.getUTCMonth(), recordDate.getUTCDate());
+
+            if (utcRecordDate >= startDate && utcRecordDate <= endDate) {
+              dataToExport.push({
+                ...doc.data() as any,
+                path: doc.ref.path
+              });
+            }
           }
         }
       });
       
       if (dataToExport.length === 0) {
         toast({ title: 'No Data', description: 'No attendance records found for the selected range.' });
+        setIsExporting(false);
         return;
       }
       
@@ -138,7 +142,9 @@ export default function ExportData() {
         ...dataToExport.map(item => {
             const pathSegments = item.path?.split('/') || [];
             const studentId = pathSegments[5] || '';
-            const [classId, date] = (pathSegments[3] || '').split('_');
+            const attendanceDocId = pathSegments[3] || '';
+            const classId = attendanceDocId.substring(0, attendanceDocId.lastIndexOf('_'));
+            const date = attendanceDocId.substring(attendanceDocId.lastIndexOf('_') + 1);
             return [date, classId, studentId, item.status].join(',');
         })
       ].join('\n');
