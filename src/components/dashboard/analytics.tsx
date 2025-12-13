@@ -22,7 +22,8 @@ import {
   Clock,
   ArrowUp,
   ArrowDown,
-  ArrowLeft
+  ArrowLeft,
+  FileText
 } from 'lucide-react';
 import {
   LineChart,
@@ -183,10 +184,18 @@ export default function Analytics() {
     <div className="space-y-6">
        <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
         <div>
-          <Button variant="outline" onClick={() => router.back()} className="mb-4">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back
-          </Button>
+          <div className="flex gap-2 mb-4">
+            <Button variant="outline" onClick={() => router.back()}>
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back
+            </Button>
+            <Button variant="outline" asChild>
+                <Link href="/dashboard/reports">
+                    <FileText className="mr-2 h-4 w-4" />
+                    Reports
+                </Link>
+            </Button>
+          </div>
           <h1 className="text-2xl font-semibold">Analytics Dashboard</h1>
           <p className="text-muted-foreground">
             Visualize attendance trends and insights for {selectedClass === 'all-classes' ? 'all students' : `class ${selectedClass}`}.
