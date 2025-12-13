@@ -11,6 +11,10 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
+import { collectionGroup, getDocs, query, where, Timestamp } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import { format, subDays } from 'date-fns';
 
 type DateRange = 'Last 1 Day' | 'Last 2 Days' | 'Last 3 Days' | 'Last 7 Days' | 'All History';
 type DataType = 'Students Only';
@@ -37,37 +41,129 @@ const recentExports: {
     size: string;
 }[] = [];
 
+type AttendanceRecord = {
+  status: string;
+  // The path will be like: organizations/ORG_ID/studentAttendance/CLASSID_DATE/records/STUDENT_ID
+  // We can extract info from the path.
+  path?: string;
+  studentName?: string;
+  studentRollNo?: string;
+  className?: string;
+  date?: string;
+};
+
 export default function ExportData() {
   const router = useRouter();
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
   const [dateRange, setDateRange] = useState<DateRange>('Last 1 Day');
   const [dataType, setDataType] = useState<DataType>('Students Only');
   const [exportFormat, setExportFormat] = useState<ExportFormat>('CSV');
+  const [isExporting, setIsExporting] = useState(false);
 
-  const estimatedRecords = {
-    'Last 1 Day': {
-      'Students Only': 0,
-    },
-    'Last 2 Days': {
-      'Students Only': 0,
-    },
-    'Last 3 Days': {
-      'Students Only': 0,
-    },
-    'Last 7 Days': {
-      'Students Only': 0,
-    },
-    'All History': {
-      'Students Only': 0,
-    },
+  const handleExport = async () => {
+    if (!user || !firestore) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not connect to the database. Please try again.',
+      });
+      return;
+    }
+    if (exportFormat !== 'CSV') {
+        toast({
+            variant: 'destructive',
+            title: 'Not Implemented',
+            description: 'Only CSV export is currently supported.',
+        });
+        return;
+    }
+
+    setIsExporting(true);
+
+    try {
+      const days = {
+        'Last 1 Day': 1,
+        'Last 2 Days': 2,
+        'Last 3 Days': 3,
+        'Last 7 Days': 7,
+      }[dateRange] || 0;
+
+      const endDate = new Date();
+      const startDate = dateRange === 'All History' ? new Date(0) : subDays(endDate, days - 1);
+      
+      const attendanceCollectionGroup = collectionGroup(firestore, 'records');
+      const q = query(
+        attendanceCollectionGroup,
+        where('__name__', '>=', `organizations/${user.uid}/studentAttendance/`),
+        where('__name__', '<=', `organizations/${user.uid}/studentAttendance/\uf8ff`)
+      );
+
+      const querySnapshot = await getDocs(q);
+
+      const dataToExport: AttendanceRecord[] = [];
+
+      querySnapshot.forEach(doc => {
+        const pathSegments = doc.ref.path.split('/');
+        // path: organizations/{orgId}/studentAttendance/{classId_date}/records/{studentId}
+        if(pathSegments.length >= 6) {
+          const attendanceDocId = pathSegments[3];
+          const [classId, dateStr] = attendanceDocId.split('_');
+          const recordDate = new Date(dateStr);
+
+          if (recordDate >= startDate && recordDate <= endDate) {
+            dataToExport.push({
+              ...doc.data() as any,
+              path: doc.ref.path
+            });
+          }
+        }
+      });
+      
+      if (dataToExport.length === 0) {
+        toast({ title: 'No Data', description: 'No attendance records found for the selected range.' });
+        return;
+      }
+      
+      // Basic CSV generation
+      const headers = ['date', 'class_id', 'student_id', 'status'];
+      const csvContent = [
+        headers.join(','),
+        ...dataToExport.map(item => {
+            const pathSegments = item.path?.split('/') || [];
+            const studentId = pathSegments[5] || '';
+            const [classId, date] = (pathSegments[3] || '').split('_');
+            return [date, classId, studentId, item.status].join(',');
+        })
+      ].join('\n');
+      
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', 'attendance.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      toast({
+        title: 'Export Successful',
+        description: `${dataToExport.length} records exported to attendance.csv`,
+      });
+
+    } catch (error) {
+        console.error("Export error:", error);
+        toast({
+            variant: 'destructive',
+            title: 'Export Failed',
+            description: 'An error occurred while exporting data.',
+        });
+    } finally {
+        setIsExporting(false);
+    }
   };
   
-  const getEstimatedRecords = () => {
-    if(dateRange in estimatedRecords && dataType in estimatedRecords[dateRange]) {
-        return estimatedRecords[dateRange][dataType];
-    }
-    return 0;
-  }
-
   const getDays = () => {
       switch(dateRange) {
           case 'Last 1 Day': return '1 day(s)';
@@ -118,6 +214,7 @@ export default function ExportData() {
                     variant={dateRange === option ? 'default' : 'outline'}
                     onClick={() => setDateRange(option)}
                     className="w-full"
+                    disabled={isExporting}
                   >
                     {option}
                   </Button>
@@ -137,9 +234,10 @@ export default function ExportData() {
                     key={option.name}
                     className={cn(
                       'p-4 cursor-pointer hover:border-primary',
-                      exportFormat === option.name && 'border-primary bg-primary/5'
+                      exportFormat === option.name && 'border-primary bg-primary/5',
+                      isExporting && 'cursor-not-allowed opacity-50'
                     )}
-                    onClick={() => setExportFormat(option.name)}
+                    onClick={() => !isExporting && setExportFormat(option.name)}
                   >
                     <h3 className="font-semibold">{option.name}</h3>
                     <p className="text-sm text-muted-foreground">
@@ -158,14 +256,13 @@ export default function ExportData() {
                   <li>Date Range: {getDays()}</li>
                   <li>Data Type: {getDataType()}</li>
                   <li>Format: {exportFormat}</li>
-                  <li>Estimated Records: {getEstimatedRecords()}</li>
               </ul>
           </div>
 
           {/* Export Button */}
-          <Button size="lg" className="w-full mt-6">
+          <Button size="lg" className="w-full mt-6" onClick={handleExport} disabled={isExporting}>
             <Download className="mr-2 h-4 w-4" />
-            Export Data
+            {isExporting ? 'Exporting...' : 'Export Data'}
           </Button>
         </CardContent>
       </Card>
