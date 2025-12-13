@@ -566,3 +566,5 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
     </div>
   );
 }
+
+    
