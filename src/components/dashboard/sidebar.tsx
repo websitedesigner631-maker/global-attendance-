@@ -92,16 +92,6 @@ export default function DashboardSidebar() {
 
       <SidebarGroup>
         <SidebarGroupLabel>MAIN</SidebarGroupLabel>
-        <SidebarMenu>
-             <SidebarMenuItem>
-                <Link href="/dashboard" passHref>
-                    <SidebarMenuButton isActive={pathname === '/dashboard'} className="justify-start">
-                    <Home className="h-4 w-4" />
-                    <span>My Services</span>
-                    </SidebarMenuButton>
-                </Link>
-            </SidebarMenuItem>
-        </SidebarMenu>
         {renderNav(mainNav)}
       </SidebarGroup>
       

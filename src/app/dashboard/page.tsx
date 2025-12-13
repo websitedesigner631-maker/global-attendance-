@@ -1,7 +1,20 @@
 'use client';
+import { useRouter, usePathname } from 'next/navigation';
+import { useEffect } from 'react';
 
-import Overview from '@/components/dashboard/overview';
+export default function DashboardRootPage() {
+  const router = useRouter();
+  const pathname = usePathname();
 
-export default function DashboardPage() {
-  return <Overview />;
+  useEffect(() => {
+    if (pathname === '/dashboard') {
+      router.replace('/dashboard/overview');
+    }
+  }, [pathname, router]);
+
+  return (
+      <div className="w-full h-screen flex items-center justify-center">
+        <p>Loading...</p>
+      </div>
+  );
 }
