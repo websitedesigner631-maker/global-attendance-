@@ -90,7 +90,7 @@ export default function ManageClasses({
     addDocumentNonBlocking(classesCollectionRef, newClass);
     setIsAddClassDialogOpen(false);
     toast({
-      title: 'Class Added',
+      title: 'Section Added',
       description: `${values.name} has been added.`,
     });
     classForm.reset();
@@ -101,8 +101,8 @@ export default function ManageClasses({
     const docRef = doc(firestore, 'organizations', user.uid, 'departments', departmentId, 'years', yearId, 'classes', classId);
     deleteDocumentNonBlocking(docRef);
     toast({
-        title: 'Class Removed',
-        description: 'The class has been successfully removed.',
+        title: 'Section Removed',
+        description: 'The section has been successfully removed.',
         variant: 'destructive'
     });
   };
@@ -113,17 +113,17 @@ export default function ManageClasses({
       <div className="flex justify-between items-center">
         <div>
           <CardDescription>
-            Add, edit, or remove classes/sections for this academic year.
+            Add, edit, or remove sections for this academic year.
           </CardDescription>
         </div>
         <Button onClick={() => setIsAddClassDialogOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" /> Add Class
+          <Plus className="mr-2 h-4 w-4" /> Add Sec
         </Button>
       </div>
 
       <Card>
         <CardContent className="p-4">
-          {isLoading && <p>Loading classes...</p>}
+          {isLoading && <p>Loading sections...</p>}
           {!isLoading && classes && classes.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {classes.map((cls) => (
@@ -157,15 +157,15 @@ export default function ManageClasses({
           ) : (
             <div className="text-center py-16 bg-background rounded-lg">
               <Users className="mx-auto h-12 w-12 text-muted-foreground" />
-              <h3 className="mt-4 text-lg font-semibold">No Classes Found</h3>
+              <h3 className="mt-4 text-lg font-semibold">No Sections Found</h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Get started by adding your first class or section.
+                Get started by adding your first section.
               </p>
               <Button
                 className="mt-6"
                 onClick={() => setIsAddClassDialogOpen(true)}
               >
-                <Plus className="mr-2 h-4 w-4" /> Add Class
+                <Plus className="mr-2 h-4 w-4" /> Add Sec
               </Button>
             </div>
           )}
@@ -181,7 +181,7 @@ export default function ManageClasses({
           <Form {...classForm}>
             <form onSubmit={classForm.handleSubmit(onAddClassSubmit)}>
               <DialogHeader>
-                <DialogTitle>Add New Class/Section</DialogTitle>
+                <DialogTitle>Add New Section</DialogTitle>
                  <DialogClose asChild>
                     <button className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
                         <X className="h-4 w-4" />
@@ -253,7 +253,7 @@ export default function ManageClasses({
                     Cancel
                   </Button>
                 </DialogClose>
-                <Button type="submit">Add Class</Button>
+                <Button type="submit">Add Section</Button>
               </DialogFooter>
             </form>
           </Form>
