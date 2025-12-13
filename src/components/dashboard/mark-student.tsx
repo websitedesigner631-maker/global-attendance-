@@ -193,7 +193,6 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
                 </Link>
             </Button>
             <Button variant="outline" onClick={handleGenerateSummary}><FileText className="mr-2 h-4 w-4" /> Gen. Summary</Button>
-            <Button variant="outline" onClick={handleIdentifyIssues}><BrainCircuit className="mr-2 h-4 w-4" /> ID Issues</Button>
             <Button onClick={() => setIsAddStudentDialogOpen(true)}>
             <Plus className="mr-2 h-4 w-4" />
             Add Student
