@@ -11,8 +11,8 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
-import { collectionGroup, getDocs, query, where, Timestamp } from 'firebase/firestore';
+import { useUser, useFirestore } from '@/firebase';
+import { collectionGroup, getDocs, query } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format, subDays, startOfDay } from 'date-fns';
 
@@ -95,37 +95,35 @@ export default function ExportData() {
       
       const attendanceCollectionGroup = collectionGroup(firestore, 'records');
       
-      // Query documents within the organization
-      const q = query(
-        attendanceCollectionGroup,
-        where('__name__', '>=', `organizations/${user.uid}/`),
-        where('__name__', '<', `organizations/${user.uid}/\uf8ff`)
-      );
+      const q = query(attendanceCollectionGroup);
 
       const querySnapshot = await getDocs(q);
 
       const dataToExport: AttendanceRecord[] = [];
 
       querySnapshot.forEach(doc => {
-        const pathSegments = doc.ref.path.split('/');
-        // path: organizations/{orgId}/studentAttendance/{classId_date}/records/{studentId}
-        if(pathSegments.length >= 6) {
-          const attendanceDocId = pathSegments[3];
-          const dateStr = attendanceDocId.substring(attendanceDocId.lastIndexOf('_') + 1);
+        // Only process documents within the user's organization
+        if (doc.ref.path.startsWith(`organizations/${user.uid}/`)) {
+            const pathSegments = doc.ref.path.split('/');
+            // path: organizations/{orgId}/studentAttendance/{classId_date}/records/{studentId}
+            if(pathSegments.length >= 6) {
+            const attendanceDocId = pathSegments[3];
+            const dateStr = attendanceDocId.substring(attendanceDocId.lastIndexOf('_') + 1);
 
-          // Basic date string validation
-          if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-            const recordDate = new Date(dateStr);
-            // Adjust for timezone offset if necessary
-            const utcRecordDate = new Date(recordDate.getUTCFullYear(), recordDate.getUTCMonth(), recordDate.getUTCDate());
+            // Basic date string validation
+            if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                const recordDate = new Date(dateStr);
+                // Adjust for timezone offset if necessary
+                const utcRecordDate = new Date(recordDate.getUTCFullYear(), recordDate.getUTCMonth(), recordDate.getUTCDate());
 
-            if (utcRecordDate >= startDate && utcRecordDate <= endDate) {
-              dataToExport.push({
-                ...doc.data() as any,
-                path: doc.ref.path
-              });
+                if (utcRecordDate >= startDate && utcRecordDate <= endDate) {
+                dataToExport.push({
+                    ...doc.data() as any,
+                    path: doc.ref.path
+                });
+                }
             }
-          }
+            }
         }
       });
       
