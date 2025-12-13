@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-type DateRange = 'Last 1 Day' | 'Last 2 Days' | 'Last 3 Days' | 'All History';
+type DateRange = 'Last 1 Day' | 'Last 2 Days' | 'Last 3 Days' | 'Last 7 Days' | 'All History';
 type DataType = 'Students Only';
 type ExportFormat = 'CSV' | 'Excel' | 'PDF';
 
@@ -20,6 +20,7 @@ const dateRangeOptions: DateRange[] = [
   'Last 1 Day',
   'Last 2 Days',
   'Last 3 Days',
+  'Last 7 Days',
   'All History',
 ];
 const dataTypeOptions: DataType[] = ['Students Only'];
@@ -52,6 +53,9 @@ export default function ExportData() {
     'Last 3 Days': {
       'Students Only': 0,
     },
+    'Last 7 Days': {
+      'Students Only': 0,
+    },
     'All History': {
       'Students Only': 0,
     },
@@ -69,6 +73,7 @@ export default function ExportData() {
           case 'Last 1 Day': return '1 day(s)';
           case 'Last 2 Days': return '2 day(s)';
           case 'Last 3 Days': return '3 day(s)';
+          case 'Last 7 Days': return '7 day(s)';
           case 'All History': return 'All History';
       }
   }
@@ -106,7 +111,7 @@ export default function ExportData() {
                 <Calendar className="h-4 w-4 text-muted-foreground" />
                 Select Date Range
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 {dateRangeOptions.map((option) => (
                   <Button
                     key={option}
