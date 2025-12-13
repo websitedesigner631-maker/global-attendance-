@@ -154,7 +154,7 @@ service cloud.firestore {
       }
 
       match /employees/{employeeId} {
-        allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
+        allow read, write: if isSignedIn();
       }
 
       /**
