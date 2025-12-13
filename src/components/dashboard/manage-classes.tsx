@@ -18,6 +18,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import {
   Form,
@@ -29,11 +30,11 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Trash2, Users, ArrowRight, X, User, Book } from 'lucide-react';
+import { Plus, Trash2, Users, ArrowRight, X, User, Book, Edit } from 'lucide-react';
 import Link from 'next/link';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
-import { addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 
@@ -50,7 +51,7 @@ const classSchema = z.object({
   teacherName: z.string().min(1, "Teacher's name is required"),
   teacherEmail: z.string().email("Invalid email for teacher"),
   subject: z.string().min(1, 'Subject is required'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: z.string().min(6, 'Password must be at least 6 characters').optional(),
 });
 
 const subjects = [
@@ -76,6 +77,8 @@ export default function ManageClasses({
   const firestore = useFirestore();
   const { user } = useUser();
   const [isAddClassDialogOpen, setIsAddClassDialogOpen] = useState(false);
+  const [isEditClassDialogOpen, setIsEditClassDialogOpen] = useState(false);
+  const [selectedClass, setSelectedClass] = useState<Class | null>(null);
   const [subjectFilter, setSubjectFilter] = useState('All');
 
   const classesCollectionRef = useMemoFirebase(() => {
@@ -98,12 +101,7 @@ export default function ManageClasses({
 
   const onAddClassSubmit = (values: z.infer<typeof classSchema>) => {
     if (!classesCollectionRef) return;
-    const newClass = {
-      name: values.name,
-      teacherName: values.teacherName,
-      teacherEmail: values.teacherEmail,
-      subject: values.subject,
-    };
+    const { password, ...newClass } = values;
     addDocumentNonBlocking(classesCollectionRef, newClass);
     setIsAddClassDialogOpen(false);
     toast({
@@ -113,6 +111,30 @@ export default function ManageClasses({
     classForm.reset();
   };
   
+  const onEditClassSubmit = (values: z.infer<typeof classSchema>) => {
+    if (!user || !selectedClass) return;
+    const { password, ...updatedData } = values;
+    const classDocRef = doc(firestore, 'organizations', user.uid, 'departments', departmentId, 'years', yearId, 'classes', selectedClass.id);
+    setDocumentNonBlocking(classDocRef, updatedData, { merge: true });
+    toast({
+        title: 'Section Updated',
+        description: `${values.name}'s details have been updated.`,
+    });
+    setIsEditClassDialogOpen(false);
+    setSelectedClass(null);
+  }
+
+  const handleEditClick = (cls: Class) => {
+    setSelectedClass(cls);
+    classForm.reset({
+        name: cls.name,
+        teacherName: cls.teacherName,
+        teacherEmail: cls.teacherEmail,
+        subject: cls.subject
+    });
+    setIsEditClassDialogOpen(true);
+  }
+
   const handleDeleteClass = (classId: string) => {
     if (!user) return;
     const docRef = doc(firestore, 'organizations', user.uid, 'departments', departmentId, 'years', yearId, 'classes', classId);
@@ -177,6 +199,9 @@ export default function ManageClasses({
                         <span>0 Students</span>
                     </div>
                     <div>
+                        <Button variant="ghost" size="icon" onClick={() => handleEditClick(cls)}>
+                            <Edit className="h-4 w-4" />
+                        </Button>
                         <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteClass(cls.id)}>
                             <Trash2 className="h-4 w-4" />
                         </Button>
@@ -312,6 +337,99 @@ export default function ManageClasses({
                   </Button>
                 </DialogClose>
                 <Button type="submit">Add Section</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Edit Class Dialog */}
+      <Dialog open={isEditClassDialogOpen} onOpenChange={setIsEditClassDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <Form {...classForm}>
+            <form onSubmit={classForm.handleSubmit(onEditClassSubmit)}>
+              <DialogHeader>
+                <DialogTitle>Edit Section</DialogTitle>
+                <DialogDescription>
+                    Update the details for {selectedClass?.name}.
+                </DialogDescription>
+                 <DialogClose asChild>
+                    <button className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                        <X className="h-4 w-4" />
+                        <span className="sr-only">Close</span>
+                    </button>
+                </DialogClose>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                 <FormField
+                  control={classForm.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Section Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={classForm.control}
+                  name="teacherName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Teacher Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={classForm.control}
+                  name="teacherEmail"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Teacher Email</FormLabel>
+                      <FormControl>
+                        <Input type="email" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={classForm.control}
+                  name="subject"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Subject</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a subject" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                           {subjects.map(subject => (
+                            <SelectItem key={subject.id} value={subject.name}>{subject.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button type="button" variant="outline">
+                    Cancel
+                  </Button>
+                </DialogClose>
+                <Button type="submit">Save Changes</Button>
               </DialogFooter>
             </form>
           </Form>
