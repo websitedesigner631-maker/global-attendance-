@@ -8,7 +8,6 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarHeader,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
 } from '@/components/ui/sidebar';
@@ -28,7 +27,6 @@ import {
   Home,
 } from 'lucide-react';
 import { Logo } from '@/components/landing/logo';
-import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Separator } from '../ui/separator';
 import { useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -118,21 +116,6 @@ export default function DashboardSidebar() {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarGroup>
-
-      <Separator className="my-2" />
-
-      <SidebarFooter>
-        <div className="flex items-center gap-3 p-2 rounded-md">
-          <Avatar className="h-10 w-10">
-            <AvatarImage src="https://picsum.photos/seed/10/100/100" alt="User" />
-            <AvatarFallback>U</AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col">
-            <span className="font-semibold text-sm">AttendEase</span>
-            <span className="text-xs text-muted-foreground">Professional Plan</span>
-          </div>
-        </div>
-      </SidebarFooter>
     </SidebarContent>
   );
 }
