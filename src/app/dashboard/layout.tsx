@@ -2,6 +2,8 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { useEffect } from 'react';
+import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
+import DashboardSidebar from '@/components/dashboard/sidebar';
 
 export default function DashboardLayout({
   children,
@@ -27,10 +29,13 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="flex flex-col h-screen">
-      <main className="flex-1 overflow-y-auto">
-        {children}
-      </main>
-    </div>
+    <SidebarProvider>
+      <Sidebar>
+        <DashboardSidebar />
+      </Sidebar>
+      <SidebarInset>
+        <div className="p-4 sm:p-8">{children}</div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

@@ -25,10 +25,15 @@ import {
   Bell,
   Settings,
   LogOut,
+  Home,
 } from 'lucide-react';
 import { Logo } from '@/components/landing/logo';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Separator } from '../ui/separator';
+import { useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
+import { Button } from '../ui/button';
 
 const mainNav = [
   { href: '/dashboard/overview', label: 'Overview', icon: LayoutGrid },
@@ -39,13 +44,11 @@ const mainNav = [
 ];
 
 const attendanceNav = [
-  { href: '/dashboard/mark-student', label: 'Mark Attendance - Student', icon: UserCheck },
-  { href: '/dashboard/mark-employee', label: 'Mark Attendance - Employee', icon: Briefcase, pro: true },
+  { href: '/dashboard/manage-departments', label: 'Mark Attendance', icon: UserCheck },
 ];
 
 const managementNav = [
   { href: '/dashboard/manage-students', label: 'Manage Students', icon: Users },
-  { href: '/dashboard/manage-employees', label: 'Manage Employees', icon: Briefcase, pro: true },
   { href: '/dashboard/manage-teachers', label: 'Manage Teachers', icon: UserCog },
 ];
 
@@ -56,7 +59,15 @@ const otherNav = [
 
 export default function DashboardSidebar() {
   const pathname = usePathname();
-  const isActive = (href: string) => pathname.startsWith(href) && (href !== '/dashboard' || pathname === '/dashboard');
+  const auth = useAuth();
+  const router = useRouter();
+  const isActive = (href: string) => pathname.startsWith(href);
+
+  const handleLogout = () => {
+    signOut(auth).then(() => {
+      router.push('/');
+    });
+  };
 
   const renderNav = (items: { href: string; label: string; icon: any; pro?: boolean }[]) => (
     <SidebarMenu>
@@ -81,6 +92,16 @@ export default function DashboardSidebar() {
 
       <SidebarGroup>
         <SidebarGroupLabel>MAIN</SidebarGroupLabel>
+        <SidebarMenu>
+             <SidebarMenuItem>
+                <Link href="/dashboard" passHref>
+                    <SidebarMenuButton isActive={pathname === '/dashboard'} className="justify-start">
+                    <Home className="h-4 w-4" />
+                    <span>My Services</span>
+                    </SidebarMenuButton>
+                </Link>
+            </SidebarMenuItem>
+        </SidebarMenu>
         {renderNav(mainNav)}
       </SidebarGroup>
       
@@ -100,12 +121,10 @@ export default function DashboardSidebar() {
         {renderNav(otherNav)}
         <SidebarMenu>
           <SidebarMenuItem>
-            <Link href="/" passHref>
-              <SidebarMenuButton className="justify-start">
-                <LogOut className="h-4 w-4" />
-                <span>Logout</span>
-              </SidebarMenuButton>
-            </Link>
+            <SidebarMenuButton className="justify-start" onClick={handleLogout}>
+              <LogOut className="h-4 w-4" />
+              <span>Logout</span>
+            </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarGroup>
