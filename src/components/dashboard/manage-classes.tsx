@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Trash2, Users, ArrowRight, X, User } from 'lucide-react';
+import { Plus, Trash2, Users, ArrowRight, X, User, Book } from 'lucide-react';
 import Link from 'next/link';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
@@ -41,12 +41,14 @@ type Class = {
   name: string;
   teacherName: string;
   teacherEmail: string;
+  subject: string;
 };
 
 const classSchema = z.object({
   name: z.string().min(1, 'Section name is required'),
   teacherName: z.string().min(1, "Teacher's name is required"),
   teacherEmail: z.string().email("Invalid email for teacher"),
+  subject: z.string().min(1, 'Subject is required'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
@@ -76,6 +78,7 @@ export default function ManageClasses({
       name: '',
       teacherName: '',
       teacherEmail: '',
+      subject: '',
       password: '',
     },
   });
@@ -86,6 +89,7 @@ export default function ManageClasses({
       name: values.name,
       teacherName: values.teacherName,
       teacherEmail: values.teacherEmail,
+      subject: values.subject,
     };
     addDocumentNonBlocking(classesCollectionRef, newClass);
     setIsAddClassDialogOpen(false);
@@ -130,9 +134,13 @@ export default function ManageClasses({
                 <Card key={cls.id}>
                     <CardHeader>
                         <CardTitle className="text-lg">{cls.name}</CardTitle>
-                         <CardDescription className="flex items-center text-sm">
+                         <CardDescription className="flex items-center text-sm pt-1">
                             <User className="mr-2 h-4 w-4" />
                             {cls.teacherName}
+                        </CardDescription>
+                         <CardDescription className="flex items-center text-sm pt-1">
+                            <Book className="mr-2 h-4 w-4" />
+                            {cls.subject}
                         </CardDescription>
                     </CardHeader>
                   <CardContent className="flex items-center justify-between">
@@ -224,6 +232,19 @@ export default function ManageClasses({
                       <FormLabel>Teacher Email</FormLabel>
                       <FormControl>
                         <Input type="email" {...field} placeholder="e.g. john.doe@example.com" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={classForm.control}
+                  name="subject"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Subject</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="e.g. Mathematics" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

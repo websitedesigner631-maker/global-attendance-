@@ -265,9 +265,10 @@
         "id": { "type": "string", "description": "Unique identifier for the Class." },
         "name": { "type": "string", "description": "Name of the class." },
         "teacherName": { "type": "string", "description": "Name of the assigned teacher." },
-        "teacherEmail": { "type": "string", "description": "Email of the assigned teacher.", "format": "email" }
+        "teacherEmail": { "type": "string", "description": "Email of the assigned teacher.", "format": "email" },
+        "subject": { "type": "string", "description": "The subject taught in the class." }
       },
-      "required": ["id", "name", "teacherName", "teacherEmail"]
+      "required": ["id", "name", "teacherName", "teacherEmail", "subject"]
     },
     "Student": {
       "title": "Student",
