@@ -60,7 +60,7 @@ export default function ExportData() {
   const [dateRange, setDateRange] = useState<DateRange>('Last 1 Day');
   const [dataType, setDataType] = useState<DataType>('Students Only');
   const [exportFormat, setExportFormat] = useState<ExportFormat>('CSV');
-  const [isExporting, setIsExporting] useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   const handleExport = async () => {
     if (!user || !firestore) {
