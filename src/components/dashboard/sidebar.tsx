@@ -13,7 +13,6 @@ import {
   SidebarGroupLabel,
 } from '@/components/ui/sidebar';
 import {
-  Home,
   LayoutGrid,
   Calendar,
   BarChart3,
@@ -32,7 +31,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Separator } from '../ui/separator';
 
 const mainNav = [
-  { href: '/dashboard', label: 'My Services', icon: Home },
   { href: '/dashboard/overview', label: 'Overview', icon: LayoutGrid },
   { href: '/dashboard/schedule', label: 'Schedule & Classes', icon: Calendar },
   { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
