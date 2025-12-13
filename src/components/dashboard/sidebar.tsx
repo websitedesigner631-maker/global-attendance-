@@ -35,32 +35,31 @@ import { Button } from '../ui/button';
 import { useState } from 'react';
 
 const mainNav = [
-  { href: 'overview', label: 'Overview', icon: LayoutGrid },
-  { href: 'schedule', label: 'Schedule & Classes', icon: Calendar },
-  { href: 'analytics', label: 'Analytics', icon: BarChart3 },
-  { href: 'reports', label: 'Reports', icon: FileText },
-  { href: 'export', label: 'Export Data', icon: Download },
+  { href: '/dashboard/overview', label: 'Overview', icon: LayoutGrid },
+  { href: '/dashboard/schedule', label: 'Schedule & Classes', icon: Calendar },
+  { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
+  { href: '/dashboard/reports', label: 'Reports', icon: FileText },
+  { href: '/dashboard/export', label: 'Export Data', icon: Download },
 ];
 
 const attendanceNav = [
-  { href: 'manage-departments', label: 'Mark Attendance', icon: UserCheck },
+  { href: '/dashboard/manage-departments', label: 'Mark Attendance', icon: UserCheck },
 ];
 
 const managementNav = [
-  { href: 'manage-students', label: 'Manage Students', icon: Users },
-  { href: 'manage-teachers', label: 'Manage Teachers', icon: UserCog },
+  { href: '/dashboard/manage-students', label: 'Manage Students', icon: Users },
+  { href: '/dashboard/manage-teachers', label: 'Manage Teachers', icon: UserCog },
 ];
 
 const otherNav = [
-  { href: 'notifications', label: 'Notifications', icon: Bell },
-  { href: 'settings', label: 'Settings', icon: Settings },
+  { href: '/dashboard/notifications', label: 'Notifications', icon: Bell },
+  { href: '/dashboard/settings', label: 'Settings', icon: Settings },
 ];
 
 export default function DashboardSidebar({ setActiveComponent }: { setActiveComponent: (component: string) => void }) {
   const pathname = usePathname();
   const auth = useAuth();
   const router = useRouter();
-  const [activeItem, setActiveItem] = useState('overview');
 
   const handleLogout = () => {
     signOut(auth).then(() => {
@@ -68,23 +67,19 @@ export default function DashboardSidebar({ setActiveComponent }: { setActiveComp
     });
   };
 
-  const handleNavClick = (href: string) => {
-    setActiveComponent(href);
-    setActiveItem(href);
-  };
-
   const renderNav = (items: { href: string; label: string; icon: any; pro?: boolean }[]) => (
     <SidebarMenu>
       {items.map(({ href, label, icon: Icon, pro }) => (
         <SidebarMenuItem key={href}>
-          <SidebarMenuButton 
-            isActive={activeItem === href} 
-            className="justify-start"
-            onClick={() => handleNavClick(href)}
-          >
-            <Icon className="h-4 w-4" />
-            <span>{label}</span>
-          </SidebarMenuButton>
+          <Link href={href} passHref>
+            <SidebarMenuButton 
+              isActive={pathname.startsWith(href)} 
+              className="justify-start"
+            >
+              <Icon className="h-4 w-4" />
+              <span>{label}</span>
+            </SidebarMenuButton>
+          </Link>
         </SidebarMenuItem>
       ))}
     </SidebarMenu>
