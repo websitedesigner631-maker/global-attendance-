@@ -1,33 +1,47 @@
 'use client';
-import { useRouter } from 'next/navigation';
-import { useUser } from '@/firebase';
-import { useEffect } from 'react';
+import { useState } from 'react';
+import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
+import DashboardSidebar from '@/components/dashboard/sidebar';
+import Analytics from '@/components/dashboard/analytics';
+import Reports from '@/components/dashboard/reports';
+import ExportData from '@/components/dashboard/export-data';
+import ManageStudents from '@/components/dashboard/manage-students';
+import ManageTeachers from '@/components/dashboard/manage-teachers';
+import Notifications from '@/components/dashboard/notifications';
+import Settings from '@/components/dashboard/settings';
+import Schedule from '@/components/dashboard/schedule';
+import ManageDepartments from '@/components/dashboard/manage-departments';
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const router = useRouter();
-  const { user, isUserLoading } = useUser();
+const componentMap: { [key: string]: React.FC<any> } = {
+  overview: ManageDepartments,
+  'manage-departments': ManageDepartments,
+  schedule: Schedule,
+  analytics: Analytics,
+  reports: Reports,
+  export: ExportData,
+  'manage-students': ManageStudents,
+  'manage-teachers': ManageTeachers,
+  notifications: Notifications,
+  settings: Settings,
+};
 
-  useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/auth');
-    }
-  }, [user, isUserLoading, router]);
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const [activeComponent, setActiveComponent] = useState('overview');
 
-  if (isUserLoading || !user) {
-    return (
-      <div className="w-full h-screen flex items-center justify-center">
-        <p>Loading...</p>
-      </div>
-    );
-  }
+  const ActiveComponent = componentMap[activeComponent] || ManageDepartments;
 
   return (
-      <div className="p-4 sm:p-8">
-        {children}
+    <SidebarProvider>
+      <div className="flex h-screen">
+        <Sidebar>
+          <DashboardSidebar setActiveComponent={setActiveComponent} />
+        </Sidebar>
+        <SidebarInset>
+            <div className="p-4 sm:p-8 h-full overflow-y-auto">
+                <ActiveComponent />
+            </div>
+        </SidebarInset>
       </div>
+    </SidebarProvider>
   );
 }
