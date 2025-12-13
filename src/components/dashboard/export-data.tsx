@@ -111,26 +111,6 @@ export default function ExportData() {
               </div>
             </div>
 
-            {/* Data Type Selection */}
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <Filter className="h-4 w-4 text-muted-foreground" />
-                Data Type
-              </div>
-              <div className="grid grid-cols-1 gap-4">
-                {dataTypeOptions.map((option) => (
-                  <Button
-                    key={option}
-                    variant={dataType === option ? 'default' : 'outline'}
-                    onClick={() => setDataType(option)}
-                    className="w-full"
-                  >
-                    {option}
-                  </Button>
-                ))}
-              </div>
-            </div>
-
             {/* Export Format Selection */}
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-sm font-medium">
