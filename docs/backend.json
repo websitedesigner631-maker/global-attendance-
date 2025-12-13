@@ -255,6 +255,31 @@
         "id",
         "name"
       ]
+    },
+    "Class": {
+      "title": "Class",
+      "type": "object",
+      "description": "Represents a class or section within an academic year.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the Class." },
+        "name": { "type": "string", "description": "Name of the class." },
+        "teacherName": { "type": "string", "description": "Name of the assigned teacher." },
+        "teacherEmail": { "type": "string", "description": "Email of the assigned teacher.", "format": "email" }
+      },
+      "required": ["id", "name", "teacherName", "teacherEmail"]
+    },
+    "Student": {
+      "title": "Student",
+      "type": "object",
+      "description": "Represents a student within a class.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the Student." },
+        "name": { "type": "string", "description": "Full name of the student." },
+        "rollNo": { "type": "string", "description": "Roll number of the student." },
+        "class": { "type": "string", "description": "The class the student belongs to." },
+        "status": { "type": "string", "enum": ["Present", "Absent", "Late", "Unmarked"], "description": "Attendance status for a given day." }
+      },
+      "required": ["id", "name", "rollNo", "class", "status"]
     }
   },
   "auth": {
@@ -299,6 +324,22 @@
               "description": "The unique identifier for the department."
             }
           ]
+        }
+      },
+       {
+        "path": "/organizations/{organizationId}/departments/{departmentId}/years/{yearId}/classes/{classId}",
+        "definition": {
+          "entityName": "Class",
+          "schema": { "$ref": "#/entities/Class" },
+          "description": "Stores classes within a specific academic year of a department."
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/departments/{departmentId}/years/{yearId}/classes/{classId}/students/{studentId}",
+        "definition": {
+          "entityName": "Student",
+          "schema": { "$ref": "#/entities/Student" },
+          "description": "Stores students within a specific class."
         }
       },
       {
@@ -397,4 +438,3 @@
     "reasoning": "The Firestore data structure is designed to support the AttendZen application, focusing on secure, scalable, and easily maintainable data storage. The design prioritizes authorization independence, clarity, and predictable schemas to ensure robust security rules and efficient data access. Here's a breakdown of the structure and its adherence to the core design principles:\n\n**Authorization Independence:**\n*   **Organizations and Users:** The `users` subcollection stores the `organizationId` within each user document. This denormalization avoids the need for `get()` calls to the `organizations` collection to verify a user's organization during authorization. Similarly, the `AttendanceRecord` has the `userId` embedded directly. This avoids needing to retrieve the user document to check their `organizationId` during attendance record operations.\n*   **Testimonials:** Testimonials are stored globally but do not require user-specific authorization, simplifying access rules.\n\n**Structural Segregation:**\n*   All documents within a collection share the same security requirements. For example, all documents in `/organizations/{organizationId}/users/{userId}/attendance_records` have the same access control: only the user or an admin from the same organization can read/write.\n\n**Access Modeling:**\n*   **Path-Based Ownership:** The `/organizations/{organizationId}/users/{userId}/attendance_records` structure exemplifies path-based ownership, ensuring that attendance records are directly associated with specific users within an organization. This approach simplifies security rules for accessing and managing attendance data.\n*   **Membership Map (Implicit):** Although not explicitly using a `members` map, the `organizationId` field in the `User` entity and `userId` in the `AttendanceRecord` act as implicit membership indicators, determining a user's role and association with an organization. Admin roles are managed via the `/roles_admin/{uid}` collection.\n\n**QAPs (Rules are not Filters):**\n*   The structure facilitates secure `list` operations. Listing users within an organization is secured via path-based ownership and the denormalized `organizationId` on the user document. Listing attendance records is similarly secured via the path-based structure.\n\n**Data Clarity and Predictability:**\n*   **Explicit State Modeling:** The `AttendanceRecord` uses a `status` field (e.g., \"Present\", \"Absent\", \"Late\") to explicitly represent attendance state, avoiding the need to infer state from multiple fields.\n*   **Predictable Schema:** All entities have well-defined schemas with static keys, aiding in data validation and consistency.\n*   **Radical Consistency:** Consistent naming conventions are used throughout the structure, such as `organizationId` for referencing organizations and `userId` for referencing users."
   }
 }
-    

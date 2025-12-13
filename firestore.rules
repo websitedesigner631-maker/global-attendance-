@@ -141,8 +141,16 @@ service cloud.firestore {
       match /departments/{departmentId} {
         allow read, write: if isOwner(organizationId) || isAdmin();
         
-        match /years/{yearId}/classes/{classId} {
-          allow read, write: if isOwner(organizationId) || isAdmin();
+        match /years/{yearId} {
+            allow read, write: if isOwner(organizationId) || isAdmin();
+
+            match /classes/{classId} {
+              allow read, write: if isOwner(organizationId) || isAdmin();
+
+              match /students/{studentId} {
+                allow read, write: if isOwner(organizationId) || isAdmin();
+              }
+            }
         }
       }
 

@@ -54,10 +54,9 @@ type StudentAttendance = { id: string; rollNo: string; name: string; class: stri
 const studentSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   rollNo: z.string().min(1, 'Roll number is required'),
-  class: z.string().min(1, 'Class is required'),
 });
 
-export default function MarkStudentAttendance() {
+export default function MarkStudentAttendance({ departmentId, yearId, classId, className }: { departmentId: string; yearId: string; classId: string; className: string; }) {
     const { toast } = useToast();
     const firestore = useFirestore();
     const { user } = useUser();
@@ -66,8 +65,8 @@ export default function MarkStudentAttendance() {
 
     const studentsAttendanceCollectionRef = useMemoFirebase(() => {
         if (!user) return null;
-        return collection(firestore, 'organizations', user.uid, 'studentAttendance');
-    }, [firestore, user]);
+        return collection(firestore, 'organizations', user.uid, 'departments', departmentId, 'years', yearId, 'classes', classId, 'students');
+    }, [firestore, user, departmentId, yearId, classId]);
 
     const { data: students, isLoading } = useCollection<StudentAttendance>(studentsAttendanceCollectionRef);
 
@@ -76,13 +75,12 @@ export default function MarkStudentAttendance() {
       defaultValues: {
         name: '',
         rollNo: '',
-        class: '',
       },
     });
 
     const handleStatusChange = (studentId: string, newStatus: Status) => {
         if (!user) return;
-        const docRef = doc(firestore, 'organizations', user.uid, 'studentAttendance', studentId);
+        const docRef = doc(firestore, 'organizations', user.uid, 'departments', departmentId, 'years', yearId, 'classes', classId, 'students', studentId);
         setDocumentNonBlocking(docRef, { status: newStatus }, { merge: true });
     }
 
@@ -91,6 +89,7 @@ export default function MarkStudentAttendance() {
       
       addDocumentNonBlocking(studentsAttendanceCollectionRef, {
         ...values,
+        class: className,
         status: 'Unmarked',
       });
       
@@ -128,7 +127,7 @@ export default function MarkStudentAttendance() {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
         <div>
-          <p className="text-muted-foreground">Mark and manage attendance records</p>
+          <p className="text-muted-foreground">Mark and manage attendance records for {decodeURIComponent(className)}</p>
         </div>
         <Button onClick={() => setIsAddStudentDialogOpen(true)}>
           <Plus className="mr-2 h-4 w-4" />
@@ -267,19 +266,6 @@ export default function MarkStudentAttendance() {
                       <FormLabel>Roll Number</FormLabel>
                       <FormControl>
                         <Input {...field} placeholder="e.g. 101" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="class"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Class/Section</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="e.g. 10-A" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
