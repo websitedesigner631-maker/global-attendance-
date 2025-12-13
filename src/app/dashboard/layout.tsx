@@ -2,8 +2,6 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { useEffect } from 'react';
-import DashboardHeader from './header';
-
 
 export default function DashboardLayout({
   children,
@@ -27,23 +25,12 @@ export default function DashboardLayout({
       </div>
     );
   }
-  
-  if(pathname === '/dashboard') {
-    return (
-       <div className="flex flex-col h-screen">
-          <main className="flex-1 p-4 md:p-8 overflow-y-auto">
-            {children}
-          </main>
-        </div>
-    )
-  }
 
   return (
     <div className="flex flex-col h-screen">
-        <DashboardHeader />
-        <main className="flex-1 p-4 md:p-8 overflow-y-auto bg-muted/40">
-            {children}
-        </main>
+      <main className="flex-1 p-4 md:p-8 overflow-y-auto bg-muted/40">
+        {children}
+      </main>
     </div>
   );
 }
