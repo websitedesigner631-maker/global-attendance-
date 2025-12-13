@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Search, Filter, Check, X, Plus, BrainCircuit, FileText, BarChart3, Download, Edit, Trash2 } from 'lucide-react';
+import { Search, Filter, Check, X, Plus, FileText, BarChart3, Download, Edit, Trash2, Calendar as CalendarIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useCollection, useFirestore, useUser, useMemoFirebase, useDoc } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
@@ -45,6 +45,13 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { identifyAttendanceIssues, AttendanceIssueIdentifierOutput } from '@/ai/flows/attendance-issue-identifier';
 import { generateAttendanceSummary, GenerateAttendanceSummaryOutput } from '@/ai/flows/generate-attendance-summary';
@@ -64,6 +71,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
     const firestore = useFirestore();
     const { user } = useUser();
     const [filter, setFilter] = useState('All');
+    const [date, setDate] = useState<Date>(new Date());
     const [isAddStudentDialogOpen, setIsAddStudentDialogOpen] = useState(false);
     const [isEditStudentDialogOpen, setIsEditStudentDialogOpen] = useState(false);
     const [isDeleteStudentDialogOpen, setIsDeleteStudentDialogOpen] = useState(false);
@@ -259,20 +267,43 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input placeholder="Search students..." className="pl-10" />
             </div>
-            <div className="w-full md:w-auto">
-              <Select onValueChange={setFilter} defaultValue="All">
-                <SelectTrigger className="w-full md:w-[180px]">
-                  <Filter className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="All Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="All">All Status</SelectItem>
-                  <SelectItem value="Present">Present</SelectItem>
-                  <SelectItem value="Absent">Absent</SelectItem>
-                  <SelectItem value="Late">Late</SelectItem>
-                  <SelectItem value="Unmarked">Unmarked</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="flex items-center gap-2">
+                <Popover>
+                    <PopoverTrigger asChild>
+                    <Button
+                        variant={'outline'}
+                        className={cn(
+                        'w-full md:w-[240px] justify-start text-left font-normal',
+                        !date && 'text-muted-foreground'
+                        )}
+                    >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {date ? format(date, 'PPP') : <span>Pick a date</span>}
+                    </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                        mode="single"
+                        selected={date}
+                        onSelect={(d) => setDate(d || new Date())}
+                        initialFocus
+                    />
+                    </PopoverContent>
+                </Popover>
+
+                <Select onValueChange={setFilter} defaultValue="All">
+                    <SelectTrigger className="w-full md:w-[180px]">
+                    <Filter className="h-4 w-4 mr-2" />
+                    <SelectValue placeholder="All Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                    <SelectItem value="All">All Status</SelectItem>
+                    <SelectItem value="Present">Present</SelectItem>
+                    <SelectItem value="Absent">Absent</SelectItem>
+                    <SelectItem value="Late">Late</SelectItem>
+                    <SelectItem value="Unmarked">Unmarked</SelectItem>
+                    </SelectContent>
+                </Select>
             </div>
           </div>
 
@@ -535,3 +566,5 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
     </div>
   );
 }
+
+    
