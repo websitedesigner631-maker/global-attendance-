@@ -20,6 +20,7 @@ import {
   Laptop,
   Smartphone,
   FileText,
+  Palette,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -30,6 +31,7 @@ import {
   SelectValue,
 } from '../ui/select';
 import { Textarea } from '../ui/textarea';
+import { ThemeToggle } from '../theme-toggle';
 
 type NavItem = {
   id: string;
@@ -43,6 +45,7 @@ const navItems: NavItem[] = [
   { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'security', label: 'Security', icon: Shield },
   { id: 'billing', label: 'Billing', icon: CreditCard },
+  { id: 'appearance', label: 'Appearance', icon: Palette },
 ];
 
 const activeSessions = [
@@ -351,6 +354,31 @@ export default function Settings() {
                         ))}
                     </div>
                 </div>
+            </CardContent>
+          </Card>
+        );
+      case 'appearance':
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle>Appearance</CardTitle>
+              <CardDescription>
+                Customize the look and feel of your application.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-2">
+                <Label>Theme</Label>
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                  <div>
+                    <p className="font-medium">Interface Theme</p>
+                    <p className="text-sm text-muted-foreground">
+                      Select a light, dark, or system theme.
+                    </p>
+                  </div>
+                  <ThemeToggle />
+                </div>
+              </div>
             </CardContent>
           </Card>
         );
