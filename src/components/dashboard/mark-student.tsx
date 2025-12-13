@@ -96,8 +96,9 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
 
     useEffect(() => {
         const fetchAttendance = async () => {
-            if (!studentsCollectionRef || !dateString) return;
+            if (!studentsCollectionRef || !date) return;
             setIsLoading(true);
+            const currentDateString = format(date, 'yyyy-MM-dd');
 
             try {
                 // 1. Get all students for the class
@@ -105,7 +106,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
                 const allStudents = studentsSnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Student));
 
                 // 2. Get attendance for the selected date
-                const attendanceDocRef = doc(firestore, 'organizations', user!.uid, 'studentAttendance', `${classId}_${dateString}`);
+                const attendanceDocRef = doc(firestore, 'organizations', user!.uid, 'studentAttendance', `${classId}_${currentDateString}`);
                 const attendanceSnapshot = await getDocs(collection(attendanceDocRef, 'records'));
 
                 const attendanceMap = new Map<string, Status>();
@@ -129,7 +130,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
         };
 
         fetchAttendance();
-    }, [studentsCollectionRef, dateString, firestore, user, classId, toast]);
+    }, [studentsCollectionRef, date, firestore, user, classId, toast]);
 
     const form = useForm<z.infer<typeof studentSchema>>({
       resolver: zodResolver(studentSchema),
