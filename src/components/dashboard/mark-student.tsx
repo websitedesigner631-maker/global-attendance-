@@ -1,5 +1,8 @@
 'use client';
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
 import {
   Card,
   CardContent,
@@ -22,19 +25,44 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Search, Filter, Check, X } from 'lucide-react';
+import { Search, Filter, Check, X, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
-import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { useToast } from '@/hooks/use-toast';
 
 type Status = 'Present' | 'Absent' | 'Late' | 'Unmarked';
 type StudentAttendance = { id: string; rollNo: string; name: string; class: string; status: Status };
 
+const studentSchema = z.object({
+  name: z.string().min(1, 'Name is required'),
+  rollNo: z.string().min(1, 'Roll number is required'),
+  class: z.string().min(1, 'Class is required'),
+});
+
 export default function MarkStudentAttendance() {
+    const { toast } = useToast();
     const firestore = useFirestore();
     const { user } = useUser();
     const [filter, setFilter] = useState('All');
+    const [isAddStudentDialogOpen, setIsAddStudentDialogOpen] = useState(false);
 
     const studentsAttendanceCollectionRef = useMemoFirebase(() => {
         if (!user) return null;
@@ -43,11 +71,37 @@ export default function MarkStudentAttendance() {
 
     const { data: students, isLoading } = useCollection<StudentAttendance>(studentsAttendanceCollectionRef);
 
+    const form = useForm<z.infer<typeof studentSchema>>({
+      resolver: zodResolver(studentSchema),
+      defaultValues: {
+        name: '',
+        rollNo: '',
+        class: '',
+      },
+    });
+
     const handleStatusChange = (studentId: string, newStatus: Status) => {
         if (!user) return;
         const docRef = doc(firestore, 'organizations', user.uid, 'studentAttendance', studentId);
         setDocumentNonBlocking(docRef, { status: newStatus }, { merge: true });
     }
+
+    const onAddStudentSubmit = (values: z.infer<typeof studentSchema>>) => {
+      if (!studentsAttendanceCollectionRef) return;
+      
+      addDocumentNonBlocking(studentsAttendanceCollectionRef, {
+        ...values,
+        status: 'Unmarked',
+      });
+      
+      toast({
+        title: 'Student Added',
+        description: `${values.name} has been added to the attendance sheet.`,
+      });
+      
+      form.reset();
+      setIsAddStudentDialogOpen(false);
+    };
 
     const getStats = () => {
         const total = students?.length || 0;
@@ -72,7 +126,15 @@ export default function MarkStudentAttendance() {
 
   return (
     <div className="space-y-6">
-      <p className="text-muted-foreground">Mark and manage attendance records</p>
+      <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
+        <div>
+          <p className="text-muted-foreground">Mark and manage attendance records</p>
+        </div>
+        <Button onClick={() => setIsAddStudentDialogOpen(true)}>
+          <Plus className="mr-2 h-4 w-4" />
+          Add Student
+        </Button>
+      </div>
       
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         {statCards.map(stat => (
@@ -158,8 +220,8 @@ export default function MarkStudentAttendance() {
                   </TableRow>
                 )) : (
                     <TableRow>
-                        <TableCell colSpan={5} className="text-center text-muted-foreground">
-                            No students to mark.
+                        <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                            No students to mark. Click "Add Student" to begin.
                         </TableCell>
                     </TableRow>
                 )}
@@ -168,6 +230,74 @@ export default function MarkStudentAttendance() {
           </div>
         </CardContent>
       </Card>
+      
+      {/* Add Student Dialog */}
+      <Dialog open={isAddStudentDialogOpen} onOpenChange={setIsAddStudentDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onAddStudentSubmit)}>
+              <DialogHeader>
+                <DialogTitle>Add New Student</DialogTitle>
+                <DialogClose asChild>
+                  <button className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                    <X className="h-4 w-4" />
+                    <span className="sr-only">Close</span>
+                  </button>
+                </DialogClose>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Full Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="e.g. John Doe" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="rollNo"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Roll Number</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="e.g. 101" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="class"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Class/Section</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="e.g. 10-A" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button type="button" variant="outline" onClick={() => form.reset()}>
+                    Cancel
+                  </Button>
+                </DialogClose>
+                <Button type="submit">Add Student</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
