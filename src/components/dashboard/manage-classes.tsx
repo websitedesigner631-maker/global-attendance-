@@ -61,6 +61,7 @@ type Subject = {
 const classSchema = z.object({
   name: z.string().min(1, 'Section name is required'),
   teacherId: z.string().min(1, "Teacher's name is required"),
+  teacherEmail: z.string().email().optional(),
   subjectId: z.string().min(1, 'Subject is required'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
@@ -105,6 +106,7 @@ export default function ManageClasses({
     defaultValues: {
       name: '',
       teacherId: '',
+      teacherEmail: '',
       subjectId: '',
       password: '',
     },
@@ -173,6 +175,7 @@ export default function ManageClasses({
     classForm.reset({
         name: cls.name,
         teacherId: teacher ? teacher.id : '',
+        teacherEmail: teacher ? teacher.email : '',
         subjectId: subject ? subject.id : '',
         password: cls.password,
     });
@@ -192,6 +195,17 @@ export default function ManageClasses({
 
   const filteredClasses = classes?.filter(c => subjectFilter === 'All' || c.subject === subjectFilter);
 
+    useEffect(() => {
+    const subscription = classForm.watch((value, { name }) => {
+      if (name === 'teacherId' && teachers) {
+        const selectedTeacher = teachers.find(t => t.id === value.teacherId);
+        if (selectedTeacher) {
+          classForm.setValue('teacherEmail', selectedTeacher.email);
+        }
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [classForm, teachers]);
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
@@ -334,6 +348,19 @@ export default function ManageClasses({
                     </FormItem>
                   )}
                 />
+                <FormField
+                  control={classForm.control}
+                  name="teacherEmail"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input {...field} readOnly placeholder="Teacher's email" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                  <FormField
                   control={classForm.control}
                   name="subjectId"
@@ -442,11 +469,24 @@ export default function ManageClasses({
                 />
                 <FormField
                   control={classForm.control}
+                  name="teacherEmail"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input {...field} readOnly placeholder="Teacher's email" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={classForm.control}
                   name="subjectId"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Subject</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValuechange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder={isLoadingSubjects ? "Loading..." : "Select a subject"} />
