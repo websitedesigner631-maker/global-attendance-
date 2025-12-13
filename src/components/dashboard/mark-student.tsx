@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/button';
 import { Search, Filter, Check, X, Plus, FileText, BarChart3, Download, Edit, Trash2, Calendar as CalendarIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useCollection, useFirestore, useUser, useMemoFirebase, useDoc } from '@/firebase';
-import { collection, doc } from 'firebase/firestore';
+import { collection, doc, getDocs, writeBatch } from 'firebase/firestore';
 import { addDocumentNonBlocking, setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import {
   Dialog,
@@ -59,7 +59,8 @@ import Link from 'next/link';
 
 
 type Status = 'Present' | 'Absent' | 'Late' | 'Unmarked';
-type StudentAttendance = { id: string; rollNo: string; name: string; class: string; status: Status };
+type Student = { id: string; rollNo: string; name: string; class: string; };
+type StudentAttendance = Student & { status: Status };
 
 const studentSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -84,12 +85,56 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
     const [tempDate, setTempDate] = useState<Date | undefined>(new Date());
 
-    const studentsAttendanceCollectionRef = useMemoFirebase(() => {
+    const [attendanceData, setAttendanceData] = useState<StudentAttendance[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+
+    const studentsCollectionRef = useMemoFirebase(() => {
         if (!user) return null;
         return collection(firestore, 'organizations', user.uid, 'departments', departmentId, 'years', yearId, 'classes', classId, 'students');
     }, [firestore, user, departmentId, yearId, classId]);
 
-    const { data: students, isLoading } = useCollection<StudentAttendance>(studentsAttendanceCollectionRef);
+    const dateString = date ? format(date, 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd');
+    const attendanceForDateRef = useMemoFirebase(() => {
+        if (!user) return null;
+        return doc(firestore, 'organizations', user.uid, 'studentAttendance', dateString);
+    }, [firestore, user, dateString]);
+
+    useEffect(() => {
+        const fetchAttendance = async () => {
+            if (!studentsCollectionRef || !dateString) return;
+            setIsLoading(true);
+
+            try {
+                // 1. Get all students for the class
+                const studentsSnapshot = await getDocs(studentsCollectionRef);
+                const allStudents = studentsSnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Student));
+
+                // 2. Get attendance for the selected date
+                const attendanceDocRef = doc(firestore, 'organizations', user!.uid, 'studentAttendance', `${classId}_${dateString}`);
+                const attendanceSnapshot = await getDocs(collection(attendanceDocRef, 'records'));
+
+                const attendanceMap = new Map<string, Status>();
+                attendanceSnapshot.forEach(doc => {
+                    attendanceMap.set(doc.id, doc.data().status);
+                });
+
+                // 3. Combine student list with attendance status
+                const combinedData = allStudents.map(student => ({
+                    ...student,
+                    status: attendanceMap.get(student.id) || 'Unmarked'
+                }));
+                
+                setAttendanceData(combinedData);
+            } catch (error) {
+                console.error("Error fetching attendance: ", error);
+                toast({ variant: "destructive", title: "Error fetching data" });
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchAttendance();
+    }, [studentsCollectionRef, dateString, firestore, user, classId, toast]);
 
     const form = useForm<z.infer<typeof studentSchema>>({
       resolver: zodResolver(studentSchema),
@@ -99,19 +144,32 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
       },
     });
 
-    const handleStatusChange = (studentId: string, newStatus: Status) => {
-        if (!user) return;
-        const docRef = doc(firestore, 'organizations', user.uid, 'departments', departmentId, 'years', yearId, 'classes', classId, 'students', studentId);
-        setDocumentNonBlocking(docRef, { status: newStatus }, { merge: true });
+    const handleStatusChange = async (studentId: string, newStatus: Status) => {
+        if (!user || !dateString) return;
+        
+        try {
+            const attendanceDocRef = doc(firestore, 'organizations', user.uid, 'studentAttendance', `${classId}_${dateString}`, 'records', studentId);
+            await setDocumentNonBlocking(attendanceDocRef, { status: newStatus }, { merge: true });
+
+            setAttendanceData(prev => prev.map(s => s.id === studentId ? { ...s, status: newStatus } : s));
+
+        } catch (error) {
+            console.error("Error updating status: ", error);
+            toast({ variant: 'destructive', title: 'Could not update status' });
+        }
     }
 
     const onAddStudentSubmit = (values: z.infer<typeof studentSchema>) => {
-      if (!studentsAttendanceCollectionRef) return;
+      if (!studentsCollectionRef) return;
       
-      addDocumentNonBlocking(studentsAttendanceCollectionRef, {
+      addDocumentNonBlocking(studentsCollectionRef, {
         ...values,
-        class: className,
-        status: 'Unmarked',
+        class: className
+      }).then(newDocRef => {
+          if (newDocRef) {
+            const newStudent = { id: newDocRef.id, ...values, class: className, status: 'Unmarked' as Status };
+            setAttendanceData(prev => [...prev, newStudent]);
+          }
       });
       
       toast({
@@ -136,6 +194,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
         if (!user || !selectedStudent) return;
         const docRef = doc(firestore, 'organizations', user.uid, 'departments', departmentId, 'years', yearId, 'classes', classId, 'students', selectedStudent.id);
         setDocumentNonBlocking(docRef, values, { merge: true });
+        setAttendanceData(prev => prev.map(s => s.id === selectedStudent.id ? { ...s, ...values } : s));
         toast({
             title: 'Student Updated',
             description: `${values.name}'s information has been updated.`,
@@ -153,6 +212,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
         if (!user || !selectedStudent) return;
         const docRef = doc(firestore, 'organizations', user.uid, 'departments', departmentId, 'years', yearId, 'classes', classId, 'students', selectedStudent.id);
         deleteDocumentNonBlocking(docRef);
+        setAttendanceData(prev => prev.filter(s => s.id !== selectedStudent.id));
         toast({
             title: 'Student Deleted',
             description: `${selectedStudent.name} has been removed.`,
@@ -163,7 +223,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
     };
 
     const handleGenerateSummary = async () => {
-        if (!students || students.length === 0) {
+        if (!attendanceData || attendanceData.length === 0) {
             toast({ variant: 'destructive', title: 'No data to summarize' });
             return;
         }
@@ -171,7 +231,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
         setIsSummaryDialogOpen(true);
         try {
             const summaryResult = await generateAttendanceSummary({
-                attendanceData: JSON.stringify(students),
+                attendanceData: JSON.stringify(attendanceData),
                 className: className,
                 teacherName: 'The Teacher'
             });
@@ -185,14 +245,14 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
     }
     
     const handleIdentifyIssues = async () => {
-        if (!students || students.length === 0) {
+        if (!attendanceData || attendanceData.length === 0) {
             toast({ variant: 'destructive', title: 'No data for analysis' });
             return;
         }
         setIsAiLoading(true);
         setIsIssuesDialogOpen(true);
         try {
-            const issuesResult = await identifyAttendanceIssues({ attendanceData: JSON.stringify(students) });
+            const issuesResult = await identifyAttendanceIssues({ attendanceData: JSON.stringify(attendanceData) });
             setIssues(issuesResult);
         } catch (e) {
             toast({ variant: 'destructive', title: 'Error identifying issues' });
@@ -208,11 +268,11 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
     }
 
     const getStats = () => {
-        const total = students?.length || 0;
-        const present = students?.filter(s => s.status === 'Present').length || 0;
-        const absent = students?.filter(s => s.status === 'Absent').length || 0;
-        const late = students?.filter(s => s.status === 'Late').length || 0;
-        const unmarked = students?.filter(s => s.status === 'Unmarked').length || 0;
+        const total = attendanceData?.length || 0;
+        const present = attendanceData?.filter(s => s.status === 'Present').length || 0;
+        const absent = attendanceData?.filter(s => s.status === 'Absent').length || 0;
+        const late = attendanceData?.filter(s => s.status === 'Late').length || 0;
+        const unmarked = attendanceData?.filter(s => s.status === 'Unmarked').length || 0;
         return { total, present, absent, late, unmarked };
     }
 
@@ -226,7 +286,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
         { title: 'Unmarked', value: stats.unmarked, color: 'bg-blue-100 dark:bg-blue-900/50' },
     ];
     
-    const filteredStudents = students?.filter(s => filter === 'All' || s.status === filter) || [];
+    const filteredStudents = attendanceData?.filter(s => filter === 'All' || s.status === filter) || [];
 
   return (
     <div className="space-y-6">
@@ -550,7 +610,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
                     {issues && issues.studentsWithIssues.length > 0 ? (
                         <div className="space-y-4">
                             {issues.studentsWithIssues.map(issue => {
-                                const student = students?.find(s => s.id === issue.studentId);
+                                const student = attendanceData?.find(s => s.id === issue.studentId);
                                 return (
                                     <Card key={issue.studentId}>
                                         <CardHeader>

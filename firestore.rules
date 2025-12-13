@@ -14,24 +14,10 @@
  * - /organizations/{organizationId}: The root document for a tenant.
  * - /organizations/{organizationId}/departments/{departmentId}: Departments within an organization.
  * - /organizations/{organizationId}/users/{userId}: User profiles scoped to an organization.
- * - /organizations/{organizationId}/attendance_records/{recordId}: Private data for a user.
+ * - /organizations/{organizationId}/studentAttendance/{attendanceDocId}/records/{studentId}: Daily attendance data.
  * - /plans/{planId}: Publicly readable pricing information.
  * - /testimonials/{testimonialId}: Publicly readable user testimonials.
  * - /roles_admin/{userId}: A collection where the existence of a document grants global admin privileges.
- *
- * Key Security Decisions:
- * - Denormalization for Authorization: User documents contain a denormalized `organizationId`
- *   to check for membership within a tenant without requiring extra `get()` calls in most rules.
- * - Global Admin Role: A top-level `/roles_admin` collection is used to manage
- *   admin privileges. This provides a single source of truth for administrative access.
- * - Public vs. Private Data: Public information like plans and testimonials are in
- *   top-level collections with open read access. Tenant-specific and user-private data
- *   is nested and strictly controlled.
- * - User Data Access: Within an organization, users can view profiles of other members.
- *   However, they can only write to their own profile and their own subcollections (e.g., attendance_records).
- * - Prototyping Flexibility: Data shapes are not strictly enforced. Validation is limited
- *   to fields critical for authorization and relational integrity (e.g., ensuring a user's `id`
- *   matches their document ID upon creation).
  */
 rules_version = '2';
 service cloud.firestore {
@@ -152,6 +138,13 @@ service cloud.firestore {
             }
         }
       }
+      
+      match /studentAttendance/{attendanceDocId} {
+        allow read, write: if isSignedIn();
+        match /records/{studentId} {
+            allow read, write: if isSignedIn();
+        }
+      }
 
       match /employees/{employeeId} {
         allow read, write: if isSignedIn();
@@ -184,10 +177,6 @@ service cloud.firestore {
           allow read, write: if isOwner(userId) || isAdmin();
         }
       }
-    }
-    
-    match /organizations/{organizationId}/studentAttendance/{studentId} {
-        allow read, write: if isSignedIn();
     }
     
     match /organizations/{organizationId}/schedules/{day}/items/{itemId} {

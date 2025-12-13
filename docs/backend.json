@@ -277,10 +277,18 @@
         "id": { "type": "string", "description": "Unique identifier for the Student." },
         "name": { "type": "string", "description": "Full name of the student." },
         "rollNo": { "type": "string", "description": "Roll number of the student." },
-        "class": { "type": "string", "description": "The class the student belongs to." },
+        "class": { "type": "string", "description": "The class the student belongs to." }
+      },
+      "required": ["id", "name", "rollNo", "class"]
+    },
+    "DailyAttendance": {
+      "title": "DailyAttendance",
+      "type": "object",
+      "description": "Represents the attendance status of a single student for a single day.",
+      "properties": {
         "status": { "type": "string", "enum": ["Present", "Absent", "Late", "Unmarked"], "description": "Attendance status for a given day." }
       },
-      "required": ["id", "name", "rollNo", "class", "status"]
+      "required": ["status"]
     }
   },
   "auth": {
@@ -341,6 +349,14 @@
           "entityName": "Student",
           "schema": { "$ref": "#/entities/Student" },
           "description": "Stores students within a specific class."
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/studentAttendance/{attendanceDocId}/records/{studentId}",
+        "definition": {
+            "entityName": "DailyAttendance",
+            "schema": { "$ref": "#/entities/DailyAttendance" },
+            "description": "Stores the attendance status for a single student on a specific day. The attendanceDocId is a composite key like '{classId}_{YYYY-MM-DD}'."
         }
       },
       {
