@@ -198,6 +198,10 @@ service cloud.firestore {
         allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
     }
     
+    match /organizations/{organizationId}/students {
+        allow list: if isMemberOfOrg(organizationId) || isAdmin();
+    }
+    
     match /organizations/{organizationId}/teachers/{teacherId} {
         allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
     }
