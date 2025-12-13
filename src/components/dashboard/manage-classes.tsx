@@ -34,6 +34,7 @@ import Link from 'next/link';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 
 type Class = {
@@ -51,6 +52,17 @@ const classSchema = z.object({
   subject: z.string().min(1, 'Subject is required'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
+
+const subjects = [
+    { id: 'math', name: 'Mathematics' },
+    { id: 'science', name: 'Science' },
+    { id: 'english', name: 'English' },
+    { id: 'history', name: 'History' },
+    { id: 'geography', name: 'Geography' },
+    { id: 'art', name: 'Art' },
+    { id: 'music', name: 'Music' },
+    { id: 'pe', name: 'Physical Education' },
+];
 
 
 export default function ManageClasses({
@@ -243,9 +255,18 @@ export default function ManageClasses({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Subject</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="e.g. Mathematics" />
-                      </FormControl>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a subject" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {subjects.map(subject => (
+                            <SelectItem key={subject.id} value={subject.name}>{subject.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
