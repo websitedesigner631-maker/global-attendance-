@@ -83,7 +83,6 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
     const [issues, setIssues] = useState<AttendanceIssueIdentifierOutput | null>(null);
     const [isAiLoading, setIsAiLoading] = useState(false);
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
-    const [tempDate, setTempDate] = useState<Date | undefined>(new Date());
 
     const [attendanceData, setAttendanceData] = useState<StudentAttendance[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -94,10 +93,6 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
     }, [firestore, user, departmentId, yearId, classId]);
 
     const dateString = date ? format(date, 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd');
-    const attendanceForDateRef = useMemoFirebase(() => {
-        if (!user) return null;
-        return doc(firestore, 'organizations', user.uid, 'studentAttendance', dateString);
-    }, [firestore, user, dateString]);
 
     useEffect(() => {
         const fetchAttendance = async () => {
@@ -262,8 +257,8 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
         }
     }
     
-    const handleSetDate = () => {
-        setDate(tempDate);
+    const handleSetDate = (selectedDate: Date | undefined) => {
+        setDate(selectedDate);
         setIsCalendarOpen(false);
     }
 
@@ -298,11 +293,6 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
             <Button variant="outline" asChild>
                 <Link href="/dashboard/analytics">
                     <BarChart3 className="mr-2 h-4 w-4" /> Analytics
-                </Link>
-            </Button>
-            <Button variant="outline" asChild>
-                <Link href="/dashboard/reports">
-                    <FileText className="mr-2 h-4 w-4" /> Reports
                 </Link>
             </Button>
             <Button variant="outline" asChild>
@@ -351,13 +341,10 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
                     <PopoverContent className="w-auto p-0" align="start">
                     <Calendar
                         mode="single"
-                        selected={tempDate}
-                        onSelect={setTempDate}
+                        selected={date}
+                        onSelect={(day) => handleSetDate(day)}
                         initialFocus
                     />
-                    <div className="p-2 border-t flex justify-end">
-                        <Button onClick={handleSetDate} size="sm">Set</Button>
-                    </div>
                     </PopoverContent>
                 </Popover>
 
