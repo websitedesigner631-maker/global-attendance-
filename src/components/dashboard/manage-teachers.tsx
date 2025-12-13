@@ -38,10 +38,12 @@ import Link from 'next/link';
 type Teacher = {
     id: string;
     name: string;
+    email: string;
 };
 
 const teacherSchema = z.object({
     name: z.string().min(1, 'Full Name is required'),
+    email: z.string().email('A valid email is required'),
 });
 
 export default function ManageTeachers() {
@@ -79,12 +81,14 @@ export default function ManageTeachers() {
     resolver: zodResolver(teacherSchema),
     defaultValues: {
         name: '',
+        email: '',
     },
   });
 
   const handleAddClick = () => {
     form.reset({
         name: '',
+        email: '',
     });
     setIsAddDialogOpen(true);
   };
@@ -93,6 +97,7 @@ export default function ManageTeachers() {
     setSelectedTeacher(teacher);
     form.reset({
         name: teacher.name,
+        email: teacher.email,
     });
     setIsEditDialogOpen(true);
   };
@@ -114,6 +119,7 @@ export default function ManageTeachers() {
     const docRef = doc(firestore, 'organizations', user.uid, 'teachers', selectedTeacher.id);
     const updatedData = {
         name: values.name,
+        email: values.email,
     }
     setDocumentNonBlocking(docRef, updatedData, { merge: true });
 
@@ -129,6 +135,7 @@ export default function ManageTeachers() {
 
     const newTeacher = {
         name: values.name,
+        email: values.email,
     };
     addDocumentNonBlocking(teachersCollectionRef, newTeacher);
     setIsAddDialogOpen(false);
@@ -190,15 +197,19 @@ export default function ManageTeachers() {
                 <TableHeader>
                     <TableRow>
                         <TableHead>TEACHER</TableHead>
+                        <TableHead>EMAIL</TableHead>
                         <TableHead className="text-right">ACTIONS</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {isLoading && <TableRow><TableCell colSpan={2} className="text-center">Loading...</TableCell></TableRow>}
+                    {isLoading && <TableRow><TableCell colSpan={3} className="text-center">Loading...</TableCell></TableRow>}
                     {!isLoading && teachersData && teachersData.length > 0 ? teachersData.map((teacher) => (
                     <TableRow key={teacher.id}>
                         <TableCell>
                             <div className="font-medium">{teacher.name}</div>
+                        </TableCell>
+                         <TableCell>
+                            <div className="text-muted-foreground">{teacher.email}</div>
                         </TableCell>
                         <TableCell className="text-right">
                             <Button variant="ghost" size="icon" onClick={() => handleEditClick(teacher)}>
@@ -211,7 +222,7 @@ export default function ManageTeachers() {
                     </TableRow>
                     )) : (
                         <TableRow>
-                            <TableCell colSpan={2} className="text-center text-muted-foreground">
+                            <TableCell colSpan={3} className="text-center text-muted-foreground">
                                 No teachers found.
                             </TableCell>
                         </TableRow>
@@ -245,6 +256,19 @@ export default function ManageTeachers() {
                       <FormLabel>Full Name *</FormLabel>
                       <FormControl>
                         <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email *</FormLabel>
+                      <FormControl>
+                        <Input type="email" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -287,6 +311,19 @@ export default function ManageTeachers() {
                       <FormLabel>Full Name *</FormLabel>
                       <FormControl>
                         <Input {...field} placeholder="John Doe" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email *</FormLabel>
+                      <FormControl>
+                        <Input type="email" {...field} placeholder="john.doe@example.com" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

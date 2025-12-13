@@ -30,7 +30,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Trash2, Users, ArrowRight, X, User, Book, Edit } from 'lucide-react';
+import { Plus, Trash2, Users, ArrowRight, X, User, Book, Edit, Mail } from 'lucide-react';
 import Link from 'next/link';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
@@ -50,6 +50,7 @@ type Class = {
 type Teacher = {
   id: string;
   name: string;
+  email: string;
 };
 
 type Subject = {
@@ -61,7 +62,7 @@ const classSchema = z.object({
   name: z.string().min(1, 'Section name is required'),
   teacherId: z.string().min(1, "Teacher's name is required"),
   subjectId: z.string().min(1, 'Subject is required'),
-  password: z.string().min(6, 'Password must be at least 6 characters').optional().or(z.literal('')),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
 export default function ManageClasses({
@@ -122,7 +123,7 @@ export default function ManageClasses({
     addDocumentNonBlocking(classesCollectionRef, {
         name: values.name,
         teacherName: teacher.name,
-        teacherEmail: 'teacher@example.com',
+        teacherEmail: teacher.email,
         subject: subject.name,
         password: values.password
     });
@@ -148,6 +149,7 @@ export default function ManageClasses({
     const updatedData: Partial<Class> = {
       name: values.name,
       teacherName: teacher.name,
+      teacherEmail: teacher.email,
       subject: subject.name,
     };
 
@@ -172,7 +174,7 @@ export default function ManageClasses({
         name: cls.name,
         teacherId: teacher ? teacher.id : '',
         subjectId: subject ? subject.id : '',
-        password: '',
+        password: cls.password,
     });
     setIsEditClassDialogOpen(true);
   }
@@ -229,6 +231,10 @@ export default function ManageClasses({
                          <CardDescription className="flex items-center text-sm pt-1">
                             <User className="mr-2 h-4 w-4" />
                             {cls.teacherName}
+                        </CardDescription>
+                        <CardDescription className="flex items-center text-sm pt-1">
+                            <Mail className="mr-2 h-4 w-4" />
+                            {cls.teacherEmail}
                         </CardDescription>
                          <CardDescription className="flex items-center text-sm pt-1">
                             <Book className="mr-2 h-4 w-4" />
