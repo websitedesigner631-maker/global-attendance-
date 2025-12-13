@@ -61,7 +61,7 @@ type Subject = {
 const classSchema = z.object({
   name: z.string().min(1, 'Section name is required'),
   teacherId: z.string().min(1, "Teacher's name is required"),
-  teacherEmail: z.string().email().optional(),
+  teacherEmail: z.string().email(),
   subjectId: z.string().min(1, 'Subject is required'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
@@ -125,7 +125,7 @@ export default function ManageClasses({
     addDocumentNonBlocking(classesCollectionRef, {
         name: values.name,
         teacherName: teacher.name,
-        teacherEmail: teacher.email,
+        teacherEmail: values.teacherEmail,
         subject: subject.name,
         password: values.password
     });
@@ -151,7 +151,7 @@ export default function ManageClasses({
     const updatedData: Partial<Class> = {
       name: values.name,
       teacherName: teacher.name,
-      teacherEmail: teacher.email,
+      teacherEmail: values.teacherEmail,
       subject: subject.name,
     };
 
@@ -175,9 +175,9 @@ export default function ManageClasses({
     classForm.reset({
         name: cls.name,
         teacherId: teacher ? teacher.id : '',
-        teacherEmail: teacher ? teacher.email : '',
+        teacherEmail: cls.teacherEmail,
         subjectId: subject ? subject.id : '',
-        password: cls.password,
+        password: '',
     });
     setIsEditClassDialogOpen(true);
   }
@@ -355,7 +355,7 @@ export default function ManageClasses({
                     <FormItem>
                       <FormLabel>Email</FormLabel>
                       <FormControl>
-                        <Input {...field} readOnly placeholder="Teacher's email" />
+                        <Input {...field} placeholder="Teacher's email" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -474,7 +474,7 @@ export default function ManageClasses({
                     <FormItem>
                       <FormLabel>Email</FormLabel>
                       <FormControl>
-                        <Input {...field} readOnly placeholder="Teacher's email" />
+                        <Input {...field} placeholder="Teacher's email" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -486,7 +486,7 @@ export default function ManageClasses({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Subject</FormLabel>
-                      <Select onValuechange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder={isLoadingSubjects ? "Loading..." : "Select a subject"} />
