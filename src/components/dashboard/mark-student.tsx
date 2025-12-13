@@ -71,7 +71,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
     const firestore = useFirestore();
     const { user } = useUser();
     const [filter, setFilter] = useState('All');
-    const [date, setDate] = useState<Date>(new Date());
+    const [date, setDate] = useState<Date | undefined>(new Date());
     const [isAddStudentDialogOpen, setIsAddStudentDialogOpen] = useState(false);
     const [isEditStudentDialogOpen, setIsEditStudentDialogOpen] = useState(false);
     const [isDeleteStudentDialogOpen, setIsDeleteStudentDialogOpen] = useState(false);
@@ -285,7 +285,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
                     <Calendar
                         mode="single"
                         selected={date}
-                        onSelect={(d) => setDate(d || new Date())}
+                        onSelect={setDate}
                         initialFocus
                     />
                     </PopoverContent>
@@ -566,5 +566,3 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
     </div>
   );
 }
-
-    
