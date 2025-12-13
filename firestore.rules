@@ -187,23 +187,23 @@ service cloud.firestore {
     }
     
     match /organizations/{organizationId}/studentAttendance/{studentId} {
-        allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
+        allow read, write: if isSignedIn();
     }
     
     match /organizations/{organizationId}/schedules/{day}/items/{itemId} {
-        allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
+        allow read, write: if isSignedIn();
     }
     
     match /organizations/{organizationId}/students/{studentId} {
-        allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
+        allow read, write: if isSignedIn();
     }
     
     match /organizations/{organizationId}/students {
-        allow list: if isMemberOfOrg(organizationId) || isAdmin();
+        allow list: if isSignedIn();
     }
     
     match /organizations/{organizationId}/teachers/{teacherId} {
-        allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
+        allow read, write: if isSignedIn();
     }
 
     /**
