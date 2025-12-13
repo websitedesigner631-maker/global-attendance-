@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Search, Filter, Check, X, Plus, BrainCircuit, FileText } from 'lucide-react';
+import { Search, Filter, Check, X, Plus, BrainCircuit, FileText, BarChart3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
@@ -47,6 +47,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { identifyAttendanceIssues, AttendanceIssueIdentifierOutput } from '@/ai/flows/attendance-issue-identifier';
 import { generateAttendanceSummary, GenerateAttendanceSummaryOutput } from '@/ai/flows/generate-attendance-summary';
+import Link from 'next/link';
 
 
 type Status = 'Present' | 'Absent' | 'Late' | 'Unmarked';
@@ -176,6 +177,11 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
           <p className="text-muted-foreground">Mark and manage attendance records for {decodeURIComponent(className)}</p>
         </div>
         <div className="flex items-center gap-2">
+            <Button variant="outline" asChild>
+                <Link href="/dashboard/analytics">
+                    <BarChart3 className="mr-2 h-4 w-4" /> Analytics
+                </Link>
+            </Button>
             <Button variant="outline" onClick={handleGenerateSummary}><FileText className="mr-2 h-4 w-4" /> Gen. Summary</Button>
             <Button variant="outline" onClick={handleIdentifyIssues}><BrainCircuit className="mr-2 h-4 w-4" /> ID Issues</Button>
             <Button onClick={() => setIsAddStudentDialogOpen(true)}>
