@@ -6,7 +6,8 @@ import ManageYears from '@/components/dashboard/manage-years';
 import { useParams } from 'next/navigation';
 
 export default function ManageYearsPage() {
-  const params = useParams<{ departmentId: string }>();
+  const params = useParams();
+  const departmentId = params.departmentId as string;
 
   return (
     <div className="w-full min-h-screen flex flex-col bg-muted/40 p-4 sm:p-8">
@@ -19,7 +20,7 @@ export default function ManageYearsPage() {
           </Button>
       </div>
       <div className="flex-1">
-        <ManageYears departmentId={params.departmentId} />
+        <ManageYears departmentId={departmentId} />
       </div>
     </div>
   );

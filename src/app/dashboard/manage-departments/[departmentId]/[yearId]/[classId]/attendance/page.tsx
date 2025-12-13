@@ -9,8 +9,10 @@ import { doc } from 'firebase/firestore';
 
 
 export default function MarkStudentAttendancePage() {
-  const params = useParams<{ departmentId: string; yearId: string; classId: string;}>();
-  const { departmentId, yearId, classId } = params;
+  const params = useParams();
+  const departmentId = params.departmentId as string;
+  const yearId = params.yearId as string;
+  const classId = params.classId as string;
   const firestore = useFirestore();
   const { user } = useUser();
 
