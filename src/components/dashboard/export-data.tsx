@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 
 type DateRange = 'Last 1 Day' | 'Last 2 Days' | 'Last 3 Days' | 'All History';
-type DataType = 'Students Only' | 'Both';
+type DataType = 'Students Only';
 type ExportFormat = 'CSV' | 'Excel' | 'PDF';
 
 const dateRangeOptions: DateRange[] = [
@@ -20,7 +20,7 @@ const dateRangeOptions: DateRange[] = [
   'Last 3 Days',
   'All History',
 ];
-const dataTypeOptions: DataType[] = ['Students Only', 'Both'];
+const dataTypeOptions: DataType[] = ['Students Only'];
 const formatOptions: { name: ExportFormat; description: string }[] = [
   { name: 'CSV', description: 'Comma-separated values' },
   { name: 'Excel', description: 'Microsoft Excel file' },
@@ -42,19 +42,15 @@ export default function ExportData() {
   const estimatedRecords = {
     'Last 1 Day': {
       'Students Only': 0,
-      Both: 0,
     },
     'Last 2 Days': {
       'Students Only': 0,
-      Both: 0,
     },
     'Last 3 Days': {
       'Students Only': 0,
-      Both: 0,
     },
     'All History': {
       'Students Only': 0,
-      Both: 0,
     },
   };
   
@@ -76,7 +72,6 @@ export default function ExportData() {
    const getDataType = () => {
       switch(dataType) {
           case 'Students Only': return 'Students';
-          case 'Both': return 'Students & Employees';
       }
   }
 
@@ -122,7 +117,7 @@ export default function ExportData() {
                 <Filter className="h-4 w-4 text-muted-foreground" />
                 Data Type
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4">
                 {dataTypeOptions.map((option) => (
                   <Button
                     key={option}
