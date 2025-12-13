@@ -138,16 +138,16 @@ service cloud.firestore {
        * @path /organizations/{organizationId}/departments/{departmentId}
        */
       match /departments/{departmentId} {
-        allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
+        allow read, write: if isSignedIn();
         
         match /years/{yearId} {
-            allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
+            allow read, write: if isSignedIn();
 
             match /classes/{classId} {
-              allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
+              allow read, write: if isSignedIn();
 
               match /students/{studentId} {
-                allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
+                allow read, write: if isSignedIn();
               }
             }
         }
