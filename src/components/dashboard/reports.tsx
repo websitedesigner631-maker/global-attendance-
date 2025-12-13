@@ -28,6 +28,7 @@ import {
   GraduationCap,
   Scale,
   TrendingDown,
+  ArrowLeft,
 } from 'lucide-react';
 import {
   Popover,
@@ -39,6 +40,7 @@ import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { format } from 'date-fns';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 const recentReports: {
     title: string;
@@ -87,6 +89,7 @@ const quickAnalysisItems = [
 ];
 
 export default function Reports() {
+  const router = useRouter();
   const [dateFrom, setDateFrom] = useState<Date | undefined>(
     new Date()
   );
@@ -94,11 +97,19 @@ export default function Reports() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
-        <h1 className="text-2xl font-semibold">Reports</h1>
-        <p className="text-muted-foreground">
-          Generate detailed attendance and performance reports
-        </p>
+      <div className="flex flex-col md:flex-row justify-between md:items-start gap-4">
+        <div>
+            <div className="mb-4">
+                <Button variant="outline" onClick={() => router.back()}>
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Back
+                </Button>
+            </div>
+            <h1 className="text-2xl font-semibold">Reports</h1>
+            <p className="text-muted-foreground">
+            Generate detailed attendance and performance reports
+            </p>
+        </div>
       </div>
 
       <Card>
