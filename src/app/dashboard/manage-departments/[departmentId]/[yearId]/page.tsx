@@ -6,9 +6,7 @@ import ManageClasses from '@/components/dashboard/manage-classes';
 import { useParams } from 'next/navigation';
 
 export default function ManageClassesPage() {
-  const params = useParams();
-  const departmentId = params.departmentId as string;
-  const yearId = params.yearId as string;
+  const { departmentId, yearId } = useParams() as { departmentId: string; yearId: string; };
 
   return (
     <div className="w-full min-h-screen flex flex-col bg-muted/40 p-4 sm:p-8">
