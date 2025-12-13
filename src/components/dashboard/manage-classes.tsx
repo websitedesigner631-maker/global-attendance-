@@ -76,6 +76,7 @@ export default function ManageClasses({
   const firestore = useFirestore();
   const { user } = useUser();
   const [isAddClassDialogOpen, setIsAddClassDialogOpen] = useState(false);
+  const [subjectFilter, setSubjectFilter] = useState('All');
 
   const classesCollectionRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -123,26 +124,41 @@ export default function ManageClasses({
     });
   };
 
+  const filteredClasses = classes?.filter(c => subjectFilter === 'All' || c.subject === subjectFilter);
+
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center gap-4">
         <div>
           <CardDescription>
             Add, edit, or remove sections for this academic year.
           </CardDescription>
         </div>
-        <Button onClick={() => setIsAddClassDialogOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" /> Add Sec
-        </Button>
+        <div className="flex items-center gap-2">
+            <Select value={subjectFilter} onValueChange={setSubjectFilter}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Select Subject" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="All">All Subjects</SelectItem>
+                {subjects.map(subject => (
+                  <SelectItem key={subject.id} value={subject.name}>{subject.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button onClick={() => setIsAddClassDialogOpen(true)}>
+            <Plus className="mr-2 h-4 w-4" /> Add Sec
+            </Button>
+        </div>
       </div>
 
       <Card>
         <CardContent className="p-4">
           {isLoading && <p>Loading sections...</p>}
-          {!isLoading && classes && classes.length > 0 ? (
+          {!isLoading && filteredClasses && filteredClasses.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {classes.map((cls) => (
+              {filteredClasses.map((cls) => (
                 <Card key={cls.id}>
                     <CardHeader>
                         <CardTitle className="text-lg">{cls.name}</CardTitle>
@@ -179,7 +195,7 @@ export default function ManageClasses({
               <Users className="mx-auto h-12 w-12 text-muted-foreground" />
               <h3 className="mt-4 text-lg font-semibold">No Sections Found</h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Get started by adding your first section.
+                Get started by adding your first section, or adjust your filter.
               </p>
               <Button
                 className="mt-6"
