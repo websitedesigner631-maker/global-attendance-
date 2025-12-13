@@ -21,7 +21,8 @@ import {
   CalendarClock,
   Clock,
   ArrowUp,
-  ArrowDown
+  ArrowDown,
+  ArrowLeft
 } from 'lucide-react';
 import {
   LineChart,
@@ -42,6 +43,9 @@ import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where, getDocs, Timestamp } from 'firebase/firestore';
 import { subDays, format, eachDayOfInterval, startOfDay } from 'date-fns';
+import { Button } from '../ui/button';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 type Student = {
     id: string;
@@ -54,6 +58,7 @@ type Student = {
 
 
 export default function Analytics() {
+    const router = useRouter();
     const { user } = useUser();
     const firestore = useFirestore();
     const [selectedClass, setSelectedClass] = useState('all-classes');
@@ -80,9 +85,7 @@ export default function Analytics() {
         // but a better approach would be to fetch classes from the departments structure.
         // To keep it simple, we'll derive it from an initial unfiltered student load or assume a fixed list.
         // A better query would be to get ALL students just to build the list, then filter.
-        // Let's assume for now we can get it from the unfiltered students data.
-        const allClassesQuery = query(collection(firestore, 'organizations', user!.uid, 'students'));
-        getDocs(allClassesQuery).then(snapshot => {
+        getDocs(query(collection(firestore, user!.uid, 'students'))).then(snapshot => {
             const classNames = new Set(snapshot.docs.map(doc => doc.data().class));
             // In a real app, you'd set this into a state. For here, we'll use a derived list from the main students prop.
         })
@@ -178,8 +181,12 @@ export default function Analytics() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
+       <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
         <div>
+          <Button variant="outline" onClick={() => router.back()} className="mb-4">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back
+          </Button>
           <h1 className="text-2xl font-semibold">Analytics Dashboard</h1>
           <p className="text-muted-foreground">
             Visualize attendance trends and insights for {selectedClass === 'all-classes' ? 'all students' : `class ${selectedClass}`}.
