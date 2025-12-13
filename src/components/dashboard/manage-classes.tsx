@@ -47,10 +47,14 @@ type Class = {
   password?: string;
 };
 
+type Teacher = {
+  id: string;
+  name: string;
+};
+
 const classSchema = z.object({
   name: z.string().min(1, 'Section name is required'),
-  teacherName: z.string().min(1, "Teacher's name is required"),
-  teacherEmail: z.string().email("Invalid email for teacher"),
+  teacherId: z.string().min(1, "Teacher's name is required"),
   subject: z.string().min(1, 'Subject is required'),
   password: z.string().min(6, 'Password must be at least 6 characters').optional().or(z.literal('')),
 });
@@ -86,23 +90,40 @@ export default function ManageClasses({
     if (!user) return null;
     return collection(firestore, 'organizations', user.uid, 'departments', departmentId, 'years', yearId, 'classes');
   }, [firestore, user, departmentId, yearId]);
+  
+  const teachersCollectionRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, 'organizations', user.uid, 'teachers');
+  }, [firestore, user]);
 
   const { data: classes, isLoading } = useCollection<Class>(classesCollectionRef);
+  const { data: teachers, isLoading: isLoadingTeachers } = useCollection<Teacher>(teachersCollectionRef);
 
   const classForm = useForm<z.infer<typeof classSchema>>({
     resolver: zodResolver(classSchema),
     defaultValues: {
       name: '',
-      teacherName: '',
-      teacherEmail: '',
+      teacherId: '',
       subject: '',
       password: '',
     },
   });
 
   const onAddClassSubmit = (values: z.infer<typeof classSchema>) => {
-    if (!classesCollectionRef) return;
-    addDocumentNonBlocking(classesCollectionRef, values);
+    if (!classesCollectionRef || !teachers) return;
+    const teacher = teachers.find(t => t.id === values.teacherId);
+    if (!teacher) {
+        toast({ variant: 'destructive', title: 'Invalid Teacher' });
+        return;
+    }
+    
+    addDocumentNonBlocking(classesCollectionRef, {
+        name: values.name,
+        teacherName: teacher.name,
+        teacherEmail: 'teacher@example.com', // Placeholder, as we are not storing email per teacher
+        subject: values.subject,
+        password: values.password
+    });
     setIsAddClassDialogOpen(false);
     toast({
       title: 'Section Added',
@@ -112,13 +133,17 @@ export default function ManageClasses({
   };
   
   const onEditClassSubmit = (values: z.infer<typeof classSchema>) => {
-    if (!user || !selectedClass) return;
+    if (!user || !selectedClass || !teachers) return;
+    const teacher = teachers.find(t => t.id === values.teacherId);
+    if (!teacher) {
+        toast({ variant: 'destructive', title: 'Invalid Teacher' });
+        return;
+    }
     const classDocRef = doc(firestore, 'organizations', user.uid, 'departments', departmentId, 'years', yearId, 'classes', selectedClass.id);
     
-    const updatedData: Partial<z.infer<typeof classSchema>> = {
+    const updatedData: Partial<Class> = {
       name: values.name,
-      teacherName: values.teacherName,
-      teacherEmail: values.teacherEmail,
+      teacherName: teacher.name,
       subject: values.subject,
     };
 
@@ -137,10 +162,10 @@ export default function ManageClasses({
 
   const handleEditClick = (cls: Class) => {
     setSelectedClass(cls);
+    const teacher = teachers?.find(t => t.name === cls.teacherName);
     classForm.reset({
         name: cls.name,
-        teacherName: cls.teacherName,
-        teacherEmail: cls.teacherEmail,
+        teacherId: teacher ? teacher.id : '',
         subject: cls.subject,
         password: cls.password || '',
     });
@@ -278,26 +303,22 @@ export default function ManageClasses({
                 />
                  <FormField
                   control={classForm.control}
-                  name="teacherName"
+                  name="teacherId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Teacher Name</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="e.g. John Doe" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <FormField
-                  control={classForm.control}
-                  name="teacherEmail"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Teacher Email</FormLabel>
-                      <FormControl>
-                        <Input type="email" {...field} placeholder="e.g. john.doe@example.com" />
-                      </FormControl>
+                      <FormLabel>Teacher</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder={isLoadingTeachers ? "Loading..." : "Select a teacher"} />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {teachers?.map(teacher => (
+                            <SelectItem key={teacher.id} value={teacher.id}>{teacher.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -388,26 +409,22 @@ export default function ManageClasses({
                 />
                  <FormField
                   control={classForm.control}
-                  name="teacherName"
+                  name="teacherId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Teacher Name</FormLabel>
-                      <FormControl>
-                        <Input {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <FormField
-                  control={classForm.control}
-                  name="teacherEmail"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Teacher Email</FormLabel>
-                      <FormControl>
-                        <Input type="email" {...field} />
-                      </FormControl>
+                      <FormLabel>Teacher</FormLabel>
+                       <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                             <SelectValue placeholder={isLoadingTeachers ? "Loading..." : "Select a teacher"} />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {teachers?.map(teacher => (
+                            <SelectItem key={teacher.id} value={teacher.id}>{teacher.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -439,9 +456,9 @@ export default function ManageClasses({
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Password</FormLabel>
+                      <FormLabel>New Password (optional)</FormLabel>
                       <FormControl>
-                        <Input type="text" {...field} />
+                        <Input type="password" {...field} placeholder="Leave blank to keep current password"/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>

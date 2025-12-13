@@ -38,11 +38,10 @@ import { addDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocki
 import { collection, doc } from 'firebase/firestore';
 
 
-const teachers = [
-    { id: '1', name: 'Dr. Evelyn Reed' },
-    { id: '2', name: 'Mr. Samuel Greene' },
-    { id: '3', name: 'Ms. Clara Oswald' },
-];
+type Teacher = {
+  id: string;
+  name: string;
+};
 
 type Year = {
   id: string;
@@ -76,7 +75,13 @@ export default function ManageDepartments() {
     return collection(firestore, 'organizations', user.uid, 'departments');
   }, [firestore, user]);
 
+  const teachersCollectionRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, 'organizations', user.uid, 'teachers');
+  }, [firestore, user]);
+
   const { data: departments, isLoading } = useCollection<Department>(departmentsCollectionRef);
+  const { data: teachers, isLoading: isLoadingTeachers } = useCollection<Teacher>(teachersCollectionRef);
   
   const [isAddDeptDialogOpen, setIsAddDeptDialogOpen] = useState(false);
   const [isEditDeptDialogOpen, setIsEditDeptDialogOpen] = useState(false);
@@ -88,7 +93,7 @@ export default function ManageDepartments() {
   });
 
   const onAddDeptSubmit = (values: z.infer<typeof departmentSchema>) => {
-    if (!departmentsCollectionRef) return;
+    if (!departmentsCollectionRef || !teachers) return;
     const teacher = teachers.find(t => t.id === values.hodId);
     if (!teacher) {
         toast({ variant: "destructive", title: "Invalid Teacher" });
@@ -108,7 +113,7 @@ export default function ManageDepartments() {
   };
   
   const onEditDeptSubmit = (values: z.infer<typeof departmentSchema>) => {
-    if (!user || !selectedDept) return;
+    if (!user || !selectedDept || !teachers) return;
     const teacher = teachers.find(t => t.id === values.hodId);
     if (!teacher) {
         toast({ variant: "destructive", title: "Invalid Teacher" });
@@ -136,7 +141,7 @@ export default function ManageDepartments() {
 
   const handleEditClick = (dept: Department) => {
     setSelectedDept(dept);
-    const teacher = teachers.find(t => t.name === dept.hod);
+    const teacher = teachers?.find(t => t.name === dept.hod);
     deptForm.reset({
         name: dept.name,
         hodId: teacher ? teacher.id : '',
@@ -267,11 +272,11 @@ export default function ManageDepartments() {
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a teacher" />
+                            <SelectValue placeholder={isLoadingTeachers ? "Loading..." : "Select a teacher"} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {teachers.map(teacher => (
+                          {teachers?.map(teacher => (
                             <SelectItem key={teacher.id} value={teacher.id}>{teacher.name}</SelectItem>
                           ))}
                         </SelectContent>
@@ -358,11 +363,11 @@ export default function ManageDepartments() {
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a teacher" />
+                            <SelectValue placeholder={isLoadingTeachers ? "Loading..." : "Select a teacher"} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {teachers.map(teacher => (
+                          {teachers?.map(teacher => (
                             <SelectItem key={teacher.id} value={teacher.id}>{teacher.name}</SelectItem>
                           ))}
                         </SelectContent>
