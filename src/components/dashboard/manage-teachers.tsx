@@ -134,7 +134,7 @@ export default function ManageTeachers() {
     });
   }
 
-  const onEditSubmit = (values: z.infer<typeof teacherSchema>>) => {
+  const onEditSubmit = (values: z.infer<typeof teacherSchema>) => {
     if(!selectedTeacher || !user) return;
 
     const docRef = doc(firestore, 'organizations', user.uid, 'teachers', selectedTeacher.id);
@@ -155,7 +155,7 @@ export default function ManageTeachers() {
     });
   }
 
-  const onAddSubmit = (values: z.infer<typeof teacherSchema>>) => {
+  const onAddSubmit = (values: z.infer<typeof teacherSchema>) => {
     if (!teachersCollectionRef) return;
 
     const newTeacher = {
@@ -177,6 +177,14 @@ export default function ManageTeachers() {
 
   return (
     <div className="space-y-6">
+       <div className="mb-4">
+        <Button variant="outline" asChild>
+          <Link href="/dashboard">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Services
+          </Link>
+        </Button>
+      </div>
       <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Manage Teachers</h1>
@@ -515,3 +523,5 @@ export default function ManageTeachers() {
     </div>
   );
 }
+
+    
