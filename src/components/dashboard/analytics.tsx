@@ -42,7 +42,7 @@ import {
 } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, getDocs, Timestamp, collectionGroup } from 'firebase/firestore';
+import { collection, query, where, getDocs, Timestamp, collectionGroup, startAt, endAt, orderBy } from 'firebase/firestore';
 import { subDays, format, eachDayOfInterval, startOfDay } from 'date-fns';
 import { Button } from '../ui/button';
 import Link from 'next/link';
@@ -68,13 +68,21 @@ export default function Analytics() {
     const allStudentsQuery = useMemoFirebase(() => {
         if (!user) return null;
         
-        const baseCollectionGroup = collectionGroup(firestore, 'students');
+        const studentsCollectionGroup = collectionGroup(firestore, 'students');
+        const organizationPath = `organizations/${user.uid}`;
+        
+        let q = query(
+            studentsCollectionGroup,
+            orderBy('__name__'),
+            startAt(organizationPath),
+            endAt(organizationPath + '\uf8ff')
+        );
 
-        if (selectedClass === 'all-classes') {
-            return query(baseCollectionGroup, where('class', '!=', '')); // A trick to query all
-        } else {
-            return query(baseCollectionGroup, where('class', '==', selectedClass));
+        if (selectedClass !== 'all-classes') {
+            q = query(q, where('class', '==', selectedClass));
         }
+
+        return q;
     }, [firestore, user, selectedClass]);
 
     const { data: students, isLoading } = useCollection<Student>(allStudentsQuery);
