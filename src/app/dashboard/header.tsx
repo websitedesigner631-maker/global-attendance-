@@ -63,7 +63,7 @@ export default function DashboardHeader() {
         <h1 className="text-xl font-semibold md:text-2xl">{title}</h1>
       </div>
        <Button variant="ghost" size="icon" className="rounded-full" asChild>
-            <Link href="/dashboard">
+            <Link href="/dashboard/manage-departments">
               <X className="h-5 w-5" />
               <span className="sr-only">Close</span>
             </Link>
