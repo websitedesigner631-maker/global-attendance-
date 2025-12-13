@@ -1,10 +1,11 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckSquare, MessageSquare, Shield, Ticket, Users, Award } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { CheckSquare, MessageSquare, Shield, Ticket, Users, Award, ShoppingBag, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
+import { Button } from '../ui/button';
 
 const serviceIcons: { [key: string]: React.ElementType } = {
   attendance: CheckSquare,
@@ -29,16 +30,28 @@ export default function Overview() {
   return (
     <Card>
         <CardHeader>
-            <CardTitle>Your Purchased Services</CardTitle>
+            <div className="flex justify-between items-center">
+                <div>
+                    <CardTitle>Your Purchased Services</CardTitle>
+                    <CardDescription>Click on a service to manage it or add a new one.</CardDescription>
+                </div>
+                <Button asChild>
+                    <Link href="/dashboard/services">
+                        <Plus className="mr-2 h-4 w-4"/> Add Service
+                    </Link>
+                </Button>
+            </div>
         </CardHeader>
         <CardContent>
               {isLoading && <p>Loading services...</p>}
               {organizationData?.services && organizationData.services.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {organizationData.services.map(service => {
-                        const Icon = serviceIcons[service.toLowerCase().replace(' ', '-')];
+                        const serviceId = service.toLowerCase().replace(/ /g, '-');
+                        const Icon = serviceIcons[serviceId] || ShoppingBag;
                         const serviceName = service.charAt(0).toUpperCase() + service.slice(1);
-                        const href = `/dashboard/${service.toLowerCase().replace(/ /g, '-')}`;
+                        const href = serviceId === 'attendance' ? '/dashboard/manage-departments' : `/dashboard/${serviceId}`;
+                        
                         return (
                             <Link href={href} key={service}>
                                 <Card className="hover:bg-muted/50 cursor-pointer h-full">
