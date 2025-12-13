@@ -44,6 +44,7 @@ type Class = {
   teacherName: string;
   teacherEmail: string;
   subject: string;
+  password?: string;
 };
 
 const classSchema = z.object({
@@ -141,7 +142,7 @@ export default function ManageClasses({
         teacherName: cls.teacherName,
         teacherEmail: cls.teacherEmail,
         subject: cls.subject,
-        password: '',
+        password: cls.password || '',
     });
     setIsEditClassDialogOpen(true);
   }
@@ -438,9 +439,9 @@ export default function ManageClasses({
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>New Password (optional)</FormLabel>
+                      <FormLabel>Password</FormLabel>
                       <FormControl>
-                        <Input type="password" {...field} placeholder="Leave blank to keep unchanged" />
+                        <Input type="text" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
