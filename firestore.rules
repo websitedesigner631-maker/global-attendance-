@@ -247,8 +247,14 @@ service cloud.firestore {
       allow delete: if isAdmin() && isExistingDoc();
     }
     
+    /**
+     * @description Securely allows a collection group query for 'records'.
+     * This is used for the data export feature. It ensures that a user can only
+     * query for records where the 'organizationId' field matches their own user ID,
+     * effectively scoping the query to their own organization.
+     */
     match /{path=**}/records/{recordId} {
-      allow list, get: if isSignedIn() && request.query.get('where')[0][2] == request.auth.uid;
+      allow list, get: if isSignedIn() && request.query.where[0][0] == 'organizationId' && request.query.where[0][2] == request.auth.uid;
     }
   }
 }
