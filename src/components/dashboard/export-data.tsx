@@ -53,7 +53,7 @@ type AttendanceRecord = {
 
 export default function ExportData() {
   const router = useRouter();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const [dateRange, setDateRange] = useState<DateRange>('Last 1 Day');
@@ -62,11 +62,11 @@ export default function ExportData() {
   const [isExporting, setIsExporting] = useState(false);
 
   const handleExport = async () => {
-    if (!user || !firestore) {
+    if (!user || !firestore || isUserLoading) {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Could not connect to the database. Please try again.',
+        description: 'User not logged in or could not connect to the database. Please try again.',
       });
       return;
     }
@@ -286,7 +286,7 @@ export default function ExportData() {
           </div>
 
           {/* Export Button */}
-          <Button size="lg" className="w-full mt-6" onClick={handleExport} disabled={isExporting}>
+          <Button size="lg" className="w-full mt-6" onClick={handleExport} disabled={isExporting || isUserLoading}>
             <Download className="mr-2 h-4 w-4" />
             {isExporting ? 'Exporting...' : 'Export Data'}
           </Button>
