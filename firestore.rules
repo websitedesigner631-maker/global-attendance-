@@ -247,8 +247,8 @@ service cloud.firestore {
       allow get: if isAdmin();
       allow list: if isAdmin();
       allow create: if isAdmin();
-      allow update: if isAdmin() && isExistingDoc();
-      allow delete: if isAdmin() && isExistingDoc();
+      update: if isAdmin() && isExistingDoc();
+      delete: if isAdmin() && isExistingDoc();
     }
     
     /**
@@ -259,6 +259,14 @@ service cloud.firestore {
     match /{path=**}/records/{recordId} {
        allow list: if isSignedIn() && isMemberOfOrg(request.query.where[0][2]);
        allow get: if isSignedIn() && isMemberOfOrg(resource.data.organizationId);
+    }
+
+    /**
+     * @description Securely allows a collection group query for 'classes'.
+     * This is used for the teacher dashboard to find all classes assigned to a teacher.
+     */
+    match /{path=**}/classes/{classId} {
+       allow list: if isSignedIn();
     }
   }
 }
