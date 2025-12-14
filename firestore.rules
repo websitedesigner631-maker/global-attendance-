@@ -200,7 +200,11 @@ service cloud.firestore {
     }
 
     match /organizations/{organizationId}/subjects/{subjectId} {
-        allow read, write: if isSignedIn();
+        allow read, write: if isMemberOfOrg(organizationId) || isAdmin();
+    }
+    
+    match /organizations/{organizationId}/subjects {
+      allow list: if isMemberOfOrg(organizationId) || isAdmin();
     }
 
     /**
@@ -265,11 +269,10 @@ service cloud.firestore {
      * @description Securely allows a collection group query for 'classes'.
      * This rule ensures the user is a member of the organization that the class belongs to.
      * The `organizationId` is denormalized on the class document to make this rule work.
+     * The query MUST include a `where('organizationId', '==', organizationId)` clause.
      */
     match /{path=**}/classes/{classId} {
-       allow list: if isMemberOfOrg(request.query.where[1][2]);
+       allow list: if request.query.get('organizationId') != null && isMemberOfOrg(request.query.get('organizationId'));
     }
   }
 }
-
-    
