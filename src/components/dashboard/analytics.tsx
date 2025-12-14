@@ -77,10 +77,8 @@ export default function Analytics() {
     const { data: students, isLoading } = useCollection<Student>(studentsQuery);
     
      useEffect(() => {
-        if (!user || !firestore) return;
-        
         const fetchClasses = async () => {
-            if (!user?.uid) return; // Wait until user is loaded
+            if (!user || !firestore) return;
             const deptsSnapshot = await getDocs(collection(firestore, 'organizations', user.uid, 'departments'));
             let allDeptsClasses: ClassInfo[] = [];
 
@@ -99,7 +97,9 @@ export default function Analytics() {
             }
         };
         
-        fetchClasses();
+        if (user && firestore) {
+            fetchClasses();
+        }
 
     }, [user, firestore, selectedClassPath]);
     
