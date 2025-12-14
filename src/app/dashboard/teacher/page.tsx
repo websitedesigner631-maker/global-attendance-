@@ -70,7 +70,7 @@ export default function TeacherDashboard() {
           // e.g., organizations/ORG_ID/departments/DEPT_ID/years/YEAR_ID/classes/CLASS_ID
           const pathSegments = doc.ref.path.split('/');
           
-          if (pathSegments.length >= 6) {
+          if (pathSegments.length >= 8) {
             const deptId = pathSegments[3];
             const yearId = pathSegments[5];
             const fullPath = `/dashboard/manage-departments/${deptId}/${yearId}/${doc.id}/attendance`;
