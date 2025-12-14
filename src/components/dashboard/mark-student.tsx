@@ -592,7 +592,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
                      <DialogDescription>
                         The following potential issues were found by the AI analysis.
                     </DialogDescription>
-                </Header>
+                </DialogHeader>
                 <div className="py-4 max-h-[60vh] overflow-y-auto">
                     {isAiLoading && <p>Identifying issues...</p>}
                     {issues && issues.studentsWithIssues.length > 0 ? (
