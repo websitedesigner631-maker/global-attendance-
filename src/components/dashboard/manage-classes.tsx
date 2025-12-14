@@ -61,9 +61,7 @@ type Subject = {
 const classSchema = z.object({
   name: z.string().min(1, 'Section name is required'),
   teacherId: z.string().min(1, "Teacher's name is required"),
-  teacherEmail: z.string().email(),
   subjectId: z.string().min(1, 'Subject is required'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
 export default function ManageClasses({
@@ -80,6 +78,7 @@ export default function ManageClasses({
   const [isEditClassDialogOpen, setIsEditClassDialogOpen] = useState(false);
   const [selectedClass, setSelectedClass] = useState<Class | null>(null);
   const [subjectFilter, setSubjectFilter] = useState('All');
+  const [selectedTeacherEmail, setSelectedTeacherEmail] = useState('');
 
   const classesCollectionRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -106,9 +105,7 @@ export default function ManageClasses({
     defaultValues: {
       name: '',
       teacherId: '',
-      teacherEmail: '',
       subjectId: '',
-      password: '',
     },
   });
 
@@ -125,9 +122,8 @@ export default function ManageClasses({
     addDocumentNonBlocking(classesCollectionRef, {
         name: values.name,
         teacherName: teacher.name,
-        teacherEmail: values.teacherEmail,
+        teacherEmail: teacher.email,
         subject: subject.name,
-        password: values.password
     });
     setIsAddClassDialogOpen(false);
     toast({
@@ -151,13 +147,9 @@ export default function ManageClasses({
     const updatedData: Partial<Class> = {
       name: values.name,
       teacherName: teacher.name,
-      teacherEmail: values.teacherEmail,
+      teacherEmail: teacher.email,
       subject: subject.name,
     };
-
-    if (values.password) {
-      updatedData.password = values.password;
-    }
 
     setDocumentNonBlocking(classDocRef, updatedData, { merge: true });
     toast({
@@ -172,12 +164,11 @@ export default function ManageClasses({
     setSelectedClass(cls);
     const teacher = teachers?.find(t => t.name === cls.teacherName);
     const subject = subjects?.find(s => s.name === cls.subject);
+    setSelectedTeacherEmail(cls.teacherEmail);
     classForm.reset({
         name: cls.name,
         teacherId: teacher ? teacher.id : '',
-        teacherEmail: cls.teacherEmail,
         subjectId: subject ? subject.id : '',
-        password: '',
     });
     setIsEditClassDialogOpen(true);
   }
@@ -200,7 +191,7 @@ export default function ManageClasses({
       if (name === 'teacherId' && teachers) {
         const selectedTeacher = teachers.find(t => t.id === value.teacherId);
         if (selectedTeacher) {
-          classForm.setValue('teacherEmail', selectedTeacher.email);
+          setSelectedTeacherEmail(selectedTeacher.email);
         }
       }
     });
@@ -227,7 +218,11 @@ export default function ManageClasses({
                 ))}
               </SelectContent>
             </Select>
-            <Button onClick={() => setIsAddClassDialogOpen(true)}>
+            <Button onClick={() => {
+                setSelectedTeacherEmail('');
+                classForm.reset();
+                setIsAddClassDialogOpen(true)
+            }}>
             <Plus className="mr-2 h-4 w-4" /> Add Sec
             </Button>
         </div>
@@ -286,7 +281,11 @@ export default function ManageClasses({
               </p>
               <Button
                 className="mt-6"
-                onClick={() => setIsAddClassDialogOpen(true)}
+                onClick={() => {
+                    setSelectedTeacherEmail('');
+                    classForm.reset();
+                    setIsAddClassDialogOpen(true)
+                }}
               >
                 <Plus className="mr-2 h-4 w-4" /> Add Sec
               </Button>
@@ -348,19 +347,12 @@ export default function ManageClasses({
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={classForm.control}
-                  name="teacherEmail"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="Teacher's email" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                    <Input placeholder="Teacher's email" value={selectedTeacherEmail} readOnly disabled/>
+                    </FormControl>
+                </FormItem>
                  <FormField
                   control={classForm.control}
                   name="subjectId"
@@ -379,19 +371,6 @@ export default function ManageClasses({
                           ))}
                         </SelectContent>
                       </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={classForm.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Password</FormLabel>
-                      <FormControl>
-                        <Input type="password" {...field} />
-                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -467,19 +446,12 @@ export default function ManageClasses({
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={classForm.control}
-                  name="teacherEmail"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="Teacher's email" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                    <Input placeholder="Teacher's email" value={selectedTeacherEmail} readOnly disabled/>
+                    </FormControl>
+                </FormItem>
                 <FormField
                   control={classForm.control}
                   name="subjectId"
@@ -502,19 +474,6 @@ export default function ManageClasses({
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={classForm.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>New Password (optional)</FormLabel>
-                      <FormControl>
-                        <Input type="password" {...field} placeholder="Leave blank to keep current password"/>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
               </div>
               <DialogFooter>
                 <DialogClose asChild>
@@ -531,3 +490,5 @@ export default function ManageClasses({
     </div>
   );
 }
+
+    
