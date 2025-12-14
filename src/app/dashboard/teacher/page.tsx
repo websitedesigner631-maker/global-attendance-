@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useUser, useFirestore, useMemoFirebase, useCollection } from '@/firebase';
 import { collectionGroup, query, where, getDocs } from 'firebase/firestore';
 import {
@@ -55,7 +55,7 @@ export default function TeacherDashboard() {
 
   const { data: assignedClassesData, isLoading: isLoadingClasses } = useCollection<any>(teacherClassesQuery);
 
-  const assignedClasses = useMemoFirebase(() => {
+  const assignedClasses = useMemo(() => {
     if (!assignedClassesData) return [];
     
     return assignedClassesData.map(doc => {
