@@ -251,8 +251,8 @@ service cloud.firestore {
       allow get: if isAdmin();
       allow list: if isAdmin();
       allow create: if isAdmin();
-      update: if isAdmin() && isExistingDoc();
-      delete: if isAdmin() && isExistingDoc();
+      allow update: if isAdmin() && isExistingDoc();
+      allow delete: if isAdmin() && isExistingDoc();
     }
     
     /**
