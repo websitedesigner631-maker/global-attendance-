@@ -102,7 +102,7 @@ export default function Analytics() {
             fetchClasses();
         }
 
-    }, [user, firestore, isUserLoading]);
+    }, [user, firestore, isUserLoading, selectedClassPath]);
     
     const stats = useMemo(() => {
         if (!students || students.length === 0) {
