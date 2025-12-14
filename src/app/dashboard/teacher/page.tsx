@@ -80,7 +80,7 @@ export default function TeacherDashboard() {
         });
 
         setAssignedClasses(classes);
-      } catch (error) => {
+      } catch (error) {
         console.error('Error fetching assigned classes:', error);
       } finally {
         setIsLoadingClasses(false);
