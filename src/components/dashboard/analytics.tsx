@@ -46,6 +46,7 @@ import { subDays, format, eachDayOfInterval, startOfDay } from 'date-fns';
 import { Button } from '../ui/button';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import type { WithIdAndPath } from '@/firebase/firestore/use-collection';
 
 type Student = {
     id: string;
@@ -70,7 +71,7 @@ export default function Analytics() {
     const [classList, setClassList] = useState<ClassInfo[]>([]);
 
     const studentsQuery = useMemoFirebase(() => {
-        if (!user || !selectedClassPath || selectedClassPath === 'all-classes') return null;
+        if (!user || !selectedClassPath || selectedClassPath === 'all-classes' || !selectedClassPath.includes('departments')) return null;
         return collection(firestore, selectedClassPath, 'students');
     }, [firestore, user, selectedClassPath]);
 

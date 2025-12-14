@@ -36,6 +36,7 @@ import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebas
 import { collection, doc } from 'firebase/firestore';
 import { addDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import type { WithIdAndPath } from '@/firebase/firestore/use-collection';
 
 
 type Class = {
@@ -77,7 +78,7 @@ export default function ManageClasses({
   const { user } = useUser();
   const [isAddClassDialogOpen, setIsAddClassDialogOpen] = useState(false);
   const [isEditClassDialogOpen, setIsEditClassDialogOpen] = useState(false);
-  const [selectedClass, setSelectedClass] = useState<Class | null>(null);
+  const [selectedClass, setSelectedClass] = useState<WithIdAndPath<Class> | null>(null);
   const [subjectFilter, setSubjectFilter] = useState('All');
   const [selectedTeacherEmail, setSelectedTeacherEmail] = useState('');
 
@@ -163,7 +164,7 @@ export default function ManageClasses({
     setSelectedClass(null);
   }
 
-  const handleEditClick = (cls: Class) => {
+  const handleEditClick = (cls: WithIdAndPath<Class>) => {
     setSelectedClass(cls);
     const teacher = teachers?.find(t => t.name === cls.teacherName);
     const subject = subjects?.find(s => s.name === cls.subject);
