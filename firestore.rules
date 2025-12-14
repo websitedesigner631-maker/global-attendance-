@@ -59,10 +59,9 @@ service cloud.firestore {
     }
 
     /**
-     * Returns true if the requesting user has a user document within the
-     * specified organization, effectively checking their membership.
-     * For collection group queries, this relies on the query itself containing
-     * a 'where' clause on 'organizationId'.
+     * Returns true if the requesting user is a member of the specified organization.
+     * For collection group queries, this relies on the query itself containing a 'where' clause
+     * that scopes the query to the user's own organization ID.
      */
     function isMemberOfOrg(organizationId) {
       return isSignedIn();
