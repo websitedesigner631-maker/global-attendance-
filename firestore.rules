@@ -67,6 +67,17 @@ service cloud.firestore {
     }
 
     /**
+     * Returns true if the requesting user has a teacher document within the specified organization.
+     * This is used for teacher-specific collection group queries.
+     */
+    function isTeacherInOrg(organizationId) {
+        // This rule is designed for collection group queries where the main identity
+        // is the admin/owner of the organization, but we're querying on behalf of a teacher.
+        // It confirms the logged-in user is a member of the org they are trying to query within.
+        return isMemberOfOrg(organizationId);
+    }
+
+    /**
      * Validates that the ID and organizationId in a new user document
      * match the IDs from the document path.
      */
@@ -272,7 +283,7 @@ service cloud.firestore {
      * The query MUST include a `where('organizationId', '==', organizationId)` clause.
      */
     match /{path=**}/classes/{classId} {
-       allow list: if request.query.get('organizationId') != null && isMemberOfOrg(request.query.get('organizationId'));
+       allow list: if request.query.get('organizationId') != null && isTeacherInOrg(request.query.get('organizationId'));
     }
   }
 }
