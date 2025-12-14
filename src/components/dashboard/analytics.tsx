@@ -64,7 +64,7 @@ type ClassInfo = {
 
 export default function Analytics() {
     const router = useRouter();
-    const { user } = useUser();
+    const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
     const [selectedClassPath, setSelectedClassPath] = useState('all-classes');
     const [classList, setClassList] = useState<ClassInfo[]>([]);
@@ -78,7 +78,7 @@ export default function Analytics() {
     
      useEffect(() => {
         const fetchClasses = async () => {
-            if (!user || !firestore) return;
+            if (isUserLoading || !user || !firestore) return;
             const deptsSnapshot = await getDocs(collection(firestore, 'organizations', user.uid, 'departments'));
             let allDeptsClasses: ClassInfo[] = [];
 
@@ -97,11 +97,9 @@ export default function Analytics() {
             }
         };
         
-        if (user && firestore) {
-            fetchClasses();
-        }
+        fetchClasses();
 
-    }, [user, firestore, selectedClassPath]);
+    }, [user, firestore, isUserLoading, selectedClassPath]);
     
     const stats = useMemo(() => {
         if (!students || students.length === 0) {
