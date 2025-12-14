@@ -124,16 +124,16 @@ service cloud.firestore {
        * @path /organizations/{organizationId}/departments/{departmentId}
        */
       match /departments/{departmentId} {
-        allow read, write: if isSignedIn();
+        allow read, write: if isMemberOfOrg(organizationId);
         
         match /years/{yearId} {
-            allow read, write: if isSignedIn();
+            allow read, write: if isMemberOfOrg(organizationId);
 
             match /classes/{classId} {
-              allow read, write: if isSignedIn();
+              allow read, write: if isMemberOfOrg(organizationId);
 
               match /students/{studentId} {
-                allow read, write: if isSignedIn();
+                allow read, write: if isMemberOfOrg(organizationId);
               }
             }
         }
@@ -264,9 +264,10 @@ service cloud.firestore {
     /**
      * @description Securely allows a collection group query for 'classes'.
      * This is used for the teacher dashboard to find all classes assigned to a teacher.
+     * This rule ensures the user is a member of the organization that the class belongs to.
      */
     match /{path=**}/classes/{classId} {
-       allow list: if isSignedIn();
+       allow list: if isMemberOfOrg(get(/databases/$(database)/documents/$(path[0])/$(path[1])).data.organizationId);
     }
   }
 }
