@@ -70,7 +70,7 @@ export default function Analytics() {
     const [classList, setClassList] = useState<ClassInfo[]>([]);
 
     const studentsQuery = useMemoFirebase(() => {
-        if (!user || selectedClassPath === 'all-classes') return null;
+        if (!user || !selectedClassPath || selectedClassPath === 'all-classes') return null;
         return collection(firestore, selectedClassPath, 'students');
     }, [firestore, user, selectedClassPath]);
 
@@ -99,7 +99,7 @@ export default function Analytics() {
         
         fetchClasses();
 
-    }, [user, firestore, isUserLoading, selectedClassPath]);
+    }, [user, firestore, isUserLoading]);
     
     const stats = useMemo(() => {
         if (!students || students.length === 0) {
