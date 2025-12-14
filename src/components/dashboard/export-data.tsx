@@ -12,9 +12,9 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useUser, useFirestore } from '@/firebase';
-import { collectionGroup, getDocs, query, where } from 'firebase/firestore';
+import { collectionGroup, getDocs, query, where, doc, getDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { format, subDays, startOfDay } from 'date-fns';
+import { format, subDays, startOfDay, parse } from 'date-fns';
 
 type DateRange = 'Last 1 Day' | 'Last 2 Days' | 'Last 3 Days' | 'Last 7 Days' | 'All History';
 type DataType = 'Students Only';
@@ -43,13 +43,12 @@ const recentExports: {
 
 type AttendanceRecord = {
   status: string;
-  // The path will be like: organizations/ORG_ID/studentAttendance/CLASSID_DATE/records/STUDENT_ID
-  // We can extract info from the path.
-  path?: string;
+  organizationId: string;
   studentName?: string;
   studentRollNo?: string;
   className?: string;
   date?: string;
+  path?: string; // For debugging/extraction
 };
 
 export default function ExportData() {
@@ -93,34 +92,62 @@ export default function ExportData() {
       const endDate = new Date();
       const startDate = dateRange === 'All History' ? new Date(0) : startOfDay(subDays(endDate, days - 1));
       
-      // Query the collection group for records within the user's organization
       const recordsCollectionGroup = collectionGroup(firestore, 'records');
       const q = query(recordsCollectionGroup, where('organizationId', '==', user.uid));
 
       const querySnapshot = await getDocs(q);
 
-      const dataToExport: AttendanceRecord[] = [];
+      const dataToExport: any[] = [];
+      const studentCache = new Map<string, any>();
+      const classCache = new Map<string, any>();
 
-      querySnapshot.forEach(doc => {
-          // Path: organizations/{orgId}/studentAttendance/{classId_date}/records/{studentId}
-          const pathSegments = doc.ref.path.split('/');
-          if(pathSegments.length >= 6) {
-            const attendanceDocId = pathSegments[3];
-            const dateStr = attendanceDocId.substring(attendanceDocId.lastIndexOf('_') + 1);
+      for (const recordDoc of querySnapshot.docs) {
+          const pathSegments = recordDoc.ref.path.split('/');
+          if (pathSegments.length < 6) continue;
 
-            if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-                const recordDate = new Date(dateStr);
-                const utcRecordDate = new Date(recordDate.getUTCFullYear(), recordDate.getUTCMonth(), recordDate.getUTCDate());
+          const attendanceDocId = pathSegments[3];
+          const dateStr = attendanceDocId.substring(attendanceDocId.lastIndexOf('_') + 1);
+          
+          if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+              const recordDate = parse(dateStr, 'yyyy-MM-dd', new Date());
 
-                if (utcRecordDate >= startDate && utcRecordDate <= endDate) {
-                  dataToExport.push({
-                      ...doc.data() as any,
-                      path: doc.ref.path
-                  });
+              if (recordDate >= startDate && recordDate <= endDate) {
+                const studentId = pathSegments[5];
+                const orgId = pathSegments[1];
+                const deptId = pathSegments[3];
+                const yearId = pathSegments[5];
+                const classId = attendanceDocId.substring(0, attendanceDocId.lastIndexOf('_'));
+                
+                let studentData = studentCache.get(studentId);
+                if (!studentData) {
+                    const studentRef = doc(firestore, 'organizations', orgId, 'departments', deptId, 'years', yearId, 'classes', classId, 'students', studentId);
+                    const studentSnap = await getDoc(studentRef);
+                    if(studentSnap.exists()){
+                        studentData = studentSnap.data();
+                        studentCache.set(studentId, studentData);
+                    }
                 }
-            }
+
+                let classData = classCache.get(classId);
+                 if (!classData) {
+                    const classRef = doc(firestore, 'organizations', orgId, 'departments', deptId, 'years', yearId, 'classes', classId);
+                    const classSnap = await getDoc(classRef);
+                    if(classSnap.exists()){
+                        classData = classSnap.data();
+                        classCache.set(classId, classData);
+                    }
+                }
+
+                dataToExport.push({
+                    date: dateStr,
+                    className: classData?.name || 'N/A',
+                    studentRollNo: studentData?.rollNo || 'N/A',
+                    studentName: studentData?.name || 'N/A',
+                    status: recordDoc.data().status,
+                });
+              }
           }
-      });
+      };
       
       if (dataToExport.length === 0) {
         toast({ title: 'No Data', description: 'No attendance records found for the selected range.' });
@@ -129,17 +156,12 @@ export default function ExportData() {
       }
       
       // Basic CSV generation
-      const headers = ['date', 'class_id', 'student_id', 'status'];
+      const headers = ['Date', 'Class Name', 'Roll No', 'Student Name', 'Status'];
       const csvContent = [
         headers.join(','),
-        ...dataToExport.map(item => {
-            const pathSegments = item.path?.split('/') || [];
-            const studentId = pathSegments[5] || '';
-            const attendanceDocId = pathSegments[3] || '';
-            const classId = attendanceDocId.substring(0, attendanceDocId.lastIndexOf('_'));
-            const date = attendanceDocId.substring(attendanceDocId.lastIndexOf('_') + 1);
-            return [date, classId, studentId, item.status].join(',');
-        })
+        ...dataToExport.map(item => 
+            [item.date, item.className, item.studentRollNo, item.studentName, item.status].join(',')
+        )
       ].join('\n');
       
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
