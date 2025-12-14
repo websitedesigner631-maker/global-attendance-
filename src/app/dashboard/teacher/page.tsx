@@ -47,7 +47,8 @@ export default function TeacherDashboard() {
 
   useEffect(() => {
     const fetchAssignedClasses = async () => {
-      if (!firestore || !teacherEmail) return;
+      // **CRITICAL FIX**: Do not proceed if firestore is not ready or the main user is not loaded.
+      if (!firestore || !teacherEmail || isOrgUserLoading || !orgUser) return;
 
       setIsLoadingClasses(true);
       try {
@@ -91,10 +92,9 @@ export default function TeacherDashboard() {
       }
     };
 
-    if (teacherEmail) {
-      fetchAssignedClasses();
-    }
-  }, [firestore, teacherEmail]);
+    // Trigger fetch when dependencies are ready.
+    fetchAssignedClasses();
+  }, [firestore, teacherEmail, orgUser, isOrgUserLoading]);
 
   const handleLogout = () => {
     localStorage.removeItem('teacherEmail');
