@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore } from '@/firebase';
 import { collectionGroup, query, where, getDocs } from 'firebase/firestore';
 import {
   Card,
@@ -36,10 +36,12 @@ export default function TeacherDashboard() {
     // This is a workaround for the prototype. In a real app,
     // the teacher would have their own auth session.
     const storedEmail = localStorage.getItem('teacherEmail');
+    const storedName = localStorage.getItem('teacherName');
     if (!storedEmail) {
       router.push('/auth/teacher-login');
     } else {
       setTeacherEmail(storedEmail);
+      setTeacherName(storedName);
     }
   }, [router]);
 
@@ -78,7 +80,7 @@ export default function TeacherDashboard() {
         });
 
         setAssignedClasses(classes);
-      } catch (error) {
+      } catch (error) => {
         console.error('Error fetching assigned classes:', error);
       } finally {
         setIsLoadingClasses(false);
@@ -92,6 +94,7 @@ export default function TeacherDashboard() {
 
   const handleLogout = () => {
     localStorage.removeItem('teacherEmail');
+    localStorage.removeItem('teacherName');
     router.push('/auth/teacher-login');
   };
 

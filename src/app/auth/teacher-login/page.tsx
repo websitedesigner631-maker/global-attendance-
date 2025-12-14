@@ -69,8 +69,10 @@ export default function TeacherLoginPage() {
         } else {
             // In a real app, you would create a custom token and sign the teacher in.
             // For this prototype, we'll just redirect to the teacher dashboard.
-            // We'll store the teacher's email to fetch their classes.
+            // We'll store the teacher's email and name to fetch their classes.
+            const teacherData = querySnapshot.docs[0].data();
             localStorage.setItem('teacherEmail', email);
+            localStorage.setItem('teacherName', teacherData.name);
             router.push('/dashboard/teacher');
         }
     } catch (error) {
