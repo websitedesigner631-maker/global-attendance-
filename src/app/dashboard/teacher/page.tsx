@@ -59,7 +59,8 @@ export default function TeacherDashboard() {
         // We query this group for documents where the teacherEmail matches.
         const q = query(
           classesCollectionGroup,
-          where('teacherEmail', '==', teacherEmail)
+          where('teacherEmail', '==', teacherEmail),
+          where('organizationId', '==', orgUser.uid)
         );
         const querySnapshot = await getDocs(q);
 

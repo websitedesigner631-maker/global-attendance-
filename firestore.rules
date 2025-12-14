@@ -267,7 +267,7 @@ service cloud.firestore {
      * The `organizationId` is denormalized on the class document to make this rule work.
      */
     match /{path=**}/classes/{classId} {
-       allow list: if isSignedIn() && isMemberOfOrg(resource.data.organizationId);
+       allow list: if isMemberOfOrg(request.query.where[1][2]);
     }
   }
 }
