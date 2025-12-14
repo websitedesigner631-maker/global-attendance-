@@ -44,6 +44,7 @@ type Class = {
   teacherName: string;
   teacherEmail: string;
   subject: string;
+  organizationId: string;
   password?: string;
 };
 
@@ -110,7 +111,7 @@ export default function ManageClasses({
   });
 
   const onAddClassSubmit = (values: z.infer<typeof classSchema>) => {
-    if (!classesCollectionRef || !teachers || !subjects) return;
+    if (!classesCollectionRef || !teachers || !subjects || !user) return;
     const teacher = teachers.find(t => t.id === values.teacherId);
     const subject = subjects.find(s => s.id === values.subjectId);
     
@@ -124,6 +125,7 @@ export default function ManageClasses({
         teacherName: teacher.name,
         teacherEmail: teacher.email,
         subject: subject.name,
+        organizationId: user.uid,
     });
     setIsAddClassDialogOpen(false);
     toast({
@@ -149,6 +151,7 @@ export default function ManageClasses({
       teacherName: teacher.name,
       teacherEmail: teacher.email,
       subject: subject.name,
+      organizationId: user.uid,
     };
 
     setDocumentNonBlocking(classDocRef, updatedData, { merge: true });

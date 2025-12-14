@@ -263,11 +263,13 @@ service cloud.firestore {
 
     /**
      * @description Securely allows a collection group query for 'classes'.
-     * This is used for the teacher dashboard to find all classes assigned to a teacher.
      * This rule ensures the user is a member of the organization that the class belongs to.
+     * The `organizationId` is denormalized on the class document to make this rule work.
      */
     match /{path=**}/classes/{classId} {
        allow list: if isSignedIn() && isMemberOfOrg(resource.data.organizationId);
     }
   }
 }
+
+    
