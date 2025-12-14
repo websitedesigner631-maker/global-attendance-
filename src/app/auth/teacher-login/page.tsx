@@ -22,17 +22,18 @@ export default function TeacherLoginPage() {
   const router = useRouter();
   const firestore = useFirestore();
   const { user: orgUser, isUserLoading: isOrgUserLoading } = useUser();
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) {
+    if (!name || !email || !password) {
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: 'Please enter both email and password.',
+        description: 'Please enter name, email, and password.',
       });
       return;
     }
@@ -53,6 +54,7 @@ export default function TeacherLoginPage() {
         const teachersRef = collection(firestore, 'organizations', orgUser.uid, 'teachers');
         const q = query(
             teachersRef, 
+            where('name', '==', name),
             where('email', '==', email),
             where('password', '==', password),
             limit(1)
@@ -64,7 +66,7 @@ export default function TeacherLoginPage() {
             toast({
                 variant: 'destructive',
                 title: 'Login Failed',
-                description: 'Invalid email or password.',
+                description: 'Invalid name, email, or password.',
             });
         } else {
             // In a real app, you would create a custom token and sign the teacher in.
@@ -100,11 +102,23 @@ export default function TeacherLoginPage() {
         <CardHeader>
           <CardTitle>Login</CardTitle>
           <CardDescription>
-            Enter your email and password below to login.
+            Enter your name, email and password below to login.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
+            <div className="grid gap-2">
+              <Label htmlFor="name">Name</Label>
+              <Input
+                id="name"
+                type="text"
+                placeholder="John Doe"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                disabled={isSubmitting || isOrgUserLoading}
+              />
+            </div>
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
               <Input
