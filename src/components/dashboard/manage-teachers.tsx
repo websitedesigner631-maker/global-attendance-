@@ -46,7 +46,7 @@ type Teacher = {
 const teacherSchema = z.object({
     name: z.string().min(1, 'Full Name is required'),
     email: z.string().email('A valid email is required'),
-    password: z.string().min(6, 'Password must be at least 6 characters').optional().or(z.literal('')),
+    password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
 export default function ManageTeachers() {
