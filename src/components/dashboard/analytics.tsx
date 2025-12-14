@@ -79,7 +79,7 @@ export default function Analytics() {
     
      useEffect(() => {
         const fetchClasses = async () => {
-            if (isUserLoading || !user || !firestore) return;
+            if (!user || !firestore) return; // Guard against undefined user or firestore
             const deptsSnapshot = await getDocs(collection(firestore, 'organizations', user.uid, 'departments'));
             let allDeptsClasses: ClassInfo[] = [];
 
@@ -332,3 +332,5 @@ export default function Analytics() {
     </div>
   );
 }
+
+    
