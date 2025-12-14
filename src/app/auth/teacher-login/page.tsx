@@ -36,7 +36,8 @@ export default function TeacherLoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const teachersCollectionRef = useMemoFirebase(() => {
-    if (!orgUser) return null;
+    // Only construct the query if we have a fully authenticated user
+    if (!orgUser || !firestore) return null;
     return collection(firestore, 'organizations', orgUser.uid, 'teachers');
   }, [firestore, orgUser]);
 
@@ -103,8 +104,18 @@ export default function TeacherLoginPage() {
         setIsSubmitting(false);
     }
   };
-
+  
+  // The form should be disabled if the org user is loading OR if the teachers are loading.
   const isFormDisabled = isSubmitting || isOrgUserLoading || isLoadingTeachers;
+
+  if (isOrgUserLoading) {
+     return (
+      <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
+        <Logo />
+        <p className="mt-4 text-muted-foreground">Loading user data...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
@@ -131,7 +142,7 @@ export default function TeacherLoginPage() {
                     <SelectValue placeholder={isLoadingTeachers ? "Loading..." : "Select your name"} />
                   </SelectTrigger>
                 <SelectContent>
-                  {teachers?.map(teacher => (
+                  {!isLoadingTeachers && teachers?.map(teacher => (
                     <SelectItem key={teacher.id} value={teacher.id}>{teacher.name}</SelectItem>
                   ))}
                 </SelectContent>
