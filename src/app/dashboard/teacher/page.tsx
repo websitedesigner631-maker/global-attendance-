@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useUser, useFirestore } from '@/firebase';
+import { useUser, useFirestore, useMemoFirebase, useCollection } from '@/firebase';
 import { collectionGroup, query, where, getDocs } from 'firebase/firestore';
 import {
   Card,
@@ -27,14 +27,11 @@ export default function TeacherDashboard() {
   const { user: orgUser, isUserLoading: isOrgUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
-  const [assignedClasses, setAssignedClasses] = useState<AssignedClass[]>([]);
-  const [isLoadingClasses, setIsLoadingClasses] = useState(true);
+  
   const [teacherEmail, setTeacherEmail] = useState<string | null>(null);
   const [teacherName, setTeacherName] = useState<string | null>(null);
 
   useEffect(() => {
-    // This is a workaround for the prototype. In a real app,
-    // the teacher would have their own auth session.
     const storedEmail = localStorage.getItem('teacherEmail');
     const storedName = localStorage.getItem('teacherName');
     if (!storedEmail || !storedName) {
@@ -45,63 +42,48 @@ export default function TeacherDashboard() {
     }
   }, [router]);
 
-  useEffect(() => {
-    const fetchAssignedClasses = async () => {
-      // **CRITICAL FIX**: Do not proceed if firestore is not ready or the main user is not loaded.
-      if (!firestore || !teacherEmail || isOrgUserLoading || !orgUser) return;
+  const teacherClassesQuery = useMemoFirebase(() => {
+    if (!firestore || !teacherEmail || !orgUser) {
+      return null;
+    }
+    return query(
+      collectionGroup(firestore, 'classes'),
+      where('teacherEmail', '==', teacherEmail),
+      where('organizationId', '==', orgUser.uid)
+    );
+  }, [firestore, teacherEmail, orgUser]);
 
-      setIsLoadingClasses(true);
-      try {
-        // This is a collection group query. It looks for all 'classes' collections
-        // across all documents in the database.
-        const classesCollectionGroup = collectionGroup(firestore, 'classes');
-        
-        // We query this group for documents where the teacherEmail matches.
-        const q = query(
-          classesCollectionGroup,
-          where('teacherEmail', '==', teacherEmail),
-          where('organizationId', '==', orgUser.uid)
-        );
-        const querySnapshot = await getDocs(q);
+  const { data: assignedClassesData, isLoading: isLoadingClasses } = useCollection<any>(teacherClassesQuery);
 
-        const classes: AssignedClass[] = [];
-        querySnapshot.forEach((doc) => {
-          // The full path of the document is available on its reference.
-          // e.g., organizations/ORG_ID/departments/DEPT_ID/years/YEAR_ID/classes/CLASS_ID
-          const pathSegments = doc.ref.path.split('/');
-          
-          if (pathSegments.length >= 8) {
-            const deptId = pathSegments[3];
-            const yearId = pathSegments[5];
-            const fullPath = `/dashboard/manage-departments/${deptId}/${yearId}/${doc.id}/attendance`;
-            
-            classes.push({
-              id: doc.id,
-              name: doc.data().name,
-              subject: doc.data().subject,
-              teacherName: doc.data().teacherName,
-              path: fullPath,
-            });
-          }
-        });
-
-        setAssignedClasses(classes);
-      } catch (error) {
-        console.error('Error fetching assigned classes:', error);
-      } finally {
-        setIsLoadingClasses(false);
+  const assignedClasses = useMemoFirebase(() => {
+    if (!assignedClassesData) return [];
+    
+    return assignedClassesData.map(doc => {
+      const pathSegments = doc.path.split('/');
+      if (pathSegments.length >= 8) {
+        const deptId = pathSegments[3];
+        const yearId = pathSegments[5];
+        const fullPath = `/dashboard/manage-departments/${deptId}/${yearId}/${doc.id}/attendance`;
+        return {
+          id: doc.id,
+          name: doc.name,
+          subject: doc.subject,
+          teacherName: doc.teacherName,
+          path: fullPath,
+        };
       }
-    };
+      return null;
+    }).filter(Boolean) as AssignedClass[];
+  }, [assignedClassesData]);
 
-    // Trigger fetch when dependencies are ready.
-    fetchAssignedClasses();
-  }, [firestore, teacherEmail, orgUser, isOrgUserLoading]);
 
   const handleLogout = () => {
     localStorage.removeItem('teacherEmail');
     localStorage.removeItem('teacherName');
     router.push('/auth/teacher-login');
   };
+
+  const isPageLoading = isOrgUserLoading || !teacherEmail || isLoadingClasses;
 
   if (isOrgUserLoading || !teacherEmail) {
     return (
@@ -134,8 +116,8 @@ export default function TeacherDashboard() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {isLoadingClasses && <p>Loading your classes...</p>}
-          {!isLoadingClasses && assignedClasses.length > 0 ? (
+          {isPageLoading && <p>Loading your classes...</p>}
+          {!isPageLoading && assignedClasses.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {assignedClasses.map((cls) => (
                 <Card key={cls.id}>
@@ -161,7 +143,7 @@ export default function TeacherDashboard() {
               ))}
             </div>
           ) : (
-            !isLoadingClasses && (
+            !isPageLoading && (
               <div className="text-center py-16 bg-background rounded-lg">
                 <h3 className="mt-4 text-lg font-semibold">
                   No Classes Assigned
