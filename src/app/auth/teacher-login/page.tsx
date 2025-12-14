@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -14,26 +14,51 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/landing/logo';
 import { useToast } from '@/hooks/use-toast';
-import { useFirestore, useUser } from '@/firebase';
+import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where, getDocs, limit } from 'firebase/firestore';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+type Teacher = {
+  id: string;
+  name: string;
+  email: string;
+  password?: string;
+};
 
 export default function TeacherLoginPage() {
   const { toast } = useToast();
   const router = useRouter();
   const firestore = useFirestore();
   const { user: orgUser, isUserLoading: isOrgUserLoading } = useUser();
-  const [name, setName] = useState('');
+  const [selectedTeacherId, setSelectedTeacherId] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const teachersCollectionRef = useMemoFirebase(() => {
+    if (!orgUser) return null;
+    return collection(firestore, 'organizations', orgUser.uid, 'teachers');
+  }, [firestore, orgUser]);
+
+  const { data: teachers, isLoading: isLoadingTeachers } = useCollection<Teacher>(teachersCollectionRef);
+
+  useEffect(() => {
+    if (selectedTeacherId && teachers) {
+      const selected = teachers.find(t => t.id === selectedTeacherId);
+      if (selected) {
+        setEmail(selected.email);
+      }
+    }
+  }, [selectedTeacherId, teachers]);
+
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password || !name) {
+    if (!email || !password || !selectedTeacherId) {
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: 'Please enter name, email and password.',
+        description: 'Please select a teacher, and enter email and password.',
       });
       return;
     }
@@ -51,29 +76,22 @@ export default function TeacherLoginPage() {
     setIsSubmitting(true);
 
     try {
-        const teachersRef = collection(firestore, 'organizations', orgUser.uid, 'teachers');
-        const q = query(
-            teachersRef,
-            where('name', '==', name),
-            where('email', '==', email),
-            where('password', '==', password),
-            limit(1)
-        );
+        const selectedTeacher = teachers?.find(t => t.id === selectedTeacherId);
 
-        const querySnapshot = await getDocs(q);
-
-        if (querySnapshot.empty) {
-            toast({
+        if (!selectedTeacher || selectedTeacher.email !== email || selectedTeacher.password !== password) {
+             toast({
                 variant: 'destructive',
                 title: 'Login Failed',
                 description: 'Invalid credentials.',
             });
-        } else {
-            const teacherData = querySnapshot.docs[0].data();
-            localStorage.setItem('teacherEmail', email);
-            localStorage.setItem('teacherName', teacherData.name);
-            router.push('/dashboard/teacher');
+            setIsSubmitting(false);
+            return;
         }
+        
+        localStorage.setItem('teacherEmail', selectedTeacher.email);
+        localStorage.setItem('teacherName', selectedTeacher.name);
+        router.push('/dashboard/teacher');
+
     } catch (error) {
         console.error("Teacher login error:", error);
         toast({
@@ -85,6 +103,8 @@ export default function TeacherLoginPage() {
         setIsSubmitting(false);
     }
   };
+
+  const isFormDisabled = isSubmitting || isOrgUserLoading || isLoadingTeachers;
 
   return (
     <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
@@ -99,33 +119,34 @@ export default function TeacherLoginPage() {
         <CardHeader>
           <CardTitle>Login</CardTitle>
           <CardDescription>
-            Enter your name, email, and password below to login.
+            Select your name, and enter your email and password.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
-            <div className="grid gap-2">
-              <Label htmlFor="name">Name</Label>
-              <Input
-                id="name"
-                type="text"
-                placeholder="Your Name"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                disabled={isSubmitting || isOrgUserLoading}
-              />
+             <div className="grid gap-2">
+              <Label htmlFor="teacher-select">Teacher Name</Label>
+               <Select onValueChange={setSelectedTeacherId} defaultValue={selectedTeacherId} disabled={isFormDisabled}>
+                  <SelectTrigger id="teacher-select">
+                    <SelectValue placeholder={isLoadingTeachers ? "Loading..." : "Select your name"} />
+                  </SelectTrigger>
+                <SelectContent>
+                  {teachers?.map(teacher => (
+                    <SelectItem key={teacher.id} value={teacher.id}>{teacher.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="teacher@example.com"
+                placeholder="Select name to populate email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                disabled={isSubmitting || isOrgUserLoading}
+                disabled={isFormDisabled || !selectedTeacherId}
               />
             </div>
             <div className="grid gap-2">
@@ -136,10 +157,10 @@ export default function TeacherLoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                disabled={isSubmitting || isOrgUserLoading}
+                disabled={isFormDisabled}
               />
             </div>
-            <Button type="submit" className="w-full" disabled={isSubmitting || isOrgUserLoading}>
+            <Button type="submit" className="w-full" disabled={isFormDisabled}>
               {isSubmitting ? 'Logging in...' : 'Login'}
             </Button>
           </form>
