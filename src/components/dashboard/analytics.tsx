@@ -80,6 +80,7 @@ export default function Analytics() {
         if (!user || !firestore) return;
         
         const fetchClasses = async () => {
+            if (!user?.uid) return; // Wait until user is loaded
             const deptsSnapshot = await getDocs(collection(firestore, 'organizations', user.uid, 'departments'));
             let allDeptsClasses: ClassInfo[] = [];
 
@@ -330,5 +331,3 @@ export default function Analytics() {
     </div>
   );
 }
-
-    
