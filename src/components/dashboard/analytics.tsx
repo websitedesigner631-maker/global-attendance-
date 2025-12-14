@@ -97,7 +97,9 @@ export default function Analytics() {
             }
         };
         
-        fetchClasses();
+        if (user && !isUserLoading) {
+            fetchClasses();
+        }
 
     }, [user, firestore, isUserLoading]);
     
