@@ -47,11 +47,15 @@ export default function TeacherDashboard() {
 
   useEffect(() => {
     const fetchAssignedClasses = async () => {
-      if (!orgUser || !firestore || !teacherEmail) return;
+      if (!firestore || !teacherEmail) return;
 
       setIsLoadingClasses(true);
       try {
+        // This is a collection group query. It looks for all 'classes' collections
+        // across all documents in the database.
         const classesCollectionGroup = collectionGroup(firestore, 'classes');
+        
+        // We query this group for documents where the teacherEmail matches.
         const q = query(
           classesCollectionGroup,
           where('teacherEmail', '==', teacherEmail)
@@ -60,19 +64,23 @@ export default function TeacherDashboard() {
 
         const classes: AssignedClass[] = [];
         querySnapshot.forEach((doc) => {
-          // path is like: organizations/ORG_ID/departments/DEPT_ID/years/YEAR_ID/classes/CLASS_ID
+          // The full path of the document is available on its reference.
+          // e.g., organizations/ORG_ID/departments/DEPT_ID/years/YEAR_ID/classes/CLASS_ID
           const pathSegments = doc.ref.path.split('/');
-          const deptId = pathSegments[3];
-          const yearId = pathSegments[5];
-          const fullPath = `/dashboard/manage-departments/${deptId}/${yearId}/${doc.id}/attendance`;
           
-          classes.push({
-            id: doc.id,
-            name: doc.data().name,
-            subject: doc.data().subject,
-            teacherName: doc.data().teacherName,
-            path: fullPath,
-          });
+          if (pathSegments.length >= 6) {
+            const deptId = pathSegments[3];
+            const yearId = pathSegments[5];
+            const fullPath = `/dashboard/manage-departments/${deptId}/${yearId}/${doc.id}/attendance`;
+            
+            classes.push({
+              id: doc.id,
+              name: doc.data().name,
+              subject: doc.data().subject,
+              teacherName: doc.data().teacherName,
+              path: fullPath,
+            });
+          }
         });
 
         setAssignedClasses(classes);
@@ -83,10 +91,10 @@ export default function TeacherDashboard() {
       }
     };
 
-    if (orgUser && teacherEmail) {
+    if (teacherEmail) {
       fetchAssignedClasses();
     }
-  }, [orgUser, firestore, teacherEmail]);
+  }, [firestore, teacherEmail]);
 
   const handleLogout = () => {
     localStorage.removeItem('teacherEmail');

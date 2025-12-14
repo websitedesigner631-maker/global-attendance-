@@ -15,7 +15,7 @@ import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/landing/logo';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, getDocs, limit } from 'firebase/firestore';
+import { collection, query, where, getDocs } from 'firebase/firestore';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 type Teacher = {
@@ -77,20 +77,41 @@ export default function TeacherLoginPage() {
     setIsSubmitting(true);
 
     try {
-        const selectedTeacher = teachers?.find(t => t.id === selectedTeacherId);
+        const teachersRef = collection(firestore, 'organizations', orgUser.uid, 'teachers');
+        const q = query(
+          teachersRef, 
+          where("email", "==", email), 
+          where("password", "==", password)
+        );
 
-        if (!selectedTeacher || selectedTeacher.email !== email || selectedTeacher.password !== password) {
+        const querySnapshot = await getDocs(q);
+
+        if (querySnapshot.empty) {
              toast({
                 variant: 'destructive',
                 title: 'Login Failed',
-                description: 'Invalid credentials.',
+                description: 'Invalid credentials. Please check email and password.',
             });
             setIsSubmitting(false);
             return;
         }
+
+        const teacherDoc = querySnapshot.docs[0];
+        const teacherData = teacherDoc.data() as Teacher;
         
-        localStorage.setItem('teacherEmail', selectedTeacher.email);
-        localStorage.setItem('teacherName', selectedTeacher.name);
+        // Also check if the selected ID from dropdown matches the logged in teacher
+        if (teacherDoc.id !== selectedTeacherId) {
+             toast({
+                variant: 'destructive',
+                title: 'Login Failed',
+                description: 'Mismatch between selected teacher and credentials.',
+            });
+            setIsSubmitting(false);
+            return;
+        }
+
+        localStorage.setItem('teacherEmail', teacherData.email);
+        localStorage.setItem('teacherName', teacherData.name);
         router.push('/dashboard/teacher');
 
     } catch (error) {
