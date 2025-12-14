@@ -37,7 +37,7 @@ export default function TeacherDashboard() {
     // the teacher would have their own auth session.
     const storedEmail = localStorage.getItem('teacherEmail');
     const storedName = localStorage.getItem('teacherName');
-    if (!storedEmail) {
+    if (!storedEmail || !storedName) {
       router.push('/auth/teacher-login');
     } else {
       setTeacherEmail(storedEmail);
@@ -66,10 +66,6 @@ export default function TeacherDashboard() {
           const yearId = pathSegments[5];
           const fullPath = `/dashboard/manage-departments/${deptId}/${yearId}/${doc.id}/attendance`;
           
-          if (!teacherName) {
-            setTeacherName(doc.data().teacherName);
-          }
-
           classes.push({
             id: doc.id,
             name: doc.data().name,
@@ -90,7 +86,7 @@ export default function TeacherDashboard() {
     if (orgUser && teacherEmail) {
       fetchAssignedClasses();
     }
-  }, [orgUser, firestore, teacherEmail, teacherName]);
+  }, [orgUser, firestore, teacherEmail]);
 
   const handleLogout = () => {
     localStorage.removeItem('teacherEmail');
