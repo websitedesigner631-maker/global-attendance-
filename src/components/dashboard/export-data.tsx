@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useUser, useFirestore } from '@/firebase';
-import { collectionGroup, getDocs, query } from 'firebase/firestore';
+import { collectionGroup, getDocs, query, where } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format, subDays, startOfDay } from 'date-fns';
 
@@ -93,38 +93,33 @@ export default function ExportData() {
       const endDate = new Date();
       const startDate = dateRange === 'All History' ? new Date(0) : startOfDay(subDays(endDate, days - 1));
       
-      const attendanceCollectionGroup = collectionGroup(firestore, 'records');
-      
-      const q = query(attendanceCollectionGroup);
+      // Query the collection group for records within the user's organization
+      const recordsCollectionGroup = collectionGroup(firestore, 'records');
+      const q = query(recordsCollectionGroup, where('organizationId', '==', user.uid));
 
       const querySnapshot = await getDocs(q);
 
       const dataToExport: AttendanceRecord[] = [];
 
       querySnapshot.forEach(doc => {
-        // Only process documents within the user's organization
-        if (doc.ref.path.startsWith(`organizations/${user.uid}/`)) {
-            const pathSegments = doc.ref.path.split('/');
-            // path: organizations/{orgId}/studentAttendance/{classId_date}/records/{studentId}
-            if(pathSegments.length >= 6) {
+          // Path: organizations/{orgId}/studentAttendance/{classId_date}/records/{studentId}
+          const pathSegments = doc.ref.path.split('/');
+          if(pathSegments.length >= 6) {
             const attendanceDocId = pathSegments[3];
             const dateStr = attendanceDocId.substring(attendanceDocId.lastIndexOf('_') + 1);
 
-            // Basic date string validation
             if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
                 const recordDate = new Date(dateStr);
-                // Adjust for timezone offset if necessary
                 const utcRecordDate = new Date(recordDate.getUTCFullYear(), recordDate.getUTCMonth(), recordDate.getUTCDate());
 
                 if (utcRecordDate >= startDate && utcRecordDate <= endDate) {
-                dataToExport.push({
-                    ...doc.data() as any,
-                    path: doc.ref.path
-                });
+                  dataToExport.push({
+                      ...doc.data() as any,
+                      path: doc.ref.path
+                  });
                 }
             }
-            }
-        }
+          }
       });
       
       if (dataToExport.length === 0) {
@@ -166,7 +161,7 @@ export default function ExportData() {
         toast({
             variant: 'destructive',
             title: 'Export Failed',
-            description: 'An error occurred while exporting data.',
+            description: 'An error occurred while exporting data. Check permissions.',
         });
     } finally {
         setIsExporting(false);

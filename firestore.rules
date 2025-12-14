@@ -246,7 +246,14 @@ service cloud.firestore {
       allow update: if isAdmin() && isExistingDoc();
       allow delete: if isAdmin() && isExistingDoc();
     }
+
+    /**
+     * @description Allows an authenticated user who is a member of an organization to read
+     * from the 'records' collection group, scoped to their organization.
+     * This is crucial for features like data export.
+     */
+    match /{path=**}/records/{recordId} {
+      allow list, get: if isSignedIn() && request.resource.data.organizationId == request.auth.uid;
+    }
   }
 }
-
-    

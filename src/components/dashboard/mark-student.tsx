@@ -145,7 +145,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
         
         try {
             const attendanceDocRef = doc(firestore, 'organizations', user.uid, 'studentAttendance', `${classId}_${dateString}`, 'records', studentId);
-            await setDocumentNonBlocking(attendanceDocRef, { status: newStatus }, { merge: true });
+            await setDocumentNonBlocking(attendanceDocRef, { status: newStatus, organizationId: user.uid }, { merge: true });
 
             setAttendanceData(prev => prev.map(s => s.id === studentId ? { ...s, status: newStatus } : s));
 
@@ -592,7 +592,7 @@ export default function MarkStudentAttendance({ departmentId, yearId, classId, c
                      <DialogDescription>
                         The following potential issues were found by the AI analysis.
                     </DialogDescription>
-                </DialogHeader>
+                </Header>
                 <div className="py-4 max-h-[60vh] overflow-y-auto">
                     {isAiLoading && <p>Identifying issues...</p>}
                     {issues && issues.studentsWithIssues.length > 0 ? (
