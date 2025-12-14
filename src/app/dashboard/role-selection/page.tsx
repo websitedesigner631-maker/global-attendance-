@@ -19,7 +19,7 @@ const roles = [
     name: 'Teacher',
     description: 'Mark attendance, view class schedules, and manage students.',
     icon: User,
-    href: '/dashboard/teacher',
+    href: '/auth/teacher-login',
   },
 ];
 

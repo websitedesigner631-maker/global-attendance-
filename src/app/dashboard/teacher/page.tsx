@@ -12,8 +12,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Book, LogOut, Users } from 'lucide-react';
 import Link from 'next/link';
-import { useAuth } from '@/firebase';
-import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { Logo } from '@/components/landing/logo';
 
@@ -26,23 +24,35 @@ type AssignedClass = {
 };
 
 export default function TeacherDashboard() {
-  const { user, isUserLoading } = useUser();
+  const { user: orgUser, isUserLoading: isOrgUserLoading } = useUser();
   const firestore = useFirestore();
-  const auth = useAuth();
   const router = useRouter();
   const [assignedClasses, setAssignedClasses] = useState<AssignedClass[]>([]);
   const [isLoadingClasses, setIsLoadingClasses] = useState(true);
+  const [teacherEmail, setTeacherEmail] = useState<string | null>(null);
+  const [teacherName, setTeacherName] = useState<string | null>(null);
+
+  useEffect(() => {
+    // This is a workaround for the prototype. In a real app,
+    // the teacher would have their own auth session.
+    const storedEmail = localStorage.getItem('teacherEmail');
+    if (!storedEmail) {
+      router.push('/auth/teacher-login');
+    } else {
+      setTeacherEmail(storedEmail);
+    }
+  }, [router]);
 
   useEffect(() => {
     const fetchAssignedClasses = async () => {
-      if (!user || !firestore) return;
+      if (!orgUser || !firestore || !teacherEmail) return;
 
       setIsLoadingClasses(true);
       try {
         const classesCollectionGroup = collectionGroup(firestore, 'classes');
         const q = query(
           classesCollectionGroup,
-          where('teacherEmail', '==', user.email)
+          where('teacherEmail', '==', teacherEmail)
         );
         const querySnapshot = await getDocs(q);
 
@@ -50,11 +60,13 @@ export default function TeacherDashboard() {
         querySnapshot.forEach((doc) => {
           // path is like: organizations/ORG_ID/departments/DEPT_ID/years/YEAR_ID/classes/CLASS_ID
           const pathSegments = doc.ref.path.split('/');
-          const orgId = pathSegments[1];
           const deptId = pathSegments[3];
           const yearId = pathSegments[5];
-          const classId = doc.id;
-          const fullPath = `/dashboard/manage-departments/${deptId}/${yearId}/${classId}/attendance`;
+          const fullPath = `/dashboard/manage-departments/${deptId}/${yearId}/${doc.id}/attendance`;
+          
+          if (!teacherName) {
+            setTeacherName(doc.data().teacherName);
+          }
 
           classes.push({
             id: doc.id,
@@ -73,18 +85,17 @@ export default function TeacherDashboard() {
       }
     };
 
-    if (user) {
+    if (orgUser && teacherEmail) {
       fetchAssignedClasses();
     }
-  }, [user, firestore]);
+  }, [orgUser, firestore, teacherEmail, teacherName]);
 
   const handleLogout = () => {
-    signOut(auth).then(() => {
-      router.push('/');
-    });
+    localStorage.removeItem('teacherEmail');
+    router.push('/auth/teacher-login');
   };
 
-  if (isUserLoading) {
+  if (isOrgUserLoading || !teacherEmail) {
     return (
       <div className="w-full h-screen flex items-center justify-center">
         <p>Loading...</p>
@@ -93,7 +104,7 @@ export default function TeacherDashboard() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6 p-4">
       <div className="flex justify-between items-center pt-4">
         <Logo />
         <Button variant="outline" onClick={handleLogout}>
@@ -103,7 +114,7 @@ export default function TeacherDashboard() {
       <div className="text-center">
         <h1 className="text-3xl font-bold">Teacher Dashboard</h1>
         <p className="text-muted-foreground">
-          Welcome back, {user?.displayName || 'Teacher'}! Here are your assigned classes.
+          Welcome back, {teacherName || 'Teacher'}! Here are your assigned classes.
         </p>
       </div>
 
