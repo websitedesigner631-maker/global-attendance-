@@ -67,11 +67,11 @@ export default function Analytics() {
     const router = useRouter();
     const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
-    const [selectedClassPath, setSelectedClassPath] = useState('all-classes');
+    const [selectedClassPath, setSelectedClassPath] = useState('');
     const [classList, setClassList] = useState<ClassInfo[]>([]);
 
     const studentsQuery = useMemoFirebase(() => {
-        if (!user || !selectedClassPath || selectedClassPath === 'all-classes' || !selectedClassPath.includes('departments')) return null;
+        if (!user || !selectedClassPath || !selectedClassPath.includes('departments')) return null;
         return collection(firestore, selectedClassPath, 'students');
     }, [firestore, user, selectedClassPath]);
 
@@ -79,7 +79,7 @@ export default function Analytics() {
     
      useEffect(() => {
         const fetchClasses = async () => {
-            if (!user || !firestore) return; // Guard against undefined user or firestore
+            if (!user || !firestore || isUserLoading) return;
             const deptsSnapshot = await getDocs(collection(firestore, 'organizations', user.uid, 'departments'));
             let allDeptsClasses: ClassInfo[] = [];
 
@@ -93,7 +93,7 @@ export default function Analytics() {
             }
             const uniqueClasses = Array.from(new Map(allDeptsClasses.map(item => [item.name, item])).values());
             setClassList(uniqueClasses);
-            if (uniqueClasses.length > 0 && selectedClassPath === 'all-classes') {
+            if (uniqueClasses.length > 0 && !selectedClassPath) {
                 setSelectedClassPath(uniqueClasses[0].path);
             }
         };
@@ -216,9 +216,9 @@ export default function Analytics() {
                     <SelectItem value="last-90-days">Last 90 Days</SelectItem>
                 </SelectContent>
             </Select>
-             <Select value={selectedClassPath} onValueChange={setSelectedClassPath}>
+             <Select value={selectedClassPath} onValueChange={setSelectedClassPath} disabled={isUserLoading || !classList.length}>
                 <SelectTrigger className="w-full md:w-[180px]">
-                    <SelectValue placeholder="Select Class" />
+                    <SelectValue placeholder={isUserLoading || !classList.length ? "Loading..." : "Select Class"} />
                 </SelectTrigger>
                 <SelectContent>
                    {classList.map(c => <SelectItem key={c.path} value={c.path}>{c.name}</SelectItem>)}
@@ -332,5 +332,3 @@ export default function Analytics() {
     </div>
   );
 }
-
-    
