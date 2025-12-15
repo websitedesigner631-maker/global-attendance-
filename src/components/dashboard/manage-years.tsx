@@ -32,7 +32,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Plus, Trash2, Calendar, ChevronRight, X, Book } from 'lucide-react';
 import Link from 'next/link';
 import { useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
-import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { setDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { doc, arrayUnion, arrayRemove } from 'firebase/firestore';
 
 
@@ -71,16 +71,17 @@ export default function ManageYears({ departmentId }: { departmentId: string }) 
   });
 
   const onAddYearSubmit = (values: z.infer<typeof yearSchema>) => {
-    if (!departmentRef || !department) return;
+    if (!departmentRef) return;
     
     const newYear: Year = {
         id: new Date().getTime().toString(),
         name: values.name,
     }
     
-    updateDocumentNonBlocking(departmentRef, {
+    // Use set with merge:true to safely create or update the years array
+    setDocumentNonBlocking(departmentRef, {
         years: arrayUnion(newYear)
-    });
+    }, { merge: true });
 
     toast({ title: 'Year Added', description: `${values.name} has been added to the department.` });
     setIsAddYearDialogOpen(false);
