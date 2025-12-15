@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { Switch } from '@/components/ui/switch';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
+import { SelectSystemDialog } from '@/components/dashboard/select-system-dialog';
 
 const allServices = [
   { id: 'attendance', name: 'Attendance', description: 'Track and manage attendance.', icon: CheckSquare, price: { monthly: 20, yearly: 200 } },
@@ -26,6 +27,7 @@ export default function ServicesPage() {
   const router = useRouter();
   const { user } = useUser();
   const firestore = useFirestore();
+  const [isSystemSelectOpen, setIsSystemSelectOpen] = useState(false);
 
   const orgRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -51,7 +53,7 @@ export default function ServicesPage() {
   
   const handleServiceToggle = (serviceId: string) => {
     if (serviceId === 'attendance') {
-      router.push('/select-system');
+      setIsSystemSelectOpen(true);
       return;
     }
     setSelectedServices(prev => 
@@ -59,6 +61,13 @@ export default function ServicesPage() {
     );
   };
   
+  const handleSystemSelected = () => {
+    if (!selectedServices.includes('attendance')) {
+      setSelectedServices(prev => [...prev, 'attendance']);
+    }
+    setIsSystemSelectOpen(false);
+  };
+
   const total = selectedServices.reduce((acc, serviceId) => {
     const service = allServices.find(s => s.id === serviceId);
     if (!service) return acc;
@@ -74,6 +83,12 @@ export default function ServicesPage() {
   };
 
   return (
+    <>
+    <SelectSystemDialog 
+        isOpen={isSystemSelectOpen} 
+        onOpenChange={setIsSystemSelectOpen}
+        onSystemSelect={handleSystemSelected}
+    />
     <div className="w-full min-h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
        <div className="mb-8 text-center">
         <Logo />
@@ -152,5 +167,6 @@ export default function ServicesPage() {
         </Link>
       </div>
     </div>
+    </>
   );
 }
