@@ -5,7 +5,7 @@ import { CheckSquare, MessageSquare, Shield, Ticket, Users, Award, ShoppingBag, 
 import Link from 'next/link';
 import { useDoc, useFirestore, useUser, useMemoFirebase, useAuth } from '@/firebase';
 import { doc } from 'firebase/firestore';
-import { Button } from '../ui/button';
+import { Button } from '@/components/ui/button';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 
