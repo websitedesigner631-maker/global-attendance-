@@ -17,6 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 type Teacher = {
   id: string;
@@ -131,9 +132,10 @@ export default function TeacherLoginPage() {
 
   if (isOrgUserLoading) {
      return (
-      <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
+      <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4 gap-4">
         <Logo />
-        <p className="mt-4 text-muted-foreground">Loading user data...</p>
+        <LoadingSpinner />
+        <p className="text-muted-foreground">Loading user data...</p>
       </div>
     );
   }

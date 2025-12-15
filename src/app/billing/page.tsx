@@ -14,6 +14,7 @@ import { CreditCard, QrCode } from 'lucide-react';
 import placeholderData from '@/lib/placeholder-images.json';
 import { doc } from 'firebase/firestore';
 import { Badge } from '@/components/ui/badge';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 function UpiIcon() {
   return (
@@ -85,7 +86,8 @@ function BillingForm() {
 
   if (isUserLoading || !user) {
     return (
-      <div className="w-full h-screen flex items-center justify-center">
+      <div className="w-full h-screen flex flex-col items-center justify-center gap-4">
+        <LoadingSpinner />
         <p>Loading...</p>
       </div>
     );
@@ -210,7 +212,7 @@ function BillingForm() {
 
 export default function BillingPage() {
     return (
-        <Suspense fallback={<div>Loading...</div>}>
+        <Suspense fallback={<div><LoadingSpinner /></div>}>
             <BillingForm />
         </Suspense>
     )

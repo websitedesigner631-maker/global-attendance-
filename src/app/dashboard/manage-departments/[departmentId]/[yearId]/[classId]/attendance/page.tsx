@@ -6,6 +6,7 @@ import MarkStudentAttendance from '@/components/dashboard/mark-student';
 import { useParams } from 'next/navigation';
 import { useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 
 export default function MarkStudentAttendancePage() {
@@ -22,7 +23,8 @@ export default function MarkStudentAttendancePage() {
 
   if (isLoading || !classData) {
     return (
-        <div className="w-full h-screen flex items-center justify-center">
+        <div className="w-full h-screen flex flex-col items-center justify-center gap-4">
+            <LoadingSpinner />
             <p>Loading Class Details...</p>
         </div>
     );

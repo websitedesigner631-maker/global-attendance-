@@ -14,6 +14,7 @@ import { ArrowRight, Book, LogOut, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Logo } from '@/components/landing/logo';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 type AssignedClass = {
   id: string;
@@ -87,7 +88,8 @@ export default function TeacherDashboard() {
 
   if (isOrgUserLoading || !teacherEmail) {
     return (
-      <div className="w-full h-screen flex items-center justify-center">
+      <div className="w-full h-screen flex flex-col items-center justify-center gap-4">
+        <LoadingSpinner />
         <p>Loading...</p>
       </div>
     );
@@ -116,7 +118,7 @@ export default function TeacherDashboard() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {isPageLoading && <p>Loading your classes...</p>}
+          {isPageLoading && <div className="flex justify-center items-center py-16"><LoadingSpinner /></div>}
           {!isPageLoading && assignedClasses.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {assignedClasses.map((cls) => (

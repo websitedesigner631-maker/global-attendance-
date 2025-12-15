@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 const systems = [
   {
@@ -35,7 +36,8 @@ export default function SelectSystemPage() {
 
   if (isUserLoading || !user) {
     return (
-      <div className="w-full h-screen flex items-center justify-center">
+      <div className="w-full h-screen flex flex-col items-center justify-center gap-4">
+        <LoadingSpinner />
         <p>Loading...</p>
       </div>
     );
