@@ -31,11 +31,13 @@ const RotatingText: React.FC<RotatingTextProps> = ({
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIndex((prevIndex) => (prevIndex + 1) % texts.length);
-    }, rotationInterval);
+    if (index < texts.length - 1) {
+      const timer = setTimeout(() => {
+        setIndex((prevIndex) => prevIndex + 1);
+      }, rotationInterval);
 
-    return () => clearTimeout(timer);
+      return () => clearTimeout(timer);
+    }
   }, [index, texts.length, rotationInterval]);
 
   const currentText = texts[index];
