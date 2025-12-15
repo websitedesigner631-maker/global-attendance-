@@ -13,13 +13,25 @@ export default function Home() {
     <div className="flex min-h-screen w-full flex-col bg-background">
       <Header />
       <main className="flex-1">
-        <Hero />
-        <Features />
-        <HowItWorks />
-        <AnalyticsPreview />
-        <Testimonials />
+        <div className="h-screen flex flex-col justify-center">
+            <Hero />
+        </div>
+        <div className="h-screen flex flex-col justify-center">
+           <Features />
+        </div>
+        <div className="h-screen flex flex-col justify-center">
+            <HowItWorks />
+        </div>
+        <div className="h-screen flex flex-col justify-center">
+            <AnalyticsPreview />
+        </div>
+        <div className="h-screen flex flex-col justify-center">
+            <Testimonials />
+        </div>
+         <div className="h-screen flex flex-col justify-end">
+            <Footer />
+        </div>
       </main>
-      <Footer />
     </div>
   );
 }
