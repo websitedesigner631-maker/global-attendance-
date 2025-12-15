@@ -18,7 +18,7 @@ function LoadingComponent() {
   }, [router, searchParams]);
 
   return (
-    <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4 gap-6">
+    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-black p-4 gap-6">
       <Logo />
       <LoadingSpinner className="h-12 w-12" />
       <p className="text-muted-foreground animate-pulse">
