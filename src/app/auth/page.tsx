@@ -39,6 +39,8 @@ export default function AuthPage() {
   const [signupCountryCode, setSignupCountryCode] = useState('+91');
   const [signupPhoneNumber, setSignupPhoneNumber] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
+  const [otp, setOtp] = useState('');
+  const [isOtpSent, setIsOtpSent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
 
@@ -75,6 +77,24 @@ export default function AuthPage() {
     );
   };
 
+  const handleSendOtp = () => {
+    if (!signupPhoneNumber) {
+        toast({
+            variant: 'destructive',
+            title: 'Phone Number Required',
+            description: 'Please enter your phone number to receive an OTP.',
+        });
+        return;
+    }
+    // In a real app, this would trigger the Firebase phone auth flow
+    console.log(`Sending OTP to ${signupCountryCode}${signupPhoneNumber}`);
+    setIsOtpSent(true);
+    toast({
+        title: 'OTP Sent (Simulated)',
+        description: 'A verification code has been sent to your phone number.',
+    });
+  }
+
   const handleSignup = (e: React.FormEvent) => {
     e.preventDefault();
      if (!signupEmail || !signupPassword || !signupName || !signupPhoneNumber) {
@@ -85,8 +105,27 @@ export default function AuthPage() {
       });
       return;
     }
+    if (!isOtpSent) {
+      toast({
+        variant: 'destructive',
+        title: 'OTP Not Sent',
+        description: 'Please request an OTP for your phone number first.',
+      });
+      return;
+    }
+    if (!otp) {
+        toast({
+            variant: 'destructive',
+            title: 'OTP Required',
+            description: 'Please enter the OTP you received.',
+        });
+        return;
+    }
+
     setIsSubmitting(true);
     const fullPhoneNumber = `${signupCountryCode}${signupPhoneNumber}`;
+    // Here you would first verify the OTP with Firebase Auth
+    // For now, we simulate success and proceed
     initiateEmailSignUp(auth, firestore, signupEmail, signupPassword, signupName, fullPhoneNumber,
         () => { // onSuccess
             router.push('/loading?redirect=/services');
@@ -176,7 +215,7 @@ export default function AuthPage() {
                   required
                   value={signupName}
                   onChange={(e) => setSignupName(e.target.value)}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isOtpSent}
                 />
               </div>
               <div className="grid gap-2">
@@ -188,13 +227,13 @@ export default function AuthPage() {
                   required
                   value={signupEmail}
                   onChange={(e) => setSignupEmail(e.target.value)}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isOtpSent}
                 />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="phone-signup">Phone Number</Label>
                 <div className="flex items-center gap-2">
-                   <Select value={signupCountryCode} onValueChange={setSignupCountryCode}>
+                   <Select value={signupCountryCode} onValueChange={setSignupCountryCode} disabled={isSubmitting || isOtpSent}>
                       <SelectTrigger className="w-[80px]">
                         <SelectValue />
                       </SelectTrigger>
@@ -211,11 +250,26 @@ export default function AuthPage() {
                     required
                     value={signupPhoneNumber}
                     onChange={(e) => setSignupPhoneNumber(e.target.value)}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || isOtpSent}
                     className="flex-1"
                   />
+                  <Button type="button" variant="outline" onClick={handleSendOtp} disabled={isOtpSent || isSubmitting}>Get OTP</Button>
                 </div>
               </div>
+              {isOtpSent && (
+                <div className="grid gap-2">
+                  <Label htmlFor="otp-input">Enter OTP</Label>
+                  <Input
+                    id="otp-input"
+                    type="text"
+                    placeholder="6-digit code"
+                    required
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    disabled={isSubmitting}
+                  />
+                </div>
+              )}
               <div className="grid gap-2">
                 <Label htmlFor="password-signup">Password</Label>
                 <Input
@@ -224,10 +278,10 @@ export default function AuthPage() {
                   required
                   value={signupPassword}
                   onChange={(e) => setSignupPassword(e.target.value)}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isOtpSent}
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+              <Button type="submit" className="w-full" disabled={isSubmitting || !isOtpSent}>
                 {isSubmitting ? 'Creating account...' : 'Create an account'}
               </Button>
               <div className="mt-4 text-center text-sm">
