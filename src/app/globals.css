@@ -8,11 +8,14 @@ body {
 
 @layer base {
   html {
+    scroll-behavior: smooth;
+  }
+  body {
     scroll-snap-type: y mandatory;
   }
-  
-  body > div > main > div {
+  section {
     scroll-snap-align: start;
+    min-height: 100vh;
   }
   :root {
     --background: 208 100% 97%;
