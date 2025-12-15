@@ -50,6 +50,10 @@ export default function ServicesPage() {
 
   
   const handleServiceToggle = (serviceId: string) => {
+    if (serviceId === 'attendance') {
+      router.push('/select-system');
+      return;
+    }
     setSelectedServices(prev => 
       prev.includes(serviceId) ? prev.filter(id => id !== serviceId) : [...prev, serviceId]
     );
@@ -64,13 +68,8 @@ export default function ServicesPage() {
 
   const handleProceedToPayment = () => {
     if (selectedServices.length === 0) return;
-
-    if (selectedServices.includes('attendance')) {
-        router.push('/select-system');
-    } else {
-        const serviceNames = selectedServices.map(id => allServices.find(s => s.id === id)?.name).join(',');
-        router.push(`/billing?services=${serviceNames}&total=${total}&cycle=${isYearly ? 'yearly' : 'monthly'}`);
-    }
+    const serviceNames = selectedServices.map(id => allServices.find(s => s.id === id)?.name).join(',');
+    router.push(`/billing?services=${serviceNames}&total=${total}&cycle=${isYearly ? 'yearly' : 'monthly'}`);
   };
 
   return (

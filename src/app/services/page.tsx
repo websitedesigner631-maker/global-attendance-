@@ -50,6 +50,10 @@ export default function ServicesPage() {
 
   
   const handleServiceToggle = (serviceId: string) => {
+    if (serviceId === 'attendance') {
+      router.push('/select-system');
+      return;
+    }
     setSelectedServices(prev => 
       prev.includes(serviceId) ? prev.filter(id => id !== serviceId) : [...prev, serviceId]
     );
