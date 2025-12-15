@@ -38,9 +38,9 @@ export default function TeacherLoginPage() {
 
   const teachersCollectionRef = useMemoFirebase(() => {
     // Only construct the query if we have a fully authenticated user
-    if (!orgUser || !firestore) return null;
+    if (!orgUser || isOrgUserLoading || !firestore) return null;
     return collection(firestore, 'organizations', orgUser.uid, 'teachers');
-  }, [firestore, orgUser]);
+  }, [firestore, orgUser, isOrgUserLoading]);
 
   const { data: teachers, isLoading: isLoadingTeachers } = useCollection<Teacher>(teachersCollectionRef);
 
