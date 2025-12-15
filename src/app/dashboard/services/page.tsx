@@ -63,9 +63,13 @@ export default function ServicesPage() {
   }, 0);
 
   const handleProceedToPayment = () => {
-    if (selectedServices.length > 0) {
-      const serviceNames = selectedServices.map(id => allServices.find(s => s.id === id)?.name).join(',');
-      router.push(`/billing?services=${serviceNames}&total=${total}&cycle=${isYearly ? 'yearly' : 'monthly'}`);
+    if (selectedServices.length === 0) return;
+
+    if (selectedServices.includes('attendance')) {
+        router.push('/select-system');
+    } else {
+        const serviceNames = selectedServices.map(id => allServices.find(s => s.id === id)?.name).join(',');
+        router.push(`/billing?services=${serviceNames}&total=${total}&cycle=${isYearly ? 'yearly' : 'monthly'}`);
     }
   };
 
