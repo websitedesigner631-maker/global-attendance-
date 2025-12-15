@@ -4,10 +4,11 @@ import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/landing/logo';
 import { ArrowRight, Building, School, Briefcase, University, Library } from 'lucide-react';
 import Link from 'next/link';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
+import { doc } from 'firebase/firestore';
 
 const systems = [
   {
@@ -45,12 +46,21 @@ const systems = [
 export default function SelectSystemPage() {
   const router = useRouter();
   const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/auth');
     }
   }, [user, isUserLoading, router]);
+
+  const handleSelectSystem = (systemName: string, href: string) => {
+    if (user && firestore) {
+      const orgRef = doc(firestore, 'organizations', user.uid);
+      setDocumentNonBlocking(orgRef, { organizationType: systemName }, { merge: true });
+    }
+    router.push(href);
+  };
 
   if (isUserLoading || !user) {
     return (
@@ -73,7 +83,11 @@ export default function SelectSystemPage() {
 
       <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 max-w-5xl w-full">
         {systems.map((system) => (
-          <Card key={system.name} className="flex flex-col">
+          <Card 
+            key={system.name} 
+            className="flex flex-col cursor-pointer hover:border-primary"
+            onClick={() => handleSelectSystem(system.name, system.href)}
+          >
             <CardHeader>
               <div className="flex items-center gap-4 mb-2">
                 <system.icon className="h-8 w-8 text-primary" />
@@ -83,11 +97,9 @@ export default function SelectSystemPage() {
             </CardHeader>
             <CardContent className="flex-1" />
             <div className="p-6 pt-0">
-               <Button className="w-full" asChild>
-                    <Link href={system.href}>
-                        Select <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                </Button>
+               <Button className="w-full">
+                  Select <ArrowRight className="ml-2 h-4 w-4" />
+               </Button>
             </div>
           </Card>
         ))}
@@ -100,3 +112,5 @@ export default function SelectSystemPage() {
     </div>
   );
 }
+
+    
