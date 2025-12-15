@@ -18,6 +18,13 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { doc, getDoc } from 'firebase/firestore';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export default function AuthPage() {
   const { toast } = useToast();
@@ -29,6 +36,7 @@ export default function AuthPage() {
   const [loginPassword, setLoginPassword] = useState('');
   const [signupName, setSignupName] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
+  const [signupCountryCode, setSignupCountryCode] = useState('+91');
   const [signupPhoneNumber, setSignupPhoneNumber] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -78,7 +86,8 @@ export default function AuthPage() {
       return;
     }
     setIsSubmitting(true);
-    initiateEmailSignUp(auth, firestore, signupEmail, signupPassword, signupName, signupPhoneNumber,
+    const fullPhoneNumber = `${signupCountryCode}${signupPhoneNumber}`;
+    initiateEmailSignUp(auth, firestore, signupEmail, signupPassword, signupName, fullPhoneNumber,
         () => { // onSuccess
             router.push('/loading?redirect=/services');
         }, 
@@ -184,15 +193,28 @@ export default function AuthPage() {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="phone-signup">Phone Number</Label>
-                <Input
-                  id="phone-signup"
-                  type="tel"
-                  placeholder="123-456-7890"
-                  required
-                  value={signupPhoneNumber}
-                  onChange={(e) => setSignupPhoneNumber(e.target.value)}
-                  disabled={isSubmitting}
-                />
+                <div className="flex items-center gap-2">
+                   <Select value={signupCountryCode} onValueChange={setSignupCountryCode}>
+                      <SelectTrigger className="w-[80px]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="+91">IND +91</SelectItem>
+                        <SelectItem value="+1">USA +1</SelectItem>
+                        <SelectItem value="+44">UK +44</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  <Input
+                    id="phone-signup"
+                    type="tel"
+                    placeholder="123-456-7890"
+                    required
+                    value={signupPhoneNumber}
+                    onChange={(e) => setSignupPhoneNumber(e.target.value)}
+                    disabled={isSubmitting}
+                    className="flex-1"
+                  />
+                </div>
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="password-signup">Password</Label>
@@ -226,5 +248,3 @@ export default function AuthPage() {
     </div>
   );
 }
-
-    
