@@ -66,8 +66,6 @@ export default function ServicesPage() {
     if (selectedServices.length > 0) {
       const serviceNames = selectedServices.map(id => allServices.find(s => s.id === id)?.name).join(',');
       router.push(`/billing?services=${serviceNames}&total=${total}&cycle=${isYearly ? 'yearly' : 'monthly'}`);
-    } else if (selectedServices.includes('attendance')) {
-       router.push('/select-system');
     }
   };
 
