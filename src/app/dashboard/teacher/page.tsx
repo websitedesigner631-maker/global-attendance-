@@ -44,7 +44,7 @@ export default function TeacherDashboard() {
   }, [router]);
 
   const teacherClassesQuery = useMemoFirebase(() => {
-    if (!firestore || !teacherEmail || !orgUser) {
+    if (!firestore || !teacherEmail || !orgUser?.uid) {
       return null;
     }
     return query(
@@ -52,7 +52,7 @@ export default function TeacherDashboard() {
       where('teacherEmail', '==', teacherEmail),
       where('organizationId', '==', orgUser.uid)
     );
-  }, [firestore, teacherEmail, orgUser]);
+  }, [firestore, teacherEmail, orgUser?.uid]);
 
   const { data: assignedClassesData, isLoading: isLoadingClasses } = useCollection<any>(teacherClassesQuery);
 
