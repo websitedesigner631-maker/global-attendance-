@@ -100,22 +100,6 @@ export default function AuthPage() {
       });
   };
 
-  const setupRecaptcha = () => {
-    if (!window.recaptchaVerifier) {
-      window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-        'size': 'invisible',
-        'callback': (response: any) => {
-          // reCAPTCHA solved, allow signInWithPhoneNumber.
-          console.log("reCAPTCHA solved");
-        },
-        'expired-callback': () => {
-          // Response expired. Ask user to solve reCAPTCHA again.
-          toast({ variant: 'destructive', title: 'reCAPTCHA expired', description: 'Please try sending the OTP again.' });
-        }
-      });
-    }
-  }
-
   const handleSendOtp = async () => {
     if (!signupPhoneNumber) {
         toast({
@@ -127,7 +111,6 @@ export default function AuthPage() {
     }
     setIsSubmitting(true);
     try {
-        setupRecaptcha();
         const appVerifier = window.recaptchaVerifier!;
         const fullPhoneNumber = `${signupCountryCode}${signupPhoneNumber}`;
         
@@ -147,15 +130,6 @@ export default function AuthPage() {
             title: 'OTP Failed',
             description: 'Could not send OTP. Please check the phone number or try again later.',
         });
-        // Reset reCAPTCHA if it exists
-        if (window.recaptchaVerifier) {
-           window.recaptchaVerifier.render().then((widgetId) => {
-             // @ts-ignore
-             if (window.grecaptcha) {
-                window.grecaptcha.reset(widgetId);
-             }
-           });
-        }
     } finally {
         setIsSubmitting(false);
     }
@@ -223,7 +197,6 @@ export default function AuthPage() {
   
   return (
     <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
-      <div id="recaptcha-container"></div>
       <div className="mb-8 text-center">
         <Logo />
         <h1 className="text-3xl font-bold mt-2">Welcome Back</h1>
