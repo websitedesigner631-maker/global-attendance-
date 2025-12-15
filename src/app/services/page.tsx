@@ -114,7 +114,7 @@ export default function ServicesPage() {
                                 </CardHeader>
                                 <CardContent>
                                     <CardDescription>{service.description}</CardDescription>
-                                    <p className="font-bold text-lg mt-2">${price}<span className="text-sm font-normal text-muted-foreground">{period}</span></p>
+                                    <p className="font-bold text-lg mt-2">₹{price}<span className="text-sm font-normal text-muted-foreground">{period}</span></p>
                                 </CardContent>
                             </Card>
                         )
@@ -135,7 +135,7 @@ export default function ServicesPage() {
                 <div className="flex flex-col md:flex-row justify-between items-center gap-4">
                     <div className="text-center md:text-left">
                     <p className="text-lg font-semibold">{isYearly ? 'Yearly' : 'Monthly'} Total</p>
-                    <p className="text-3xl font-bold">${total.toFixed(2)}</p>
+                    <p className="text-3xl font-bold">₹{total.toFixed(2)}</p>
                     </div>
                     <Button size="lg" onClick={handleProceedToPayment} disabled={selectedServices.length === 0}>
                     Proceed to Payment <ArrowRight className="ml-2 h-5 w-5" />

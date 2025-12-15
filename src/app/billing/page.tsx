@@ -121,7 +121,7 @@ function BillingForm() {
             <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 mb-6">
                 <div className="flex justify-between items-center">
                     <p className="font-semibold text-lg">Total Amount</p>
-                    <p className="text-2xl font-bold">${totalPrice.toFixed(2)}</p>
+                    <p className="text-2xl font-bold">₹{totalPrice.toFixed(2)}</p>
                 </div>
                 <p className="text-sm text-muted-foreground text-right">Billed {billingCycle}</p>
             </div>
@@ -194,7 +194,7 @@ function BillingForm() {
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
           <Button className="w-full" onClick={handleCompletePurchase} disabled={totalPrice <= 0}>
-            Pay ${totalPrice.toFixed(2)}
+            Pay ₹{totalPrice.toFixed(2)}
           </Button>
           <p className="text-xs text-muted-foreground text-center">
             By clicking "Pay", you agree to our Terms of Service.

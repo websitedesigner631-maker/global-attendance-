@@ -69,17 +69,17 @@ const billingHistory = [
     {
         date: 'Dec 6, 2025',
         status: 'Paid',
-        amount: '$79.00'
+        amount: '₹79.00'
     },
     {
         date: 'Nov 6, 2025',
         status: 'Paid',
-        amount: '$79.00'
+        amount: '₹79.00'
     },
     {
         date: 'Oct 6, 2025',
         status: 'Paid',
-        amount: '$29.00'
+        amount: '₹29.00'
     }
 ]
 
@@ -316,7 +316,7 @@ export default function Settings() {
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div>
                             <h3 className="font-semibold text-lg">Professional Plan</h3>
-                            <p className="text-muted-foreground">$79/month</p>
+                            <p className="text-muted-foreground">₹79/month</p>
                             <p className="text-sm text-muted-foreground mt-2">Next billing date: January 6, 2026</p>
                         </div>
                         <Button>Change Plan</Button>

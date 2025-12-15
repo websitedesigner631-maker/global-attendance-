@@ -67,7 +67,7 @@ export default function Pricing() {
               </CardHeader>
               <CardContent className="flex-1 space-y-6">
                 <div className="text-center">
-                  <span className="text-4xl font-bold">${isYearly ? Math.round(plan.price.yearly / 12) : plan.price.monthly}</span>
+                  <span className="text-4xl font-bold">₹{isYearly ? Math.round(plan.price.yearly / 12) : plan.price.monthly}</span>
                   <span className="text-muted-foreground">/month</span>
                 </div>
                 <ul className="space-y-3">
