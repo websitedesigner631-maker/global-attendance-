@@ -41,7 +41,7 @@ export default function Hero() {
                 </motion.div>
                 <RotatingText
                     texts={['Schools', 'Colleges', 'Offices', 'Institutes']}
-                    mainClassName="px-2 sm:px-2 md:px-3 text-primary-foreground overflow-hidden py-0.5 sm:py-1 md:py-2 justify-center rounded-lg ml-3"
+                    mainClassName="px-2 sm:px-2 md:px-3 text-primary overflow-hidden py-0.5 sm:py-1 md:py-2 justify-center rounded-lg ml-3"
                     staggerFrom="first"
                     initial={{ y: "100%" }}
                     animate={{ y: 0 }}
