@@ -39,7 +39,7 @@ export function initiateEmailSignUp(
             email: user.email,
             firstName: firstName,
             lastName: lastName.join(' '),
-            phoneNumber: phoneNumber,
+            phoneNumber: phoneNumber, // Save the verified phone number
             role: 'Admin', // User who signs up is the admin of their org
             organizationId: user.uid
         };
@@ -105,5 +105,3 @@ export function initiateEmailSignIn(
         onFailure();
     });
 }
-
-    

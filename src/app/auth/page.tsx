@@ -12,8 +12,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/landing/logo';
-import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
-import { initiateEmailSignIn, initiateEmailSignUp } from '@/firebase/non-blocking-login';
+import { useAuth, useFirestore } from '@/firebase';
+import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
@@ -25,6 +25,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult, signOut, signInWithEmailAndPassword } from 'firebase/auth';
+
+// Extend window interface to include recaptchaVerifier
+declare global {
+  interface Window {
+    recaptchaVerifier?: RecaptchaVerifier;
+    confirmationResult?: ConfirmationResult;
+  }
+}
 
 export default function AuthPage() {
   const { toast } = useToast();
@@ -66,8 +75,8 @@ export default function AuthPage() {
       return;
     }
     setIsSubmitting(true);
-    initiateEmailSignIn(auth, loginEmail, loginPassword, 
-      (userCredential) => { // onSuccess
+    signInWithEmailAndPassword(auth, loginEmail, loginPassword)
+      .then((userCredential) => { // onSuccess
         const userOrgRef = doc(firestore, 'organizations', userCredential.user.uid);
         getDoc(userOrgRef).then(orgDoc => {
              if (orgDoc.exists() && orgDoc.data().isSetupComplete) {
@@ -80,15 +89,34 @@ export default function AuthPage() {
           }).finally(() => {
             setIsSubmitting(false);
           });
-      }, 
-      () => { // onFailure
+      })
+      .catch(() => { // onFailure
         setIsSubmitting(false);
-      },
-      toast
-    );
+        toast({
+            variant: 'destructive',
+            title: 'Login Failed',
+            description: 'Invalid credentials. Please check email and password.',
+        });
+      });
   };
 
-  const handleSendOtp = () => {
+  const setupRecaptcha = () => {
+    if (!window.recaptchaVerifier) {
+      window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+        'size': 'invisible',
+        'callback': (response: any) => {
+          // reCAPTCHA solved, allow signInWithPhoneNumber.
+          console.log("reCAPTCHA solved");
+        },
+        'expired-callback': () => {
+          // Response expired. Ask user to solve reCAPTCHA again.
+          toast({ variant: 'destructive', title: 'reCAPTCHA expired', description: 'Please try sending the OTP again.' });
+        }
+      });
+    }
+  }
+
+  const handleSendOtp = async () => {
     if (!signupPhoneNumber) {
         toast({
             variant: 'destructive',
@@ -97,17 +125,41 @@ export default function AuthPage() {
         });
         return;
     }
-    // In a real app, this would trigger the Firebase phone auth flow
-    console.log(`Sending OTP to ${signupCountryCode}${signupPhoneNumber}`);
-    setIsOtpSent(true);
-    setResendTimer(30);
-    toast({
-        title: 'OTP Sent (Simulated)',
-        description: 'This is a demo. In a real app, a code would be sent to your phone.',
-    });
+    setIsSubmitting(true);
+    try {
+        setupRecaptcha();
+        const appVerifier = window.recaptchaVerifier!;
+        const fullPhoneNumber = `${signupCountryCode}${signupPhoneNumber}`;
+        
+        const confirmationResult = await signInWithPhoneNumber(auth, fullPhoneNumber, appVerifier);
+        window.confirmationResult = confirmationResult;
+
+        setIsOtpSent(true);
+        setResendTimer(30);
+        toast({
+            title: 'OTP Sent!',
+            description: `A verification code has been sent to ${fullPhoneNumber}.`,
+        });
+    } catch (error) {
+        console.error("OTP Error:", error);
+        toast({
+            variant: 'destructive',
+            title: 'OTP Failed',
+            description: 'Could not send OTP. Please check the phone number or try again later.',
+        });
+        // Reset reCAPTCHA if it exists
+        if (window.recaptchaVerifier) {
+           window.recaptchaVerifier.render().then((widgetId) => {
+             // @ts-ignore
+             window.grecaptcha.reset(widgetId);
+           });
+        }
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
-  const handleSignup = (e: React.FormEvent) => {
+  const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
      if (!signupEmail || !signupPassword || !signupName || !signupPhoneNumber) {
       toast({
@@ -135,21 +187,43 @@ export default function AuthPage() {
     }
 
     setIsSubmitting(true);
-    const fullPhoneNumber = `${signupCountryCode}${signupPhoneNumber}`;
-    // Here you would first verify the OTP with Firebase Auth
-    // For now, we simulate success and proceed
-    initiateEmailSignUp(auth, firestore, signupEmail, signupPassword, signupName, fullPhoneNumber,
-        () => { // onSuccess
-            router.push('/loading?redirect=/services');
-        }, 
-        () => { // onFailure
-            setIsSubmitting(false);
-        },
-        toast);
+    try {
+      if (!window.confirmationResult) {
+        throw new Error("Confirmation result not available.");
+      }
+      
+      const credential = await window.confirmationResult.confirm(otp);
+      // User signed in with phone. Now sign them out to create a new account with email/pass.
+      // Firebase doesn't support creating a new user with both at once on the client.
+      if (auth.currentUser?.uid === credential.user.uid) {
+         await signOut(auth);
+      }
+
+      // At this point, phone number is verified. Proceed with email/password signup.
+      const fullPhoneNumber = `${signupCountryCode}${signupPhoneNumber}`;
+      initiateEmailSignUp(auth, firestore, signupEmail, signupPassword, signupName, fullPhoneNumber,
+          () => { // onSuccess
+              router.push('/loading?redirect=/services');
+          }, 
+          () => { // onFailure
+              setIsSubmitting(false);
+          },
+          toast);
+
+    } catch (error) {
+       console.error("Signup/OTP verification error:", error);
+       toast({
+           variant: 'destructive',
+           title: 'Signup Failed',
+           description: 'The OTP is incorrect or has expired. Please try again.',
+       });
+       setIsSubmitting(false);
+    }
   };
   
   return (
     <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
+      <div id="recaptcha-container"></div>
       <div className="mb-8 text-center">
         <Logo />
         <h1 className="text-3xl font-bold mt-2">Welcome Back</h1>
@@ -266,7 +340,7 @@ export default function AuthPage() {
                     className="flex-1"
                   />
                   <Button type="button" variant="outline" onClick={handleSendOtp} disabled={resendTimer > 0 || isSubmitting}>
-                    {resendTimer > 0 ? `Resend in ${resendTimer}s` : (isOtpSent ? 'Resend OTP' : 'Get OTP')}
+                    {isSubmitting ? '...' : resendTimer > 0 ? `Resend in ${resendTimer}s` : (isOtpSent ? 'Resend OTP' : 'Get OTP')}
                   </Button>
                 </div>
               </div>
