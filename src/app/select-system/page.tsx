@@ -14,31 +14,31 @@ const systems = [
     name: 'School',
     description: 'K-12 schools and educational institutions.',
     icon: School,
-    href: '/role-selection',
+    href: '/services',
   },
   {
     name: 'College',
     description: 'Higher education, universities, and colleges.',
     icon: University,
-    href: '/role-selection',
+    href: '/services',
   },
   {
     name: 'Institute',
     description: 'Training centers and specialized institutes.',
     icon: Library,
-    href: '/role-selection',
+    href: '/services',
   },
   {
     name: 'Organization',
     description: 'For businesses and other organizations.',
     icon: Building,
-    href: '/role-selection',
+    href: '/services',
   },
   {
     name: 'Office',
     description: 'Corporate offices and workplaces.',
     icon: Briefcase,
-    href: '/role-selection',
+    href: '/services',
   },
 ];
 
