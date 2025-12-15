@@ -2,6 +2,8 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import placeholderData from '@/lib/placeholder-images.json';
 import Link from 'next/link';
+import RotatingText from './RotatingText';
+import { cn } from '@/lib/utils';
 
 const heroImage = placeholderData.placeholderImages.find(p => p.id === 'hero-dashboard');
 
@@ -13,7 +15,19 @@ export default function Hero() {
           <div className="flex flex-col justify-center space-y-4">
             <div className="space-y-4">
               <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none text-foreground">
-                Modern Attendance Management for Schools & Organizations
+                Modern Attendance Management for 
+                <RotatingText
+                    texts={['Schools', 'Colleges', 'Offices', 'Institutes']}
+                    mainClassName="px-2 sm:px-2 md:px-3 bg-primary text-primary-foreground overflow-hidden py-0.5 sm:py-1 md:py-2 justify-center rounded-lg ml-3"
+                    staggerFrom="first"
+                    initial={{ y: "100%" }}
+                    animate={{ y: 0 }}
+                    exit={{ y: "-120%" }}
+                    staggerDuration={0.05}
+                    splitLevelClassName="overflow-hidden pb-0.5 sm:pb-1 md:pb-1"
+                    transition={{ type: "spring", damping: 20, stiffness: 300 }}
+                    rotationInterval={2000}
+                />
               </h1>
               <p className="max-w-[600px] text-muted-foreground md:text-xl">
                 Mark, track, analyze, and export attendance with ease. Works on desktop and mobile.
