@@ -29,6 +29,7 @@ export default function AuthPage() {
   const [loginPassword, setLoginPassword] = useState('');
   const [signupName, setSignupName] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
+  const [signupPhoneNumber, setSignupPhoneNumber] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   
@@ -68,7 +69,7 @@ export default function AuthPage() {
 
   const handleSignup = (e: React.FormEvent) => {
     e.preventDefault();
-     if (!signupEmail || !signupPassword || !signupName) {
+     if (!signupEmail || !signupPassword || !signupName || !signupPhoneNumber) {
       toast({
         variant: 'destructive',
         title: 'Signup Failed',
@@ -77,7 +78,7 @@ export default function AuthPage() {
       return;
     }
     setIsSubmitting(true);
-    initiateEmailSignUp(auth, firestore, signupEmail, signupPassword, signupName,
+    initiateEmailSignUp(auth, firestore, signupEmail, signupPassword, signupName, signupPhoneNumber,
         () => { // onSuccess
             router.push('/loading?redirect=/services');
         }, 
@@ -182,6 +183,18 @@ export default function AuthPage() {
                 />
               </div>
               <div className="grid gap-2">
+                <Label htmlFor="phone-signup">Phone Number</Label>
+                <Input
+                  id="phone-signup"
+                  type="tel"
+                  placeholder="123-456-7890"
+                  required
+                  value={signupPhoneNumber}
+                  onChange={(e) => setSignupPhoneNumber(e.target.value)}
+                  disabled={isSubmitting}
+                />
+              </div>
+              <div className="grid gap-2">
                 <Label htmlFor="password-signup">Password</Label>
                 <Input
                   id="password-signup"
@@ -213,3 +226,5 @@ export default function AuthPage() {
     </div>
   );
 }
+
+    

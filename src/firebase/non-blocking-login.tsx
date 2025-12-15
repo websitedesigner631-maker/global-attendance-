@@ -22,6 +22,7 @@ export function initiateEmailSignUp(
     email: string, 
     password: string,
     name: string,
+    phoneNumber: string,
     onSuccess: (creds: UserCredential) => void,
     onFailure: () => void,
     toast?: (options: any) => void,
@@ -38,6 +39,7 @@ export function initiateEmailSignUp(
             email: user.email,
             firstName: firstName,
             lastName: lastName.join(' '),
+            phoneNumber: phoneNumber,
             role: 'Admin', // User who signs up is the admin of their org
             organizationId: user.uid
         };
@@ -103,3 +105,5 @@ export function initiateEmailSignIn(
         onFailure();
     });
 }
+
+    
