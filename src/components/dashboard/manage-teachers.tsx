@@ -43,10 +43,15 @@ type Teacher = {
     password?: string;
 };
 
-const teacherSchema = z.object({
-    name: z.string().min(1, 'Full Name is required'),
+const addTeacherSchema = z.object({
     email: z.string().email('A valid email is required'),
     password: z.string().min(6, 'Password must be at least 6 characters'),
+});
+
+const editTeacherSchema = z.object({
+    name: z.string().min(1, 'Full Name is required'),
+    email: z.string().email('A valid email is required'),
+    password: z.string().optional(),
 });
 
 export default function ManageTeachers() {
@@ -80,8 +85,16 @@ export default function ManageTeachers() {
     { title: 'Filtered Results', value: stats.filtered.toString(), icon: Sigma },
 ]
 
-  const form = useForm<z.infer<typeof teacherSchema>>({
-    resolver: zodResolver(teacherSchema),
+  const addForm = useForm<z.infer<typeof addTeacherSchema>>({
+    resolver: zodResolver(addTeacherSchema),
+    defaultValues: {
+        email: '',
+        password: '',
+    },
+  });
+
+  const editForm = useForm<z.infer<typeof editTeacherSchema>>({
+    resolver: zodResolver(editTeacherSchema),
     defaultValues: {
         name: '',
         email: '',
@@ -90,8 +103,7 @@ export default function ManageTeachers() {
   });
 
   const handleAddClick = () => {
-    form.reset({
-        name: '',
+    addForm.reset({
         email: '',
         password: '',
     });
@@ -100,7 +112,7 @@ export default function ManageTeachers() {
 
   const handleEditClick = (teacher: Teacher) => {
     setSelectedTeacher(teacher);
-    form.reset({
+    editForm.reset({
         name: teacher.name,
         email: teacher.email,
         password: '',
@@ -119,7 +131,7 @@ export default function ManageTeachers() {
     });
   }
 
-  const onEditSubmit = (values: z.infer<typeof teacherSchema>) => {
+  const onEditSubmit = (values: z.infer<typeof editTeacherSchema>) => {
     if(!selectedTeacher || !user) return;
 
     const docRef = doc(firestore, 'organizations', user.uid, 'teachers', selectedTeacher.id);
@@ -127,7 +139,7 @@ export default function ManageTeachers() {
         name: values.name,
         email: values.email,
     };
-    if (values.password) {
+    if (values.password && values.password.length > 0) {
         updatedData.password = values.password;
     }
 
@@ -140,15 +152,11 @@ export default function ManageTeachers() {
     });
   }
 
-  const onAddSubmit = (values: z.infer<typeof teacherSchema>) => {
+  const onAddSubmit = (values: z.infer<typeof addTeacherSchema>) => {
     if (!teachersCollectionRef) return;
-    if (!values.password) {
-        form.setError("password", { type: "manual", message: "Password is required" });
-        return;
-    }
 
     const newTeacher = {
-        name: values.name,
+        name: values.email, // Default name to email
         email: values.email,
         password: values.password,
     };
@@ -156,7 +164,7 @@ export default function ManageTeachers() {
     setIsAddDialogOpen(false);
     toast({
         title: 'Teacher Added',
-        description: `${values.name} has been successfully added.`,
+        description: `${values.email} has been successfully added.`,
     });
   };
 
@@ -251,8 +259,8 @@ export default function ManageTeachers() {
       {/* Edit Teacher Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onEditSubmit)}>
+          <Form {...editForm}>
+            <form onSubmit={editForm.handleSubmit(onEditSubmit)}>
               <DialogHeader>
                 <DialogTitle>Edit Teacher</DialogTitle>
                 <DialogDescription>
@@ -267,7 +275,7 @@ export default function ManageTeachers() {
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <FormField
-                  control={form.control}
+                  control={editForm.control}
                   name="name"
                   render={({ field }) => (
                     <FormItem>
@@ -280,7 +288,7 @@ export default function ManageTeachers() {
                   )}
                 />
                  <FormField
-                  control={form.control}
+                  control={editForm.control}
                   name="email"
                   render={({ field }) => (
                     <FormItem>
@@ -293,7 +301,7 @@ export default function ManageTeachers() {
                   )}
                 />
                  <FormField
-                  control={form.control}
+                  control={editForm.control}
                   name="password"
                   render={({ field }) => (
                     <FormItem>
@@ -322,8 +330,8 @@ export default function ManageTeachers() {
       {/* Add Teacher Dialog */}
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onAddSubmit)}>
+          <Form {...addForm}>
+            <form onSubmit={addForm.handleSubmit(onAddSubmit)}>
               <DialogHeader>
                 <DialogTitle>Add Teacher</DialogTitle>
                 <DialogClose asChild>
@@ -335,20 +343,7 @@ export default function ManageTeachers() {
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Full Name *</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="John Doe" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
+                  control={addForm.control}
                   name="email"
                   render={({ field }) => (
                     <FormItem>
@@ -361,7 +356,7 @@ export default function ManageTeachers() {
                   )}
                 />
                 <FormField
-                  control={form.control}
+                  control={addForm.control}
                   name="password"
                   render={({ field }) => (
                     <FormItem>
@@ -389,5 +384,7 @@ export default function ManageTeachers() {
     </div>
   );
 }
+
+    
 
     
