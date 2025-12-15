@@ -49,12 +49,12 @@ export default function AuthPage() {
         const userOrgRef = doc(firestore, 'organizations', userCredential.user.uid);
         getDoc(userOrgRef).then(orgDoc => {
              if (orgDoc.exists() && orgDoc.data().isSetupComplete) {
-                router.push('/dashboard/overview');
+                router.push('/loading?redirect=/dashboard/overview');
             } else {
-                router.push('/services');
+                router.push('/loading?redirect=/services');
             }
           }).catch(() => {
-            router.push('/services');
+            router.push('/loading?redirect=/services');
           }).finally(() => {
             setIsSubmitting(false);
           });
@@ -79,7 +79,7 @@ export default function AuthPage() {
     setIsSubmitting(true);
     initiateEmailSignUp(auth, firestore, signupEmail, signupPassword, signupName,
         () => { // onSuccess
-            router.push('/services');
+            router.push('/loading?redirect=/services');
         }, 
         () => { // onFailure
             setIsSubmitting(false);
