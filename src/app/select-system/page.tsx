@@ -2,7 +2,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/landing/logo';
-import { ArrowRight, Ticket, Users, ArrowLeft } from 'lucide-react';
+import { ArrowRight, Building, School, Briefcase, University, Library } from 'lucide-react';
 import Link from 'next/link';
 import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
@@ -11,16 +11,34 @@ import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 const systems = [
   {
-    name: 'Attendance System',
-    description: 'Track and manage attendance for students and staff.',
-    icon: Users,
+    name: 'School',
+    description: 'K-12 schools and educational institutions.',
+    icon: School,
     href: '/role-selection',
   },
   {
-    name: 'Gate Pass System',
-    description: 'Manage and monitor visitor and student entry/exit.',
-    icon: Ticket,
-    href: '#', // Will be built later
+    name: 'College',
+    description: 'Higher education, universities, and colleges.',
+    icon: University,
+    href: '/role-selection',
+  },
+  {
+    name: 'Institute',
+    description: 'Training centers and specialized institutes.',
+    icon: Library,
+    href: '/role-selection',
+  },
+  {
+    name: 'Organization',
+    description: 'For businesses and other organizations.',
+    icon: Building,
+    href: '/role-selection',
+  },
+  {
+    name: 'Office',
+    description: 'Corporate offices and workplaces.',
+    icon: Briefcase,
+    href: '/role-selection',
   },
 ];
 
@@ -45,23 +63,15 @@ export default function SelectSystemPage() {
 
   return (
     <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
-       <div className="absolute top-4 left-4">
-        <Button variant="outline" asChild>
-          <Link href="/pricing">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back
-          </Link>
-        </Button>
-      </div>
        <div className="mb-8 text-center">
         <Logo />
-        <h1 className="text-3xl font-bold mt-4">Setup Your Organization</h1>
+        <h1 className="text-3xl font-bold mt-4">Select Your Organization Type</h1>
         <p className="text-balance text-muted-foreground">
-          Choose which system you want to set up first.
+          Choose the type that best describes your organization.
         </p>
       </div>
 
-      <div className="grid gap-8 md:grid-cols-2 max-w-4xl w-full">
+      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 max-w-5xl w-full">
         {systems.map((system) => (
           <Card key={system.name} className="flex flex-col">
             <CardHeader>
@@ -75,7 +85,7 @@ export default function SelectSystemPage() {
             <div className="p-6 pt-0">
                <Button className="w-full" asChild>
                     <Link href={system.href}>
-                        Select System <ArrowRight className="ml-2 h-4 w-4" />
+                        Select <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                 </Button>
             </div>
@@ -83,8 +93,8 @@ export default function SelectSystemPage() {
         ))}
       </div>
        <div className="mt-8 text-center text-sm">
-        <Link href="/" className="underline">
-          Back to Home
+        <Link href="/dashboard/overview" className="underline">
+          Back to Services
         </Link>
       </div>
     </div>
