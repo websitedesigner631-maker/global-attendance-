@@ -47,9 +47,9 @@ export default function RoleSelectionPage() {
     <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
        <div className="absolute top-4 left-4">
         <Button variant="outline" asChild>
-          <Link href="/select-system">
+          <Link href="/dashboard/overview">
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Back
+            Back to Services
           </Link>
         </Button>
       </div>

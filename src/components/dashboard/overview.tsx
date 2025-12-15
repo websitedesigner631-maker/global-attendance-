@@ -65,7 +65,7 @@ export default function Overview() {
                         const serviceId = service.toLowerCase().replace(/ /g, '-');
                         const Icon = serviceIcons[serviceId] || ShoppingBag;
                         const serviceName = service.charAt(0).toUpperCase() + service.slice(1);
-                        const href = serviceId === 'attendance' ? '/role-selection' : `/dashboard/${serviceId}`;
+                        const href = serviceId === 'attendance' ? '/dashboard/role-selection' : `/dashboard/${serviceId}`;
                         
                         return (
                             <Link href={href} key={service}>
