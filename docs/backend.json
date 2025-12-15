@@ -67,10 +67,6 @@
           "type": "string",
           "description": "User's last name."
         },
-        "phoneNumber": {
-          "type": "string",
-          "description": "User's phone number."
-        },
         "role": {
           "type": "string",
           "description": "User's role within the application (e.g., Admin, Teacher, Student).",
@@ -407,8 +403,7 @@
   "auth": {
     "providers": [
       "password",
-      "anonymous",
-      "phone"
+      "anonymous"
     ]
   },
   "firestore": {
