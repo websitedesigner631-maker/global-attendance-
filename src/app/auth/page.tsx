@@ -91,7 +91,7 @@ export default function AuthPage() {
     setIsOtpSent(true);
     toast({
         title: 'OTP Sent (Simulated)',
-        description: 'A verification code has been sent to your phone number.',
+        description: 'This is a demo. In a real app, a code would be sent to your phone.',
     });
   }
 
