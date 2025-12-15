@@ -151,7 +151,9 @@ export default function AuthPage() {
         if (window.recaptchaVerifier) {
            window.recaptchaVerifier.render().then((widgetId) => {
              // @ts-ignore
-             window.grecaptcha.reset(widgetId);
+             if (window.grecaptcha) {
+                window.grecaptcha.reset(widgetId);
+             }
            });
         }
     } finally {
@@ -193,19 +195,17 @@ export default function AuthPage() {
       }
       
       const credential = await window.confirmationResult.confirm(otp);
-      // User signed in with phone. Now sign them out to create a new account with email/pass.
-      // Firebase doesn't support creating a new user with both at once on the client.
+      
       if (auth.currentUser?.uid === credential.user.uid) {
          await signOut(auth);
       }
 
-      // At this point, phone number is verified. Proceed with email/password signup.
       const fullPhoneNumber = `${signupCountryCode}${signupPhoneNumber}`;
       initiateEmailSignUp(auth, firestore, signupEmail, signupPassword, signupName, fullPhoneNumber,
-          () => { // onSuccess
+          () => { 
               router.push('/loading?redirect=/services');
           }, 
-          () => { // onFailure
+          () => { 
               setIsSubmitting(false);
           },
           toast);
