@@ -30,13 +30,13 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Trash2, Users, ArrowRight, X, User, Book, Edit, Mail } from 'lucide-react';
-import Link from 'next/link';
+import { Plus, Users, X, Mail } from 'lucide-react';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
-import { addDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import type { WithIdAndPath } from '@/firebase/firestore/use-collection';
+import { ClassCard } from './class-card';
 
 
 type Class = {
@@ -177,17 +177,6 @@ export default function ManageClasses({
     setIsEditClassDialogOpen(true);
   }
 
-  const handleDeleteClass = (classId: string) => {
-    if (!user) return;
-    const docRef = doc(firestore, 'organizations', user.uid, 'departments', departmentId, 'years', yearId, 'classes', classId);
-    deleteDocumentNonBlocking(docRef);
-    toast({
-        title: 'Section Removed',
-        description: 'The section has been successfully removed.',
-        variant: 'destructive'
-    });
-  };
-
   const filteredClasses = classes?.filter(c => subjectFilter === 'All' || c.subject === subjectFilter);
 
     useEffect(() => {
@@ -238,42 +227,13 @@ export default function ManageClasses({
           {!isLoading && filteredClasses && filteredClasses.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {filteredClasses.map((cls) => (
-                <Card key={cls.id}>
-                    <CardHeader>
-                        <CardTitle className="text-lg">{cls.name}</CardTitle>
-                         <CardDescription className="flex items-center text-sm pt-1">
-                            <User className="mr-2 h-4 w-4" />
-                            {cls.teacherName}
-                        </CardDescription>
-                        <CardDescription className="flex items-center text-sm pt-1">
-                            <Mail className="mr-2 h-4 w-4" />
-                            {cls.teacherEmail}
-                        </CardDescription>
-                         <CardDescription className="flex items-center text-sm pt-1">
-                            <Book className="mr-2 h-4 w-4" />
-                            {cls.subject}
-                        </CardDescription>
-                    </CardHeader>
-                  <CardContent className="flex items-center justify-between">
-                    <div className='flex items-center text-muted-foreground text-sm'>
-                        <Users className="mr-2 h-4 w-4" />
-                        <span>0 Students</span>
-                    </div>
-                    <div>
-                        <Button variant="ghost" size="icon" onClick={() => handleEditClick(cls)}>
-                            <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteClass(cls.id)}>
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
-                         <Button variant="ghost" size="icon" asChild>
-                            <Link href={`/dashboard/manage-departments/${departmentId}/${yearId}/${cls.id}/attendance`}>
-                                <ArrowRight className="h-4 w-4" />
-                            </Link>
-                        </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                <ClassCard 
+                  key={cls.id}
+                  departmentId={departmentId}
+                  yearId={yearId}
+                  classData={cls}
+                  onEdit={() => handleEditClick(cls)}
+                />
               ))}
             </div>
           ) : (
