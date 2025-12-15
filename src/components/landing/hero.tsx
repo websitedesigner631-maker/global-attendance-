@@ -17,7 +17,7 @@ export default function Hero() {
         <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
           <div className="flex flex-col justify-center space-y-4">
             <div className="space-y-4">
-              <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none text-foreground">
+              <h1 className="font-headline text-3xl font-bold tracking-tighter sm:text-4xl xl:text-5xl/none text-foreground">
                 <motion.div className="inline-flex" initial="initial" animate="animate">
                   {headlineChars.map((char, i) => (
                     <motion.div
@@ -35,13 +35,13 @@ export default function Hero() {
                         delay: i * 0.03,
                       }}
                     >
-                      {char === ' ' ? '\u00A0' : char}
+                      {char === ' ' ? ' ' : char}
                     </motion.div>
                   ))}
                 </motion.div>
                 <RotatingText
                     texts={['Schools', 'Colleges', 'Offices', 'Institutes']}
-                    mainClassName="px-2 sm:px-2 md:px-3 text-primary overflow-hidden py-0.5 sm:py-1 md:py-2 justify-center rounded-lg ml-3"
+                    mainClassName="px-2 sm:px-2 md:px-3 text-primary-foreground overflow-hidden py-0.5 sm:py-1 md:py-2 justify-center rounded-lg ml-3"
                     staggerFrom="first"
                     initial={{ y: "100%" }}
                     animate={{ y: 0 }}
