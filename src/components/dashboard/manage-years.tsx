@@ -71,7 +71,7 @@ export default function ManageYears({ departmentId }: { departmentId: string }) 
   });
 
   const onAddYearSubmit = (values: z.infer<typeof yearSchema>) => {
-    if (!departmentRef) return;
+    if (!departmentRef || !department) return;
     
     const newYear: Year = {
         id: new Date().getTime().toString(),
@@ -88,7 +88,7 @@ export default function ManageYears({ departmentId }: { departmentId: string }) 
   };
   
   const handleDeleteYear = (year: Year) => {
-    if(!departmentRef) return;
+    if(!departmentRef || !department) return;
     updateDocumentNonBlocking(departmentRef, {
         years: arrayRemove(year)
     });
