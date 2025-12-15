@@ -25,15 +25,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult, signOut, signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
-// Extend window interface to include recaptchaVerifier
-declare global {
-  interface Window {
-    recaptchaVerifier?: RecaptchaVerifier;
-    confirmationResult?: ConfirmationResult;
-  }
-}
 
 export default function AuthPage() {
   const { toast } = useToast();
@@ -52,25 +45,6 @@ export default function AuthPage() {
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);
-
-  useEffect(() => {
-    if (!auth) return;
-    
-    // Set up invisible reCAPTCHA
-    const verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-      'size': 'invisible',
-      'callback': (response: any) => {
-        // reCAPTCHA solved, allow signInWithPhoneNumber.
-      }
-    });
-    window.recaptchaVerifier = verifier;
-
-    return () => {
-      verifier.clear();
-    };
-
-  }, [auth]);
-
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -128,35 +102,18 @@ export default function AuthPage() {
         });
         return;
     }
-    if (!window.recaptchaVerifier) {
-      toast({ variant: 'destructive', title: 'reCAPTCHA Error', description: 'Verifier not initialized.'});
-      return;
-    }
 
     setIsSubmitting(true);
-    try {
-        const appVerifier = window.recaptchaVerifier;
-        const fullPhoneNumber = `${signupCountryCode}${signupPhoneNumber}`;
-        
-        const confirmationResult = await signInWithPhoneNumber(auth, fullPhoneNumber, appVerifier);
-        window.confirmationResult = confirmationResult;
-
+    // Simulate sending OTP
+    setTimeout(() => {
         setIsOtpSent(true);
         setResendTimer(30);
         toast({
             title: 'OTP Sent!',
-            description: `A verification code has been sent to ${fullPhoneNumber}.`,
+            description: `(Simulation) An OTP has been sent to ${signupCountryCode}${signupPhoneNumber}.`,
         });
-    } catch (error) {
-        console.error("OTP Error:", error);
-        toast({
-            variant: 'destructive',
-            title: 'OTP Failed',
-            description: 'Could not send OTP. Please check the phone number or try again later.',
-        });
-    } finally {
         setIsSubmitting(false);
-    }
+    }, 1000);
   }
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -187,41 +144,20 @@ export default function AuthPage() {
     }
 
     setIsSubmitting(true);
-    try {
-      if (!window.confirmationResult) {
-        throw new Error("Confirmation result not available.");
-      }
-      
-      const credential = await window.confirmationResult.confirm(otp);
-      
-      if (auth.currentUser?.uid === credential.user.uid) {
-         await signOut(auth);
-      }
-
-      const fullPhoneNumber = `${signupCountryCode}${signupPhoneNumber}`;
-      initiateEmailSignUp(auth, firestore, signupEmail, signupPassword, signupName, fullPhoneNumber,
-          () => { 
-              router.push('/loading?redirect=/services');
-          }, 
-          () => { 
-              setIsSubmitting(false);
-          },
-          toast);
-
-    } catch (error) {
-       console.error("Signup/OTP verification error:", error);
-       toast({
-           variant: 'destructive',
-           title: 'Signup Failed',
-           description: 'The OTP is incorrect or has expired. Please try again.',
-       });
-       setIsSubmitting(false);
-    }
+    // Simulate OTP verification and proceed
+    const fullPhoneNumber = `${signupCountryCode}${signupPhoneNumber}`;
+    initiateEmailSignUp(auth, firestore, signupEmail, signupPassword, signupName, fullPhoneNumber,
+        () => { 
+            router.push('/loading?redirect=/services');
+        }, 
+        () => { 
+            setIsSubmitting(false);
+        },
+        toast);
   };
   
   return (
     <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
-      <div id="recaptcha-container"></div>
       <div className="mb-8 text-center">
         <Logo />
         <h1 className="text-3xl font-bold mt-2">Welcome Back</h1>
