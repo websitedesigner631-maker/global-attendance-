@@ -18,6 +18,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import {
   Form,
@@ -29,10 +30,10 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Trash2, Calendar, ChevronRight, X, Book } from 'lucide-react';
+import { Plus, Trash2, Calendar, ChevronRight, X, Book, Edit } from 'lucide-react';
 import Link from 'next/link';
 import { useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
-import { setDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { doc, arrayUnion, arrayRemove } from 'firebase/firestore';
 
 
@@ -57,6 +58,8 @@ export default function ManageYears({ departmentId }: { departmentId: string }) 
   const firestore = useFirestore();
   const { user } = useUser();
   const [isAddYearDialogOpen, setIsAddYearDialogOpen] = useState(false);
+  const [isEditYearDialogOpen, setIsEditYearDialogOpen] = useState(false);
+  const [selectedYear, setSelectedYear] = useState<Year | null>(null);
 
   const departmentRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -78,7 +81,6 @@ export default function ManageYears({ departmentId }: { departmentId: string }) 
         name: values.name,
     }
     
-    // Use set with merge:true to safely create or update the years array
     setDocumentNonBlocking(departmentRef, {
         years: arrayUnion(newYear)
     }, { merge: true });
@@ -87,12 +89,37 @@ export default function ManageYears({ departmentId }: { departmentId: string }) 
     setIsAddYearDialogOpen(false);
     yearForm.reset();
   };
-  
-  const handleDeleteYear = (year: Year) => {
-    if(!departmentRef || !department) return;
-    updateDocumentNonBlocking(departmentRef, {
-        years: arrayRemove(year)
+
+  const onEditYearSubmit = (values: z.infer<typeof yearSchema>) => {
+    if (!departmentRef || !selectedYear || !department?.years) return;
+
+    const updatedYears = department.years.map(y =>
+      y.id === selectedYear.id ? { ...y, name: values.name } : y
+    );
+
+    setDocumentNonBlocking(departmentRef, { years: updatedYears }, { merge: true });
+
+    toast({
+      title: 'Year Updated',
+      description: `The year has been updated to ${values.name}.`,
     });
+    setIsEditYearDialogOpen(false);
+    setSelectedYear(null);
+  };
+
+  const handleEditClick = (year: Year) => {
+    setSelectedYear(year);
+    yearForm.reset({ name: year.name });
+    setIsEditYearDialogOpen(true);
+  };
+  
+  const handleDeleteYear = (yearToDelete: Year) => {
+    if(!departmentRef || !department || !department.years) return;
+    
+    const updatedYears = department.years.filter(y => y.id !== yearToDelete.id);
+
+    setDocumentNonBlocking(departmentRef, { years: updatedYears }, { merge: true });
+    
     toast({
         title: 'Year Removed',
         description: 'The year has been successfully removed.',
@@ -133,6 +160,9 @@ export default function ManageYears({ departmentId }: { departmentId: string }) 
                                 <CardTitle className="text-base">{year.name}</CardTitle>
                             </Link>
                              <div className="flex items-center">
+                                <Button variant="ghost" size="icon" onClick={() => handleEditClick(year)}>
+                                    <Edit className="h-4 w-4" />
+                                </Button>
                                 <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteYear(year)}>
                                     <Trash2 className="h-4 w-4" />
                                 </Button>
@@ -197,6 +227,46 @@ export default function ManageYears({ departmentId }: { departmentId: string }) 
                   <Button type="button" variant="outline" onClick={() => yearForm.reset()}>Cancel</Button>
                 </DialogClose>
                 <Button type="submit">Add Year</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Year Dialog */}
+      <Dialog open={isEditYearDialogOpen} onOpenChange={setIsEditYearDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <Form {...yearForm}>
+            <form onSubmit={yearForm.handleSubmit(onEditYearSubmit)}>
+              <DialogHeader>
+                <DialogTitle>Edit Year</DialogTitle>
+                <DialogDescription>Update the name for this academic year.</DialogDescription>
+                <DialogClose asChild>
+                    <button className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                        <X className="h-4 w-4" /><span className="sr-only">Close</span>
+                    </button>
+                </DialogClose>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <FormField
+                  control={yearForm.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Year Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="e.g. First Year, 2024-25" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button type="button" variant="outline" onClick={() => { yearForm.reset(); setSelectedYear(null); }}>Cancel</Button>
+                </DialogClose>
+                <Button type="submit">Save Changes</Button>
               </DialogFooter>
             </form>
           </Form>
