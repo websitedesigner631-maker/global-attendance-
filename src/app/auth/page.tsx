@@ -15,7 +15,7 @@ import { Logo } from '@/components/landing/logo';
 import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { initiateEmailSignIn, initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { doc, getDoc } from 'firebase/firestore';
 import {
@@ -42,6 +42,17 @@ export default function AuthPage() {
   const [otp, setOtp] = useState('');
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [resendTimer, setResendTimer] = useState(0);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (resendTimer > 0) {
+      interval = setInterval(() => {
+        setResendTimer((prev) => prev - 1);
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [resendTimer]);
   
 
   const handleLogin = (e: React.FormEvent) => {
@@ -89,6 +100,7 @@ export default function AuthPage() {
     // In a real app, this would trigger the Firebase phone auth flow
     console.log(`Sending OTP to ${signupCountryCode}${signupPhoneNumber}`);
     setIsOtpSent(true);
+    setResendTimer(30);
     toast({
         title: 'OTP Sent (Simulated)',
         description: 'This is a demo. In a real app, a code would be sent to your phone.',
@@ -253,7 +265,9 @@ export default function AuthPage() {
                     disabled={isSubmitting || isOtpSent}
                     className="flex-1"
                   />
-                  <Button type="button" variant="outline" onClick={handleSendOtp} disabled={isOtpSent || isSubmitting}>Get OTP</Button>
+                  <Button type="button" variant="outline" onClick={handleSendOtp} disabled={resendTimer > 0 || isSubmitting}>
+                    {resendTimer > 0 ? `Resend in ${resendTimer}s` : (isOtpSent ? 'Resend OTP' : 'Get OTP')}
+                  </Button>
                 </div>
               </div>
               {isOtpSent && (
