@@ -3,9 +3,12 @@ import { Button } from '@/components/ui/button';
 import placeholderData from '@/lib/placeholder-images.json';
 import Link from 'next/link';
 import RotatingText from './RotatingText';
-import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
 
 const heroImage = placeholderData.placeholderImages.find(p => p.id === 'hero-dashboard');
+
+const headlineText = "Modern Attendance Management for";
+const headlineChars = Array.from(headlineText);
 
 export default function Hero() {
   return (
@@ -15,7 +18,27 @@ export default function Hero() {
           <div className="flex flex-col justify-center space-y-4">
             <div className="space-y-4">
               <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none text-foreground">
-                Modern Attendance Management for 
+                <motion.div className="inline-flex" initial="initial" animate="animate">
+                  {headlineChars.map((char, i) => (
+                    <motion.div
+                      key={i}
+                      className="relative overflow-hidden"
+                      custom={i}
+                      variants={{
+                        initial: { y: "100%" },
+                        animate: { y: 0 },
+                      }}
+                      transition={{
+                        type: 'spring',
+                        damping: 20,
+                        stiffness: 300,
+                        delay: i * 0.03,
+                      }}
+                    >
+                      {char === ' ' ? '\u00A0' : char}
+                    </motion.div>
+                  ))}
+                </motion.div>
                 <RotatingText
                     texts={['Schools', 'Colleges', 'Offices', 'Institutes']}
                     mainClassName="px-2 sm:px-2 md:px-3 bg-primary text-primary-foreground overflow-hidden py-0.5 sm:py-1 md:py-2 justify-center rounded-lg ml-3"
