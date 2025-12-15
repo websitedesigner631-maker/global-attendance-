@@ -47,12 +47,13 @@ export default function TeacherDashboard() {
     if (!firestore || !teacherEmail || !orgUser?.uid) {
       return null;
     }
+    // This query is now safe because it will only execute when orgUser.uid is available.
     return query(
       collectionGroup(firestore, 'classes'),
       where('teacherEmail', '==', teacherEmail),
       where('organizationId', '==', orgUser.uid)
     );
-  }, [firestore, teacherEmail, orgUser?.uid]);
+  }, [firestore, teacherEmail, orgUser]);
 
   const { data: assignedClassesData, isLoading: isLoadingClasses } = useCollection<any>(teacherClassesQuery);
 
