@@ -54,6 +54,25 @@ export default function AuthPage() {
   const [resendTimer, setResendTimer] = useState(0);
 
   useEffect(() => {
+    if (!auth) return;
+    
+    // Set up invisible reCAPTCHA
+    const verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+      'size': 'invisible',
+      'callback': (response: any) => {
+        // reCAPTCHA solved, allow signInWithPhoneNumber.
+      }
+    });
+    window.recaptchaVerifier = verifier;
+
+    return () => {
+      verifier.clear();
+    };
+
+  }, [auth]);
+
+
+  useEffect(() => {
     let interval: NodeJS.Timeout;
     if (resendTimer > 0) {
       interval = setInterval(() => {
@@ -109,9 +128,14 @@ export default function AuthPage() {
         });
         return;
     }
+    if (!window.recaptchaVerifier) {
+      toast({ variant: 'destructive', title: 'reCAPTCHA Error', description: 'Verifier not initialized.'});
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-        const appVerifier = window.recaptchaVerifier!;
+        const appVerifier = window.recaptchaVerifier;
         const fullPhoneNumber = `${signupCountryCode}${signupPhoneNumber}`;
         
         const confirmationResult = await signInWithPhoneNumber(auth, fullPhoneNumber, appVerifier);
@@ -197,6 +221,7 @@ export default function AuthPage() {
   
   return (
     <div className="w-full h-screen flex flex-col items-center justify-center bg-muted/40 p-4">
+      <div id="recaptcha-container"></div>
       <div className="mb-8 text-center">
         <Logo />
         <h1 className="text-3xl font-bold mt-2">Welcome Back</h1>
