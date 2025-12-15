@@ -44,6 +44,7 @@ type Teacher = {
 };
 
 const addTeacherSchema = z.object({
+    name: z.string().min(1, 'Full Name is required'),
     email: z.string().email('A valid email is required'),
     password: z.string().min(6, 'Password must be at least 6 characters'),
 });
@@ -88,6 +89,7 @@ export default function ManageTeachers() {
   const addForm = useForm<z.infer<typeof addTeacherSchema>>({
     resolver: zodResolver(addTeacherSchema),
     defaultValues: {
+        name: '',
         email: '',
         password: '',
     },
@@ -104,6 +106,7 @@ export default function ManageTeachers() {
 
   const handleAddClick = () => {
     addForm.reset({
+        name: '',
         email: '',
         password: '',
     });
@@ -156,7 +159,7 @@ export default function ManageTeachers() {
     if (!teachersCollectionRef) return;
 
     const newTeacher = {
-        name: values.email, // Default name to email
+        name: values.name,
         email: values.email,
         password: values.password,
     };
@@ -164,7 +167,7 @@ export default function ManageTeachers() {
     setIsAddDialogOpen(false);
     toast({
         title: 'Teacher Added',
-        description: `${values.email} has been successfully added.`,
+        description: `${values.name} has been successfully added.`,
     });
   };
 
@@ -344,12 +347,25 @@ export default function ManageTeachers() {
               <div className="grid gap-4 py-4">
                 <FormField
                   control={addForm.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Full Name *</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Jane Doe" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={addForm.control}
                   name="email"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Email *</FormLabel>
                       <FormControl>
-                        <Input type="email" {...field} placeholder="john.doe@example.com" />
+                        <Input type="email" {...field} placeholder="jane.doe@example.com" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -384,6 +400,8 @@ export default function ManageTeachers() {
     </div>
   );
 }
+
+    
 
     
 
